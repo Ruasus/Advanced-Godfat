@@ -1,3 +1,3 @@
-globalThis.GodfatMultiTrack = {
+globalThis.oi = {
   banners: []
 };
