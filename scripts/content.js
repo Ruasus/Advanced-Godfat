@@ -121,7 +121,7 @@
       number.dataset.row = index;
       column.append(number);
     }
-    view.replaceChildren(backtrack, column, ...banners.map(makeBanner));
+    view.replaceChildren(column, backtrack, ...banners.map(makeBanner));
   }
 
   async function load(position, picking = false) {
