@@ -77,6 +77,7 @@
     const column = document.createElement("div");
     const heading = document.createElement("div");
     column.dataset.banner = page.id;
+    heading.className = "gmt-cell";
     heading.textContent = label;
     column.append(heading);
     for (let index = 1; index <= page.count; index++)
@@ -105,10 +106,12 @@
     const column = document.createElement("div");
     column.className = "gmt-no-column";
     const heading = document.createElement("div");
+    heading.className = "gmt-cell";
     heading.textContent = "No.";
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
       const number = document.createElement("div");
+      number.className = "gmt-cell";
       number.textContent = index;
       number.dataset.row = index;
       column.append(number);
