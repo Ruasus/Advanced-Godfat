@@ -1,6 +1,5 @@
 (() => {
   if (document.getElementById("godfat-multi-track")) {
-    console.log("Godfat Multi-Track: already initialized");
     return;
   }
 
@@ -37,13 +36,11 @@
   function applyFormState(url, excluded = new Set()) {
     for (const {name} of form.elements)
       if (!excluded.has(name)) {
-        console.log("[MTE] deleting form parameter", name);
         url.searchParams.delete(name);
       }
 
     for (const [name, value] of new FormData(form))
       if (!excluded.has(name)) {
-        console.log("[MTE] appending form parameter", {name, value});
         url.searchParams.append(name, value);
       }
   }
@@ -60,7 +57,6 @@
     url.searchParams.set("event", event.id);
 
     if (picking) {
-      console.log("[MTE] building pick URL", {event: event.id, position});
       url.searchParams.delete("pick");
       url.searchParams.set("pick", position);
       url.hash = `#N${position.replace(/[RGX]/g, "")}`;
@@ -120,7 +116,6 @@
     const reroll = page.cells.get(guaranteed ? `${position}RG` : `${position}R`);
 
     if (reroll) {
-      console.log("[MTE] reroll cell found", {event: page.id, position: marker});
       const element = document.createElement("div");
       element.innerHTML = reroll.innerHTML;
       element.dataset.position = guaranteed ? `${position}RG` : `${position}R`;
@@ -155,14 +150,12 @@
     columns.append(makeColumn(page, "a", "A", false));
 
     if (page.hasGuaranteed) {
-      console.log("[MTE] rendering guaranteed A", page.id);
       columns.append(makeColumn(page, "guaranteed-a", "[G] A", true));
     }
 
     columns.append(makeColumn(page, "b", "B", false));
 
     if (page.hasGuaranteed) {
-      console.log("[MTE] rendering guaranteed B", page.id);
       columns.append(makeColumn(page, "guaranteed-b", "[G] B", true));
     }
 
@@ -217,7 +210,6 @@
       sourceTable.remove();
     } catch (error) {
 
-      console.error(error);
       status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
     } finally {
       if (currentRevision === revision) {
@@ -229,7 +221,6 @@
 
   view.addEventListener("click", event => {
     if (event.target.closest("a")) {
-      console.log("[MTE] click ignored: anchor", event.target);
       return;
     }
 
@@ -237,12 +228,10 @@
     const position = target?.dataset.position;
 
     if (!position) {
-      console.log("[MTE] click ignored: no data-position", event.target);
       return;
     }
 
     if (position.endsWith("X")) {
-      console.log("[MTE] score clicked", {position, target});
       event.preventDefault();
       event.stopPropagation();
       load(position, true);
@@ -254,7 +243,6 @@
       : target;
 
     if (!cell.querySelector('a[href*="/tracks"]')) {
-      console.log("[MTE] click ignored: no track link", {position, cell});
       return;
     }
 
