@@ -102,7 +102,7 @@
 
   function render() {
     const column = document.createElement("div");
-    column.className = "mte-no-column";
+    column.className = "gmt-no-column";
     const heading = document.createElement("div");
     heading.textContent = "No.";
     column.append(heading);
