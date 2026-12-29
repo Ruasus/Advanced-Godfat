@@ -122,7 +122,7 @@
     root.setAttribute("aria-busy", "true");
     try {
       banners = await Promise.all((position ? banners : getActiveEvents()).map(event => fetchBanner(event, picking ? position : undefined)));
-      view.replaceChildren(...banners.map(makeBanner));
+      render();
     } catch (error) {
       view.textContent = `Loading failed: ${error.message}`;
     } finally {
