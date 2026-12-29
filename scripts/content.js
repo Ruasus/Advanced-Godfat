@@ -75,6 +75,17 @@
     return cell;
   }
 
+  function makeColumn(page, part, label, guaranteed) {
+    const column = document.createElement("div");
+    const heading = document.createElement("div");
+    column.dataset.banner = page.id;
+    heading.textContent = label;
+    column.append(heading);
+    for (let index = 1; index <= page.count; index++)
+      column.append(makeCell(page, `${index}${part.endsWith("b") ? "B" : "A"}`, guaranteed));
+    return column;
+  }
+
   async function load(position, picking = false) {
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
