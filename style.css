@@ -3,7 +3,7 @@
 }
 
 .gmt-table {
-  display: flex;
+  display: inline-flex;
   outline: 1px dashed orange;
 }
 
