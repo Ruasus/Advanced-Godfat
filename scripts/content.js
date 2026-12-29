@@ -103,6 +103,20 @@
     return banner;
   }
 
+  function render() {
+    const column = document.createElement("div");
+    const heading = document.createElement("div");
+    heading.textContent = "No.";
+    column.append(heading);
+    for (let index = 1; index <= banners[0].count; index++) {
+      const number = document.createElement("div");
+      number.textContent = index;
+      number.dataset.row = index;
+      column.append(number);
+    }
+    view.replaceChildren(column, ...banners.map(makeBanner));
+  }
+
   async function load(position, picking = false) {
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
