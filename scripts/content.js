@@ -115,11 +115,11 @@
     const heights = new Map();
     for (const cell of cells) {
       cell.style.height = "auto";
-      const row = Number(cell.dataset.position.match(/^\\d+/)[0]);
+      const row = Number(cell.dataset.position.match(/^\d+/)[0]);
       heights.set(row, Math.max(heights.get(row) || 0, cell.getBoundingClientRect().height));
     }
     for (const cell of cells)
-      cell.style.height = `${heights.get(Number(cell.dataset.position.match(/^\\d+/)[0]))}px`;
+      cell.style.height = `${heights.get(Number(cell.dataset.position.match(/^\d+/)[0]))}px`;
     for (const number of root.querySelectorAll(".gmt-no-colum [data-row]"))
       number.style.height = `${heights.get(Number(number.dataset.row))}px`;
   }
