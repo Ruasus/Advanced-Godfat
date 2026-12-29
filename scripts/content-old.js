@@ -44,19 +44,26 @@
         url.searchParams.append(name, value);
   }
 
-  async function fetchPage(event, position) {
+  async function fetchPage(event, position, picking = false) {
     const excluded = new Set(["seed", "last", "event", "pick", "pos"]);
-    const source = position && (event.cells.get(position) || event.cells.get(position.replace("R", "")));
+    const source = position && !picking && (event.cells.get(position) || event.cells.get(position.replace("R", "")));
     const link = source?.querySelector('a[href*="/tracks"]');
 
-    if (position && !link)
+    if (position && !picking && !link)
       throw new Error(`${event.id}: missing ${position} track link`);
 
-    const url = new URL(position ? link.href : location.href);
+    const url = new URL(picking ? event.url : position ? link.href : location.href);
 
     applyFormState(url, position ? excluded : undefined);
     url.searchParams.set("event", event.id);
-    url.hash = "";
+
+    if (picking) {
+      url.searchParams.delete("pick");
+      url.searchParams.set("pick", position);
+      url.hash = `#N${position.replace(/[RGX]/g, "")}`;
+    } else {
+      url.hash = "";
+    }
 
     const response = await fetch(url, {credentials: "same-origin"});
 
@@ -78,7 +85,7 @@
     if (!count)
       throw new Error(`${event.id}: no track positions`);
 
-    return {...event, cells, scores, backtrack, count, hasGuaranteed: cells.has("1AG")};
+    return {...event, url: url.href, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
   }
 
   function makeCell(page, position, guaranteed) {
@@ -194,21 +201,12 @@
     view.replaceChildren(column, ...pages.map(makeBanner));
   }
 
-  function selectNextPosition(marker) {
-    view.querySelectorAll(".next_position").forEach(element => element.classList.remove("next_position"));
-
-    view.querySelectorAll(`.mte-score[data-position="${marker}"]`).forEach(score => {
-      score.classList.add("next_position");
-      score.closest(".mte-cell").classList.add("next_position");
-    });
-  }
-
-  async function load(position) {
+  async function load(position, picking = false) {
     const currentRevision = ++revision;
     root.classList.add("mte-loading");
     root.setAttribute("aria-busy", "true");
     status.textContent = position
-      ? `Updating ${position} across ${pages.length} banners...`
+      ? `${picking ? "Picking" : "Updating"} ${position} across ${pages.length} banners...`
       : `Loading banners...`;
 
     try {
@@ -217,7 +215,7 @@
       if (!events.length)
         throw new Error("No active events found");
 
-      const loaded = await Promise.all(events.map(event => fetchPage(event, position)));
+      const loaded = await Promise.all(events.map(event => fetchPage(event, position, picking)));
 
       if (currentRevision !== revision)
         return;
@@ -252,7 +250,7 @@
     if (score) {
       event.preventDefault();
       event.stopPropagation();
-      selectNextPosition(score.dataset.position);
+      load(score.dataset.position, true);
       return;
     }
 
