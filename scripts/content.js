@@ -26,12 +26,11 @@
     });
   }
 
-  async function fetchBanner(event) {
-    const doc = await fetchEvent(event);
+  async function fetchBanner(event, position) {
+    const doc = await fetchEvent(event, position);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     return {
       ...event, cells,
-      scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell])),
       backtrack: [...doc.querySelectorAll("td[colspan=\"3\"]")].find(cell => cell.textContent.includes("Backtrack")),
       count: Number(doc.querySelector("#count_input").value),
       hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))
@@ -46,18 +45,16 @@
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = source.style.cssText;
-    const score = page.scores.get(`${marker}X`);
-    if (score) {
-      const element = document.createElement("div");
-      element.dataset.role = "score";
-      element.dataset.position = `${marker}X`;
-      element.innerHTML = score.innerHTML;
-      cell.append(element);
-    }
     const result = document.createElement("div");
     result.dataset.role = "cat";
     result.innerHTML = source.innerHTML;
     cell.append(result);
+    const pick = document.createElement("button");
+    pick.type = "button";
+    pick.dataset.action = "pick";
+    pick.dataset.position = `${marker}X`;
+    pick.textContent = "Pick";
+    cell.append(pick);
     const reroll = page.cells.get(rerollMarker);
     if (reroll) {
       const element = document.createElement("div");
@@ -69,11 +66,11 @@
     return cell;
   }
 
-  async function load() {
+  async function load(position, picking = false) {
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
     try {
-      banners = await Promise.all(getActiveEvents().map(fetchBanner));
+      banners = await Promise.all((position ? banners : getActiveEvents()).map(event => fetchBanner(event, picking ? position : undefined)));
       view.replaceChildren(...banners.map(makeBanner));
     } catch (error) {
       view.textContent = `Loading failed: ${error.message}`;
@@ -82,20 +79,35 @@
     }
   }
 
-  async function fetchEvent({id}) {
+  async function fetchEvent({id}, position) {
     const url = new URL(location.href);
     const data = new FormData(form);
     for (const name of data.keys())
       url.searchParams.delete(name);
     for (const [name, value] of data)
-      url.searchParams.append(name, value);
+      if (!position || !["seed", "last", "event", "pick", "pos"].includes(name))
+        url.searchParams.append(name, value);
     url.searchParams.set("event", id);
-    url.hash = "";
+    if (position) {
+      url.searchParams.set("pick", position);
+      url.hash = `#N${position.replace(/[RGX]/g, "")}`;
+    } else {
+      url.hash = "";
+    }
     const response = await fetch(url, {credentials: "same-origin"});
     if (response.ok)
       return new DOMParser().parseFromString(await response.text(), "text/html");
     throw new Error(`HTTP ${response.status}: ${url}`);
   }
+
+  view.addEventListener("click", event => {
+    const pick = event.target.closest('[data-action="pick"]');
+    if (!pick)
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    load(pick.dataset.position, true);
+  });
 
   initialize();
 })();
