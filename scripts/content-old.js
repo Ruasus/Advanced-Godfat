@@ -66,6 +66,10 @@
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+    const scores = new Map([...doc.querySelectorAll("td.position.score[onclick]")]
+      .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+    const backtrack = [...doc.querySelectorAll('td[colspan="3"]')]
+      .find(cell => cell.textContent.includes("Backtrack"));
 
     let count = 0;
     while (cells.has(`${count + 1}A`))
@@ -74,7 +78,7 @@
     if (!count)
       throw new Error(`${event.id}: no track positions`);
 
-    return {...event, cells, count, hasGuaranteed: cells.has("1AG")};
+    return {...event, cells, scores, backtrack, count, hasGuaranteed: cells.has("1AG")};
   }
 
   function makeCell(page, position, guaranteed) {
@@ -91,7 +95,21 @@
 
     cell.dataset.position = marker;
     cell.classList.add(...source.classList);
-    cell.innerHTML = source.innerHTML;
+
+    const score = page.scores.get(`${marker}X`);
+
+    if (score) {
+      const element = document.createElement("div");
+      element.className = `${score.className} mte-score`;
+      element.dataset.position = `${marker}X`;
+      element.innerHTML = score.innerHTML;
+      cell.append(element);
+    }
+
+    const result = document.createElement("div");
+    result.className = "mte-result";
+    result.innerHTML = source.innerHTML;
+    cell.append(result);
 
     const reroll = page.cells.get(guaranteed ? `${position}RG` : `${position}R`);
 
@@ -143,7 +161,16 @@
     if (page.hasGuaranteed)
       columns.append(makeColumn(page, "guaranteed-b", "[G] B", true));
 
-    banner.append(heading, columns);
+    banner.append(heading);
+
+    if (page.backtrack) {
+      const backtrack = document.createElement("div");
+      backtrack.className = "mte-backtrack";
+      backtrack.innerHTML = page.backtrack.innerHTML;
+      banner.append(backtrack);
+    }
+
+    banner.append(columns);
     return banner;
   }
 
@@ -165,6 +192,20 @@
     }
 
     view.replaceChildren(column, ...pages.map(makeBanner));
+  }
+
+  function selectNextPosition(marker) {
+    view.querySelectorAll(".next_position").forEach(element => element.classList.remove("next_position"));
+
+    for (const page of pages) {
+      const score = view.querySelector(`.mte-score[data-position="${marker}"]`);
+      const cell = view.querySelector(`.mte-cell[data-position="${marker.slice(0, -1)}"]`);
+
+      if (score && cell) {
+        score.classList.add("next_position");
+        cell.classList.add("next_position");
+      }
+    }
   }
 
   async function load(position) {
@@ -210,6 +251,15 @@
   view.addEventListener("click", event => {
     if (event.target.closest("a"))
       return;
+
+    const score = event.target.closest(".mte-score");
+
+    if (score) {
+      event.preventDefault();
+      event.stopPropagation();
+      selectNextPosition(score.dataset.position);
+      return;
+    }
 
     const cell = event.target.closest(".mte-reroll, .mte-cell");
 
