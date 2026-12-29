@@ -205,22 +205,6 @@
     }
 
     view.replaceChildren(column, ...pages.map(makeBanner));
-
-    console.table([view, ...view.querySelectorAll(".mte-banner, .mte-columns, .mte-column")].map(element => {
-      const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-
-      return {
-        element: element.className,
-        x: Math.round(rect.x),
-        width: Math.round(rect.width),
-        clientWidth: element.clientWidth,
-        scrollWidth: element.scrollWidth,
-        flex: style.flex,
-        minWidth: style.minWidth,
-        maxWidth: style.maxWidth
-      };
-    }));
   }
 
   async function load(position, picking = false) {
