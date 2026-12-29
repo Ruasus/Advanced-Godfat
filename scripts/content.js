@@ -54,7 +54,9 @@
     const cell = document.createElement("div");
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
-    cell.style.cssText = source.style.cssText;
+    cell.style.cssText = (source || page.cells.get(position)).style.cssText;
+    if (!source)
+      return cell;
     const result = document.createElement("div");
     result.dataset.role = "cat";
     result.innerHTML = source.innerHTML;
