@@ -40,6 +40,7 @@
 }
 
 [data-role="cell"] {
+  box-sizing: border-box;
   outline: 2px dashed purple;
 }
 
