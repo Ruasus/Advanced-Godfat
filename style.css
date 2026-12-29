@@ -4,6 +4,7 @@
 
 .gmt-table {
   display: flex;
+  width: fit-content;
   outline: 2px dashed orange;
 }
 
