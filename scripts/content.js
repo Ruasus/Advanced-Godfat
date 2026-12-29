@@ -1,5 +1,5 @@
 (() => {
-  let eventSelect, form, root, status, view, pages = [];
+  let eventSelect, form, root, view, pages = [];
 
   function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
@@ -11,9 +11,8 @@
     eventSelect = document.getElementById("event_select");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = document.createElement("section");
-    status = document.createElement("div");
     view = document.createElement("div");
-    root.append(status, view);
+    root.append(view);
     removeGodfatTable(root);
   }
 
@@ -40,14 +39,14 @@
   }
 
   async function load() {
-    status.textContent = "Loading banners...";
+    view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
     try {
       pages = await Promise.all(getActiveEvents().map(fetchBanner));
       render();
-      status.textContent = "";
+      view.replaceChildren(...pages.map(makeBanner));
     } catch (error) {
-      status.textContent = `Loading failed: ${error.message}`;
+      view.textContent = `Loading failed: ${error.message}`;
     } finally {
       root.setAttribute("aria-busy", "false");
     }
