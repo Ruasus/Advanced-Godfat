@@ -17,12 +17,7 @@
   root.append(status, view);
 
   function getActiveEvents() {
-    const date = new Date();
-    const today = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0")
-    ].join("-");
+    const today = new Date().toLocaleDateString("sv");
 
     return [...eventSelect.options].flatMap(({value, textContent}) => {
       textContent = textContent.trim();
