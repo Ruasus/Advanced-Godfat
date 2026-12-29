@@ -27,5 +27,20 @@
     });
   }
 
+  async function fetchEvent({id}) {
+    const url = new URL(location.href);
+    const data = new FormData(form);
+    for (const name of data.keys())
+      url.searchParams.delete(name);
+    for (const [name, value] of data)
+      url.searchParams.append(name, value);
+    url.searchParams.set("event", id);
+    url.hash = "";
+    const response = await fetch(url, {credentials: "same-origin"});
+    if (!response.ok)
+      throw new Error(`HTTP ${response.status}: ${url}`);
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+  }
+
   initialize();
 })();
