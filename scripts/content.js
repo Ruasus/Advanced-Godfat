@@ -1,22 +1,20 @@
 (() => {
-  let eventSelect, form, root, status, view, insertionPoint;
+  let eventSelect, form, root, status, view;
 
-  function removeGodfatTable() {
+  function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
-    insertionPoint = document.createComment("");
-    table.before(insertionPoint);
+    table.before(replacement);
     table.remove();
   }
 
   function initialize() {
     eventSelect = document.getElementById("event_select");
-    removeGodfatTable();
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = document.createElement("section");
     status = document.createElement("div");
     view = document.createElement("div");
     root.append(status, view);
-    insertionPoint.replaceWith(root);
+    removeGodfatTable(root);
   }
 
   function getActiveEvents() {
