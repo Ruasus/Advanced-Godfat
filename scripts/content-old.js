@@ -79,11 +79,19 @@
       .find(cell => cell.textContent.includes("Backtrack"));
 
     let count = 0;
+    let alternateCount = 0;
+
     while (cells.has(`${count + 1}A`))
       count++;
 
+    while (cells.has(`${alternateCount + 1}B`))
+      alternateCount++;
+
     if (!count)
       throw new Error(`${event.id}: no track positions`);
+
+    if (count !== alternateCount)
+      throw new Error(`${event.id}: A/B track counts do not match (${count}/${alternateCount})`);
 
     return {...event, url: url.href, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
   }
@@ -232,7 +240,7 @@
         return;
 
       console.error(error);
-      status.textContent = `${position ? "Update" : "Loading"} failed: ${error.message}`;
+      status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
     } finally {
       if (currentRevision === revision) {
         root.classList.remove("mte-loading");
