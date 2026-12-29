@@ -1,5 +1,5 @@
 (() => {
-  let eventSelect, form, root, view, banners = [];
+  let eventSelect, form, root, banners = [];
 
   function createElement(tag) {
     const element = document.createElement(tag);
@@ -17,10 +17,10 @@
     eventSelect = document.getElementById("event_select");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = createElement("div");
-    view = createElement("div");
-    view.classList.add("gmt-table");
-    root.append(view);
-    view.addEventListener("click", event => {
+    root.classList.add("gmt-table");
+    root.removeAttribute("class");
+    root.classList.add("gmt-table");
+    root.addEventListener("click", event => {
       const pick = event.target.closest('[data-action="pick"]');
       if (!pick)
         return;
@@ -132,17 +132,17 @@
     bannerItems.classList.add("gmt-banners-col");
     bannerItems.append(...banners.map(makeBanner));
     bannersColumn.append(backtrack, bannerItems);
-    view.replaceChildren(column, bannersColumn);
+    root.replaceChildren(column, bannersColumn);
   }
 
   async function load(position, picking = false) {
-    view.textContent = "Loading banners...";
+    root.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
     try {
       banners = await Promise.all((position ? banners : getActiveEvents()).map(event => fetchBanner(event, picking ? position : undefined)));
       render();
     } catch (error) {
-      view.textContent = `Loading failed: ${error.message}`;
+      root.textContent = `Loading failed: ${error.message}`;
     } finally {
       root.setAttribute("aria-busy", "false");
     }
