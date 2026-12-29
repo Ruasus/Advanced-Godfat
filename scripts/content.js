@@ -29,18 +29,8 @@
 
   async function fetchBanner(event) {
     const doc = await fetchEvent(event);
-    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
-      .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
-    return {
-      ...event,
-      cells,
-      scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")]
-        .map(cell => [cell.getAttribute("onclick").split("'")[1], cell])),
-      backtrack: [...doc.querySelectorAll('td[colspan="3"]')]
-        .find(cell => cell.textContent.includes("Backtrack")),
-      count: Number(doc.querySelector("#count_input").value),
-      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
-    };
+    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("\"")[1], cell]));
+    return {...event, cells, scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")].map(cell => [cell.getAttribute("onclick").split("\"")[1], cell])), backtrack: [...doc.querySelectorAll("td[colspan=\"3\"]")].find(cell => cell.textContent.includes("Backtrack")), count: Number(doc.querySelector("#count_input").value), hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))};
   }
 
   async function fetchEvent({id}) {
