@@ -1,7 +1,9 @@
 (() => {
   const eventSelect = document.getElementById("event_select");
   const sourceTable = document.getElementById("N1A")?.closest("table");
-
+  const sourceTableParent = sourceTable.parentElement;
+  const sourceTableNext = sourceTable.nextSibling;
+  sourceTable.remove();
 
   const form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
   const root = document.createElement("section");
@@ -11,13 +13,7 @@
   let revision = 0;
 
   root.append(status, view);
-  sourceTable.before(root);
-
-  function removeGodfatTable() {
-    sourceTable.remove();
-  }
-
-  removeGodfatTable();
+  sourceTableParent.insertBefore(root, sourceTableNext);
 
   function getActiveEvents() {
     const today = new Date().toLocaleDateString("sv");
