@@ -84,8 +84,7 @@
     const column = createElement("div");
     const heading = createElement("div");
     column.classList.add("gmt-banner-col");
-    column.dataset.banner = page.id;
-    
+    column.dataset.banner = page.id;  
     heading.textContent = label;
     column.append(heading);
     for (let index = 1; index <= page.count; index++)
@@ -123,7 +122,6 @@
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
       const number = createElement("div");
-      
       number.textContent = index;
       number.dataset.row = index;
       column.append(number);
@@ -156,9 +154,8 @@
     if (position) {
       url.searchParams.set("pick", position);
       url.hash = `#N${position.replace(/[RGX]/g, "")}`;
-    } else {
+    } else
       url.hash = "";
-    }
     const response = await fetch(url, {credentials: "same-origin"});
     if (response.ok)
       return new DOMParser().parseFromString(await response.text(), "text/html");
