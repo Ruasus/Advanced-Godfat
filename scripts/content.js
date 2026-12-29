@@ -12,6 +12,7 @@
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = document.createElement("section");
     view = document.createElement("div");
+    view.className = "gmt-table";
     root.append(view);
     view.addEventListener("click", event => {
       const pick = event.target.closest('[data-action="pick"]');
