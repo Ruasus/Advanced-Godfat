@@ -78,33 +78,33 @@
     return cell;
   }
 
-  function makeColumn(page, part, label, guaranteed) {
-    const column = createElement("div");
+  function makeTrack(page, part, label, guaranteed) {
+    const track = createElement("div");
     const heading = createElement("div");
-    column.classList.add("gmt-banner-col");
-    column.dataset.banner = page.id;  
+    track.classList.add(`gmt-track-${part.endsWith("b") ? "b" : "a"}`);
     heading.textContent = label;
-    column.append(heading);
+    track.append(heading);
     for (let index = 1; index <= page.count; index++)
-      column.append(makeCell(page, `${index}${part.endsWith("b") ? "B" : "A"}`, guaranteed));
-    return column;
+      track.append(makeCell(page, `${index}${part.endsWith("b") ? "B" : "A"}`, guaranteed));
+    return track;
   }
 
   function makeBanner(page) {
     const banner = createElement("div");
     const heading = createElement("div");
-    const columns = createElement("div");
+    const tracks = createElement("div");
+    banner.classList.add("gmt-banner-col");
     banner.dataset.banner = page.id;
-    heading.className = "gmt-item";
     heading.textContent = page.name;
     heading.title = page.id;
-    columns.append(makeColumn(page, "a", "A", false));
-    if (page.hasGuaranteed)
-      columns.append(makeColumn(page, "guaranteed-a", "[G] A", true));
-    columns.append(makeColumn(page, "b", "B", false));
-    if (page.hasGuaranteed)
-      columns.append(makeColumn(page, "guaranteed-b", "[G] B", true));
-    banner.append(heading, columns);
+    tracks.classList.add("gmt-tracks");
+    tracks.append(makeTrack(page, "a", "A", false));
+    tracks.append(makeTrack(page, "b", "B", false));
+    if (page.hasGuaranteed) {
+      tracks.append(makeTrack(page, "guaranteed-a", "[G] A", true));
+      tracks.append(makeTrack(page, "guaranteed-b", "[G] B", true));
+    }
+    banner.append(heading, tracks);
     return banner;
   }
 
