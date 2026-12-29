@@ -103,13 +103,11 @@
 
     cell.className = "mte-cell";
 
-    if (!source) {
-      cell.classList.add("position", "cat");
+    if (!source)
       return cell;
-    }
 
     cell.dataset.position = marker;
-    cell.classList.add(...source.classList);
+    cell.style.cssText = source.style.cssText;
 
     const score = page.scores.get(`${marker}X`);
 
