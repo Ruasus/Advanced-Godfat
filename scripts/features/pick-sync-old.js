@@ -1,70 +1,102 @@
 (() => {
+  const state = globalThis.GodfatMultiTrack;
+  const excluded = new Set(["seed", "last", "event", "pick", "pos"]);
 
   function bindPick(view, onPick) {
     view.addEventListener("click", event => {
       if (!(event.target instanceof Element) || event.target.closest("a"))
         return;
 
+      const score = event.target.closest(".mte-score");
+
+      if (score) {
+        event.preventDefault();
+        event.stopPropagation();
+        onPick(score.dataset.position, true);
+        return;
+      }
+
       const cell = event.target.closest(".mte-reroll, .mte-cell");
 
-      if (!cell || !cell.querySelector('a[href*="/tracks"]'))
+      if (!cell?.dataset.position || !cell.querySelector('a[href*="/tracks"]'))
         return;
 
       event.preventDefault();
       event.stopPropagation();
-      onPick(cell.dataset.position);
+      onPick(cell.dataset.position, false);
     });
   }
 
-  async function syncPick(position, root, status, view, form) {
-    const revision = ++globalThis.GodfatMultiTrack.revision;
+  async function fetchPage(event, form, position, picking) {
+    const source = position && !picking &&
+      (event.cells.get(position) || event.cells.get(position.replace("R", "")));
+    const link = source?.querySelector('a[href*="/tracks"]');
 
+    if (position && !picking && !link)
+      throw new Error(`${event.id}: missing ${position} track link`);
+
+    const url = new URL(picking ? event.url : position ? link.href : location.href);
+
+    state.form.applyFormState(url, form, position ? excluded : undefined);
+    url.searchParams.set("event", event.id);
+
+    if (picking) {
+      url.searchParams.delete("pick");
+      url.searchParams.set("pick", position);
+      url.hash = `#N${position.replace(/[RGX]/g, "")}`;
+    } else {
+      url.hash = "";
+    }
+
+    return state.parser.parsePage(await state.fetch.fetchDocument(url), {
+      ...event,
+      url: url.href
+    });
+  }
+
+  async function load(events, position, picking, root, status, view, form, sourceTable) {
+    const revision = ++state.revision;
     root.classList.add("mte-loading");
     root.setAttribute("aria-busy", "true");
-    status.textContent = `Updating ${position} across ${globalThis.GodfatMultiTrack.pages.length} banners...`;
+    status.textContent = position
+      ? `${picking ? "Picking" : "Updating"} ${position} across ${state.pages.length} banners...`
+      : "Loading banners...";
 
     try {
-      const updated = await Promise.all(globalThis.GodfatMultiTrack.pages.map(async page => {
-        const link = (page.cells.get(position) ||
-          (position.endsWith("R") && page.cells.get(position.slice(0, -1))))
-          ?.querySelector('a[href*="/tracks"]');
+      const targets = position ? state.pages : events;
 
-        if (!link)
-          throw new Error(`${page.id}: missing ${position} track link`);
+      if (!targets.length)
+        throw new Error("No active events found");
 
-        const url = new URL(link.href);
+      const updated = await Promise.all(targets.map(event =>
+        fetchPage(event, form, position, picking)
+      ));
 
-        globalThis.GodfatMultiTrack.form.applyFormState(url, form, new Set([
-          "seed", "last", "event", "pick", "pos"
-        ]));
-        url.searchParams.set("event", page.id);
-        url.hash = "";
-
-        return globalThis.GodfatMultiTrack.parser.parsePage(await globalThis.GodfatMultiTrack.fetch.fetchDocument(url), page);
-      }));
-
-      if (revision !== globalThis.GodfatMultiTrack.revision)
+      if (revision !== state.revision)
         return;
 
       if (new Set(updated.map(page => page.count)).size !== 1)
         throw new Error("Banner track counts do not match");
 
-      globalThis.GodfatMultiTrack.pages = updated;
-      globalThis.GodfatMultiTrack.dom.render(view, globalThis.GodfatMultiTrack.pages);
+      state.pages = updated;
+      state.dom.render(view, updated);
       status.textContent = "";
+
+      if (!position)
+        sourceTable.remove();
     } catch (error) {
-      if (revision !== globalThis.GodfatMultiTrack.revision)
+      if (revision !== state.revision)
         return;
 
       console.error(error);
-      status.textContent = `Update failed: ${error.message}`;
+      status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
     } finally {
-      if (revision === globalThis.GodfatMultiTrack.revision) {
+      if (revision === state.revision) {
         root.classList.remove("mte-loading");
         root.setAttribute("aria-busy", "false");
       }
     }
   }
 
-  globalThis.GodfatMultiTrack.pickSync = {bindPick, syncPick};
+  globalThis.GodfatMultiTrack.pickSync = {bindPick, load};
 })();

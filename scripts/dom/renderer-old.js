@@ -1,5 +1,4 @@
 (() => {
-
   function render(view, pages) {
     view.replaceChildren(
       globalThis.GodfatMultiTrack.elements.makeNoColumn(pages[0].count),

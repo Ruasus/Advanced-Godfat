@@ -1,54 +1,62 @@
 (() => {
+  const {parser} = globalThis.GodfatMultiTrack;
 
-  function makeReroll(source) {
-    const reroll = document.createElement("div");
-    reroll.className = `${source.className} mte-reroll`;
-    reroll.innerHTML = source.innerHTML;
-    reroll.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source);
-
-    return reroll;
-  }
-
-  function makeCell(page, position, isGuaranteed) {
-    const source = page.cells.get(isGuaranteed ? `${position}G` : position);
+  function makeCell(page, position, guaranteed) {
+    const marker = guaranteed ? `${position}G` : position;
+    const source = page.cells.get(marker);
     const cell = document.createElement("div");
 
     cell.className = "mte-cell";
     cell.dataset.banner = page.id;
-    cell.dataset.part = isGuaranteed ? "guaranteed" : "main";
 
     if (!source) {
       cell.classList.add("position", "cat");
-      cell.dataset.position = position;
       return cell;
     }
 
-    cell.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source);
+    cell.dataset.position = marker;
     cell.classList.add(...source.classList);
-    cell.innerHTML = source.innerHTML;
 
-    const reroll = page.cells.get(isGuaranteed ? `${position}RG` : `${position}R`);
+    const score = page.scores.get(`${marker}X`);
 
-    if (reroll)
-      cell.append(makeReroll(reroll));
+    if (score) {
+      const element = document.createElement("div");
+      element.className = `${score.className} mte-score`;
+      element.dataset.position = `${marker}X`;
+      element.innerHTML = score.innerHTML;
+      cell.append(element);
+    }
+
+    const result = document.createElement("div");
+    result.className = "mte-result";
+    result.innerHTML = source.innerHTML;
+    cell.append(result);
+
+    const reroll = page.cells.get(guaranteed ? `${position}RG` : `${position}R`);
+
+    if (reroll) {
+      const element = document.createElement("div");
+      element.className = `${reroll.className} mte-reroll`;
+      element.dataset.position = parser.getPosition(reroll);
+      element.innerHTML = reroll.innerHTML;
+      cell.append(element);
+    }
 
     return cell;
   }
 
-  function makeColumn(page, part, label, positions) {
+  function makeColumn(page, part, label, guaranteed) {
     const column = document.createElement("div");
     const heading = document.createElement("div");
 
     column.className = `mte-column mte-column-${part}`;
     column.dataset.banner = page.id;
-    column.dataset.part = part;
     heading.className = "mte-column-heading";
     heading.textContent = label;
     column.append(heading);
 
-    for (const position of positions) {
-      column.append(makeCell(page, position, part.startsWith("guaranteed-")));
-    }
+    for (let index = 1; index <= page.count; index++)
+      column.append(makeCell(page, `${index}${part.endsWith("b") ? "B" : "A"}`, guaranteed));
 
     return column;
   }
@@ -57,8 +65,6 @@
     const banner = document.createElement("div");
     const heading = document.createElement("div");
     const columns = document.createElement("div");
-    const positionsA = [];
-    const positionsB = [];
 
     banner.className = "mte-banner";
     banner.dataset.banner = page.id;
@@ -66,23 +72,26 @@
     heading.textContent = page.name;
     heading.title = page.id;
     columns.className = "mte-columns";
+    columns.append(makeColumn(page, "a", "A", false));
 
-    for (let index = 1; index <= page.count; index++) {
-      positionsA.push(`${index}A`);
-      positionsB.push(`${index}B`);
+    if (page.hasGuaranteed)
+      columns.append(makeColumn(page, "guaranteed-a", "[G] A", true));
+
+    columns.append(makeColumn(page, "b", "B", false));
+
+    if (page.hasGuaranteed)
+      columns.append(makeColumn(page, "guaranteed-b", "[G] B", true));
+
+    banner.append(heading);
+
+    if (page.backtrack) {
+      const backtrack = document.createElement("div");
+      backtrack.className = "mte-backtrack";
+      backtrack.innerHTML = page.backtrack.innerHTML;
+      banner.append(backtrack);
     }
 
-    columns.append(makeColumn(page, "a", "A", positionsA));
-
-    if (page.hasGuaranteed)
-      columns.append(makeColumn(page, "guaranteed-a", "[G] A", positionsA));
-
-    columns.append(makeColumn(page, "b", "B", positionsB));
-
-    if (page.hasGuaranteed)
-      columns.append(makeColumn(page, "guaranteed-b", "[G] B", positionsB));
-
-    banner.append(heading, columns);
+    banner.append(columns);
     return banner;
   }
 
@@ -97,7 +106,6 @@
 
     for (let index = 1; index <= count; index++) {
       const number = document.createElement("div");
-
       number.className = "mte-no";
       number.textContent = index;
       number.dataset.row = index;
