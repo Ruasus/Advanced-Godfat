@@ -31,14 +31,16 @@
     const doc = await fetchEvent(event);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
-    const scores = new Map([...doc.querySelectorAll("td.position.score[onclick]")]
-      .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
-    const backtrack = [...doc.querySelectorAll('td[colspan="3"]')]
-      .find(cell => cell.textContent.includes("Backtrack"));
-
-    const count = Number(doc.querySelector("#count_input").value);
-
-    return {...event, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
+    return {
+      ...event,
+      cells,
+      scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")]
+        .map(cell => [cell.getAttribute("onclick").split("'")[1], cell])),
+      backtrack: [...doc.querySelectorAll('td[colspan="3"]')]
+        .find(cell => cell.textContent.includes("Backtrack")),
+      count: Number(doc.querySelector("#count_input").value),
+      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
+    };
   }
 
   async function fetchEvent({id}) {
