@@ -26,3 +26,7 @@
   display: flex;
   flex-direction: column;
 }
+
+.mte-banner {
+  flex: 0 0 auto;
+}
