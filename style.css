@@ -31,6 +31,10 @@
   outline: 2px dashed magenta;
 }
 
+.gmt-tracks {
+  display: flex;
+}
+
 [data-role="cell"] {
   outline: 2px dashed purple;
 }
