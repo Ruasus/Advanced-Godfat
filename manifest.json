@@ -8,13 +8,13 @@
       "matches": [
         "https://bc.godfat.org/tracks*"
       ],
+      "css": [
+        "style.css"
+      ],
       "js": [
         "scripts/content.js"
       ],
-      "run_at": "document_idle",
-      "css": [
-        "style-old.css"
-      ]
+      "run_at": "document_idle"
     }
   ]
 }
