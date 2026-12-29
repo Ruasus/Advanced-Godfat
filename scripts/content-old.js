@@ -1,8 +1,4 @@
 (() => {
-  if (document.getElementById("godfat-multi-track")) {
-    return;
-  }
-
   const eventSelect = document.getElementById("event_select");
   const sourceTable = document.getElementById("N1A")?.closest("table");
 
@@ -14,7 +10,6 @@
   let pages = [];
   let revision = 0;
 
-  root.id = "godfat-multi-track";
   root.append(status, view);
   sourceTable.before(root);
 
