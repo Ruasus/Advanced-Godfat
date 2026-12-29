@@ -29,13 +29,13 @@
 
   async function fetchBanner(event) {
     const doc = await fetchEvent(event);
-    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("\"")[1], cell]));
+    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     return {
       ...event, cells,
-      scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")].map(cell => [cell.getAttribute("onclick").split("\"")[1], cell])),
+      scores: new Map([...doc.querySelectorAll("td.position.score[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell])),
       backtrack: [...doc.querySelectorAll("td[colspan=\"3\"]")].find(cell => cell.textContent.includes("Backtrack")),
       count: Number(doc.querySelector("#count_input").value),
-      hasGuaranteed: cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]")
+      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))
     };
   }
 
