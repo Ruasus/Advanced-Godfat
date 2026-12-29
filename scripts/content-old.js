@@ -1,6 +1,8 @@
 (() => {
-  if (document.getElementById("godfat-multi-track"))
+  if (document.getElementById("godfat-multi-track")) {
+    console.log("Godfat Multi-Track: already initialized");
     return;
+  }
 
   const eventSelect = document.getElementById("event_select");
   const sourceTable = document.getElementById("N1A")?.closest("table");
