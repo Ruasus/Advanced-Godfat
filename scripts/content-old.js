@@ -20,7 +20,6 @@
   view.className = "mte-view";
   root.append(status, view);
   sourceTable.before(root);
-  sourceTable.classList.add("mte-source-hidden");
 
   function getActiveEvents() {
     const today = new Date().toLocaleDateString("sv");
@@ -193,6 +192,7 @@
       pages = loaded;
       render();
       status.textContent = "";
+      sourceTable.remove();
     } catch (error) {
       if (currentRevision !== revision)
         return;
