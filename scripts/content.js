@@ -1,5 +1,5 @@
 (() => {
-  let eventSelect, form, root, status, view;
+  let eventSelect, form, root, status, view, pages = [];
 
   function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
@@ -37,6 +37,20 @@
       count: Number(doc.querySelector("#count_input").value),
       hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))
     };
+  }
+
+  async function load() {
+    status.textContent = "Loading banners...";
+    root.setAttribute("aria-busy", "true");
+    try {
+      pages = await Promise.all(getActiveEvents().map(fetchBanner));
+      render();
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = `Loading failed: ${error.message}`;
+    } finally {
+      root.setAttribute("aria-busy", "false");
+    }
   }
 
   async function fetchEvent({id}) {
