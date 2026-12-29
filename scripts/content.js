@@ -36,14 +36,7 @@
     const backtrack = [...doc.querySelectorAll('td[colspan="3"]')]
       .find(cell => cell.textContent.includes("Backtrack"));
 
-    let count = 0;
-    let alternateCount = 0;
-
-    while (cells.has(`${count + 1}A`))
-      count++;
-
-    while (cells.has(`${alternateCount + 1}B`))
-      alternateCount++;
+    const count = Number(doc.querySelector("#count_input").value);
 
     return {...event, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
   }
