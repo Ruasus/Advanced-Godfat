@@ -16,9 +16,7 @@
   function initialize() {
     eventSelect = document.getElementById("event_select");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
-    root = createElement("div");
-    root.classList.add("gmt-table");
-    root.removeAttribute("class");
+    root = document.createElement("div");
     root.classList.add("gmt-table");
     root.addEventListener("click", event => {
       const pick = event.target.closest('[data-action="pick"]');
