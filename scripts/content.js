@@ -110,6 +110,14 @@
     return banner;
   }
 
+  function syncNoHeadingHeight() {
+    const backtrack = root.querySelector(".gmt-backtrack");
+    const headings = root.querySelectorAll(".gmt-track-heading");
+    const heading = root.querySelector(".gmt-no-heading");
+    const height = Math.max(...[...headings].map(element => element.getBoundingClientRect().bottom)) - backtrack.getBoundingClientRect().top;
+    heading.style.height = `${height}px`;
+  }
+
   function render() {
     const backtrack = createElement("div");
     backtrack.classList.add("gmt-backtrack");
@@ -134,6 +142,7 @@
     bannerItems.append(...banners.map(makeBanner));
     bannersColumn.append(backtrack, bannerItems);
     root.replaceChildren(column, bannersColumn);
+    syncNoHeadingHeight();
   }
 
   async function load(position, picking = false) {
