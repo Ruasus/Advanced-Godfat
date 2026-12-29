@@ -41,8 +41,12 @@
 
   async function fetchPage(event, position) {
     const excluded = new Set(["seed", "last", "event", "pick", "pos"]);
-    const source = position && event.cells.get(position);
+    const source = position && (event.cells.get(position) || event.cells.get(position.replace("R", "")));
     const link = source?.querySelector('a[href*="/tracks"]');
+
+    if (position && !link)
+      throw new Error(`${event.id}: missing ${position} track link`);
+
     const url = new URL(position ? link.href : location.href);
 
     applyFormState(url, position ? excluded : undefined);
