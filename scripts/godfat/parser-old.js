@@ -8,14 +8,16 @@
   function getGuaranteedSource(page, position) {
     const explicit = page.guaranteed.get(position);
 
-    if (explicit)
+    if (explicit) {
+      hit("guaranteed.explicit");
       return explicit;
+    }
 
     const sibling = page.main.get(position)?.nextElementSibling;
 
-    return sibling?.matches("td.position.cat")
-      ? sibling
-      : null;
+    const found = sibling?.matches("td.position.cat") ? sibling : null;
+    hit(found ? "guaranteed.sibling" : "guaranteed.none");
+    return found;
   }
 
   function parsePage(doc, event) {
@@ -30,31 +32,43 @@
     )) {
       const marker = getPosition(cell);
 
-      if (!marker)
+      if (!marker) {
+        hit("parser.noMarker");
         continue;
+      }
 
       cells.set(marker, cell);
 
       const match = marker.match(/^(\d+)([AB])(.*)$/);
 
-      if (!match)
+      if (!match) {
+        hit("parser.markerNoMatch");
         continue;
+      }
 
       const position = `${match[1]}${match[2]}`;
       const suffix = match[3];
 
-      if (!suffix)
+      if (!suffix) {
+        hit("parser.main");
         main.set(position, cell);
-      else if (suffix.includes("G") && suffix.includes("R"))
+      } else if (suffix.includes("G") && suffix.includes("R")) {
+        hit("parser.guaranteedReroll");
         guaranteedRerolls.set(position, cell);
-      else if (suffix.includes("G"))
+      } else if (suffix.includes("G")) {
+        hit("parser.guaranteed");
         guaranteed.set(position, cell);
-      else if (suffix.includes("R"))
+      } else if (suffix.includes("R")) {
+        hit("parser.reroll");
         rerolls.set(position, cell);
+      } else
+        hit("parser.unknownSuffix");
     }
 
-    if (!main.size || main.size % 2 !== 0)
+    if (!main.size || main.size % 2 !== 0) {
+      hit("parser.invalidCount");
       throw new Error(`${event.id}: invalid track positions (${main.size})`);
+    }
 
     return {
       ...event,

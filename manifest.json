@@ -1,4 +1,3 @@
-
 {
   "manifest_version": 3,
   "name": "IDK",
@@ -6,11 +5,25 @@
   "description": "IDK",
   "content_scripts": [
     {
-      "matches": ["https://bc.godfat.org/tracks*"],
-      "js": [
-        "scripts/content.js"
+      "matches": [
+        "https://bc.godfat.org/tracks*"
       ],
-      "run_at": "document_idle"
+      "js": [
+        "scripts/log.js",
+        "scripts/state-old.js",
+        "scripts/godfat/form-old.js",
+        "scripts/godfat/events-old.js",
+        "scripts/godfat/fetch-old.js",
+        "scripts/godfat/parser-old.js",
+        "scripts/dom/elements-old.js",
+        "scripts/dom/renderer-old.js",
+        "scripts/features/pick-sync-old.js",
+        "scripts/content-old.js"
+      ],
+      "run_at": "document_start",
+      "css": [
+        "style-old.css"
+      ]
     }
   ]
 }

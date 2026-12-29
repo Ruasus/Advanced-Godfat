@@ -7,6 +7,7 @@
     reroll.className = `${source.className} mte-reroll`;
     reroll.innerHTML = source.innerHTML;
 
+    hit(position ? "elements.rerollPosition" : "elements.rerollNoPosition");
     if (position)
       reroll.dataset.position = position;
 
@@ -24,16 +25,21 @@
     cell.dataset.part = isGuaranteed ? "guaranteed" : "main";
 
     if (!source) {
+      hit("elements.cellNoSource");
       cell.dataset.position = position;
       return cell;
     }
 
+    if (!globalThis.GodfatMultiTrack.parser.getPosition(source))
+      hit("elements.cellPositionFallback");
     cell.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source) || position;
     cell.classList.add(...source.classList);
 
     for (const attribute of source.attributes) {
-      if (!["id", "onclick", "class"].includes(attribute.name))
+      if (!["id", "onclick", "class"].includes(attribute.name)) {
+        hit("elements.extraAttribute");
         cell.setAttribute(attribute.name, attribute.value);
+      }
     }
 
     cell.innerHTML = source.innerHTML;
@@ -42,6 +48,8 @@
       ? page.guaranteedRerolls.get(position)
       : page.rerolls.get(position);
 
+    if (reroll)
+      hit("elements.cellReroll");
     if (reroll)
       cell.append(makeReroll(reroll));
 
@@ -84,6 +92,8 @@
       positionsA.push(`${index}A`);
       positionsB.push(`${index}B`);
     }
+
+    hit(page.hasGuaranteed ? "elements.bannerGuaranteed" : "elements.bannerNoGuaranteed");
 
     columns.append(makeColumn(page, "a", "A", positionsA));
 

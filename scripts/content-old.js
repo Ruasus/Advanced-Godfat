@@ -4,9 +4,12 @@
     const eventSelect = document.querySelector("#event_select");
     const sourceTable = document.querySelector("#N1A")?.closest("table");
 
-    if (!eventSelect || !sourceTable)
-      return;
+    if (!eventSelect || !sourceTable) {
+      hit("init.missingSelectOrTable");
+      return report("init.abort");
+    }
 
+    hit(eventSelect.form ? "init.formFromSelect" : "init.formFallbackLang");
     const form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     const root = document.createElement("section");
     const status = document.createElement("div");
@@ -29,6 +32,8 @@
 
       if (!events.length) {
         status.textContent = "No active events found.";
+        hit("load.noEvents");
+        report("load");
         return;
       }
 
@@ -44,23 +49,31 @@
           return globalThis.GodfatMultiTrack.parser.parsePage(await globalThis.GodfatMultiTrack.fetch.fetchDocument(url), event);
         }));
 
-        if (new Set(loaded.map(page => page.count)).size !== 1)
+        if (new Set(loaded.map(page => page.count)).size !== 1) {
+          hit("load.countMismatch");
           throw new Error("Banner track counts do not match");
+        }
 
         globalThis.GodfatMultiTrack.pages = loaded;
         globalThis.GodfatMultiTrack.dom.render(view, globalThis.GodfatMultiTrack.pages);
         status.textContent = "";
+        hit("load.ok");
       } catch (error) {
+        hit("load.error");
         console.error(error);
         status.textContent = `Loading failed: ${error.message}`;
       }
+      report("load");
     }
 
     load();
   }
 
-  if (document.readyState === "loading")
+  if (document.readyState === "loading") {
+    hit("ready.loading");
     document.addEventListener("DOMContentLoaded", init, {once: true});
-  else
+  } else {
+    hit("ready.direct");
     init();
+  }
 })();
