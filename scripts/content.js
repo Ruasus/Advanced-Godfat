@@ -76,6 +76,7 @@
   function makeColumn(page, part, label, guaranteed) {
     const column = document.createElement("div");
     const heading = document.createElement("div");
+    column.className = "gmt-banner-col";
     column.dataset.banner = page.id;
     heading.className = "gmt-item";
     heading.textContent = label;
@@ -105,7 +106,7 @@
 
   function render() {
     const column = document.createElement("div");
-    column.className = "gmt-no-column";
+    column.className = "gmt-no-colum";
     const heading = document.createElement("div");
     heading.className = "gmt-item";
     heading.textContent = "No.";
