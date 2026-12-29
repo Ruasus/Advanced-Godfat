@@ -22,3 +22,7 @@
 .gmt-banners-col {
   display: flex;
 }
+.gmt-banners-col > .gmt-item {
+  flex: none;
+  max-width: none;
+}
