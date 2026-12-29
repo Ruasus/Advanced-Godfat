@@ -56,7 +56,9 @@
 }
 
 .mte-view {
+  flex: 0 0 max-content;
   width: max-content;
+  max-width: none;
 }
 
 .mte-banner,
