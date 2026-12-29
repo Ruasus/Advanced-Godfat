@@ -12,6 +12,10 @@
   outline: 2px dashed yellow;
 }
 
+.gmt-no-heading {
+  box-sizing: border-box;
+}
+
 .gmt-content-col {
   display: flex;
   flex-direction: column;
