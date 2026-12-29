@@ -1,6 +1,12 @@
 (() => {
   let eventSelect, form, root, view, banners = [];
 
+  function createElement(tag) {
+    const element = document.createElement(tag);
+    element.classList.add("gmt-item");
+    return element;
+  }
+
   function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
     table.before(replacement);
@@ -10,9 +16,9 @@
   function initialize() {
     eventSelect = document.getElementById("event_select");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
-    root = document.createElement("section");
-    view = document.createElement("div");
-    view.className = "gmt-table";
+    root = createElement("section");
+    view = createElement("div");
+    view.classList.add("gmt-table");
     root.append(view);
     view.addEventListener("click", event => {
       const pick = event.target.closest('[data-action="pick"]');
@@ -52,20 +58,20 @@
     const marker = `${position}${guaranteed ? "G" : ""}`;
     const rerollMarker = `${position}${guaranteed ? "RG" : "R"}`;
     const source = page.cells.get(marker);
-    const cell = document.createElement("div");
-    cell.className = "gmt-item";
+    const cell = createElement("div");
+    
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = (source || page.cells.get(position)).style.cssText;
     if (!source)
       return cell;
-    const result = document.createElement("div");
+    const result = createElement("div");
     result.dataset.role = "cat";
     result.innerHTML = source.innerHTML;
     cell.append(result);
     const reroll = page.cells.get(rerollMarker);
     if (reroll) {
-      const element = document.createElement("div");
+      const element = createElement("div");
       element.dataset.role = "reroll";
       element.dataset.position = rerollMarker;
       element.innerHTML = reroll.innerHTML;
@@ -75,11 +81,11 @@
   }
 
   function makeColumn(page, part, label, guaranteed) {
-    const column = document.createElement("div");
-    const heading = document.createElement("div");
-    column.className = "gmt-banner-col";
+    const column = createElement("div");
+    const heading = createElement("div");
+    column.classList.add("gmt-banner-col");
     column.dataset.banner = page.id;
-    heading.className = "gmt-item";
+    
     heading.textContent = label;
     column.append(heading);
     for (let index = 1; index <= page.count; index++)
@@ -88,9 +94,9 @@
   }
 
   function makeBanner(page) {
-    const banner = document.createElement("div");
-    const heading = document.createElement("div");
-    const columns = document.createElement("div");
+    const banner = createElement("div");
+    const heading = createElement("div");
+    const columns = createElement("div");
     banner.dataset.banner = page.id;
     heading.className = "gmt-item";
     heading.textContent = page.name;
@@ -106,18 +112,18 @@
   }
 
   function render() {
-    const backtrack = document.createElement("div");
-    backtrack.className = "gmt-backtrack gmt-item";
+    const backtrack = createElement("div");
+    backtrack.classList.add("gmt-backtrack");
     backtrack.innerHTML = banners[0].backtrack.innerHTML;
-    const column = document.createElement("div");
-    column.className = "gmt-no-colum";
-    const heading = document.createElement("div");
+    const column = createElement("div");
+    column.classList.add("gmt-no-colum");
+    const heading = createElement("div");
     heading.className = "gmt-item";
     heading.textContent = "No.";
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
-      const number = document.createElement("div");
-      number.className = "gmt-item";
+      const number = createElement("div");
+      
       number.textContent = index;
       number.dataset.row = index;
       column.append(number);
