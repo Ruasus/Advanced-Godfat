@@ -7,10 +7,6 @@
   const eventSelect = document.getElementById("event_select");
   const sourceTable = document.getElementById("N1A")?.closest("table");
 
-  if (!eventSelect || !sourceTable) {
-    console.log("[MTE] missing eventSelect or sourceTable", {eventSelect, sourceTable});
-    return;
-  }
 
   const form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
   const root = document.createElement("section");
@@ -57,10 +53,6 @@
     const source = position && !picking && (event.cells.get(position) || event.cells.get(position.replace("R", "")));
     const link = source?.querySelector('a[href*="/tracks"]');
 
-    if (position && !picking && !link) {
-      console.log("[MTE] missing track link", {event: event.id, position, source});
-      throw new Error(`${event.id}: missing ${position} track link`);
-    }
 
     const url = new URL(picking ? event.url : position ? link.href : location.href);
 
@@ -78,10 +70,6 @@
 
     const response = await fetch(url, {credentials: "same-origin"});
 
-    if (!response.ok) {
-      console.log("[MTE] fetch response not OK", {status: response.status, url: url.href});
-      throw new Error(`HTTP ${response.status}: ${url}`);
-    }
 
     const doc = new DOMParser().parseFromString(await response.text(), "text/html");
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
@@ -100,15 +88,7 @@
     while (cells.has(`${alternateCount + 1}B`))
       alternateCount++;
 
-    if (!count) {
-      console.log("[MTE] no track positions", event.id);
-      throw new Error(`${event.id}: no track positions`);
-    }
 
-    if (count !== alternateCount) {
-      console.log("[MTE] A/B track count mismatch", {event: event.id, count, alternateCount});
-      throw new Error(`${event.id}: A/B track counts do not match (${count}/${alternateCount})`);
-    }
 
     return {...event, url: url.href, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
   }
@@ -119,10 +99,6 @@
     const cell = document.createElement("div");
 
 
-    if (!source) {
-      console.log("[MTE] source cell missing", {event: page.id, position: marker});
-      return cell;
-    }
 
     cell.dataset.position = marker;
     cell.style.cssText = source.style.cssText;
@@ -230,32 +206,16 @@
     try {
       const events = position ? pages : getActiveEvents();
 
-      if (!events.length) {
-        console.log("[MTE] no active events");
-        throw new Error("No active events found");
-      }
 
       const loaded = await Promise.all(events.map(event => fetchPage(event, position, picking)));
 
-      if (currentRevision !== revision) {
-        console.log("[MTE] ignoring stale load", {currentRevision, revision});
-        return;
-      }
 
-      if (new Set(loaded.map(page => page.count)).size !== 1) {
-        console.log("[MTE] banner track count mismatch", loaded.map(page => ({id: page.id, count: page.count})));
-        throw new Error("Banner track counts do not match");
-      }
 
       pages = loaded;
       render();
       status.textContent = "";
       sourceTable.remove();
     } catch (error) {
-      if (currentRevision !== revision) {
-        console.log("[MTE] ignoring stale failed load", {currentRevision, revision});
-        return;
-      }
 
       console.error(error);
       status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
