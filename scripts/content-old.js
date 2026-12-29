@@ -13,6 +13,12 @@
   root.append(status, view);
   sourceTable.before(root);
 
+  function removeGodfatTable() {
+    sourceTable.remove();
+  }
+
+  removeGodfatTable();
+
   function getActiveEvents() {
     const today = new Date().toLocaleDateString("sv");
     return [...document.querySelector("#event_select").options].flatMap(({value, textContent}) => {
@@ -75,7 +81,6 @@
       alternateCount++;
 
 
-
     return {...event, url: url.href, cells, scores, backtrack, count, hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))};
   }
 
@@ -83,7 +88,6 @@
     const marker = guaranteed ? `${position}G` : position;
     const source = page.cells.get(marker);
     const cell = document.createElement("div");
-
 
 
     cell.dataset.position = marker;
@@ -193,11 +197,9 @@
       const loaded = await Promise.all(events.map(event => fetchPage(event, position, picking)));
 
 
-
       pages = loaded;
       render();
       status.textContent = "";
-      sourceTable.remove();
     } catch (error) {
 
       status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
