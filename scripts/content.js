@@ -23,6 +23,7 @@
     });
 
     removeGodfatTable(root);
+    load();
   }
 
   function getActiveEvents() {
