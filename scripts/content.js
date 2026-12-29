@@ -110,6 +110,20 @@
     return banner;
   }
 
+  function syncCellHeights() {
+    const cells = [...root.querySelectorAll('[data-role="cell"]')];
+    const heights = new Map();
+    for (const cell of cells) {
+      cell.style.height = "auto";
+      const row = Number(cell.dataset.position.match(/^\\d+/)[0]);
+      heights.set(row, Math.max(heights.get(row) || 0, cell.getBoundingClientRect().height));
+    }
+    for (const cell of cells)
+      cell.style.height = `${heights.get(Number(cell.dataset.position.match(/^\\d+/)[0]))}px`;
+    for (const number of root.querySelectorAll(".gmt-no-colum [data-row]"))
+      number.style.height = `${heights.get(Number(number.dataset.row))}px`;
+  }
+
   function syncNoHeadingHeight() {
     const backtrack = root.querySelector(".gmt-backtrack");
     const headings = root.querySelectorAll(".gmt-track-heading");
@@ -142,6 +156,7 @@
     bannerItems.append(...banners.map(makeBanner));
     bannersColumn.append(backtrack, bannerItems);
     root.replaceChildren(column, bannersColumn);
+    syncCellHeights();
     syncNoHeadingHeight();
   }
 
