@@ -81,6 +81,7 @@
 
 [data-role="cell"] {
   box-sizing: border-box;
+  height: auto !important;
   grid-row: auto;
   outline: 3px dashed purple;
 }
