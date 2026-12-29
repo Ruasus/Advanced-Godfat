@@ -37,9 +37,9 @@
     url.searchParams.set("event", id);
     url.hash = "";
     const response = await fetch(url, {credentials: "same-origin"});
-    if (!response.ok)
-      throw new Error(`HTTP ${response.status}: ${url}`);
-    return new DOMParser().parseFromString(await response.text(), "text/html");
+    if (response.ok)
+      return new DOMParser().parseFromString(await response.text(), "text/html");
+    throw new Error(`HTTP ${response.status}: ${url}`);
   }
 
   initialize();
