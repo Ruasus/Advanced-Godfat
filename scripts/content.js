@@ -1,5 +1,5 @@
 (() => {
-  let eventSelect, form, root, view, pages = [];
+  let eventSelect, form, root, view, banners = [];
 
   function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
@@ -42,9 +42,8 @@
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
     try {
-      pages = await Promise.all(getActiveEvents().map(fetchBanner));
-      render();
-      view.replaceChildren(...pages.map(makeBanner));
+      banners = await Promise.all(getActiveEvents().map(fetchBanner));
+      view.replaceChildren(...banners.map(makeBanner));
     } catch (error) {
       view.textContent = `Loading failed: ${error.message}`;
     } finally {
