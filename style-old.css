@@ -45,28 +45,3 @@
 .mte-no {
   outline: 1px dashed black;
 }
-
-.mte-source-hidden {
-  display: none;
-}
-
-.mte-view,
-.mte-columns {
-  display: flex;
-}
-
-.mte-view {
-  flex: 0 0 max-content;
-  width: max-content;
-  max-width: none;
-}
-
-.mte-banner,
-.mte-column {
-  display: flex;
-  flex-direction: column;
-}
-
-.mte-banner {
-  flex: 0 0 auto;
-}
