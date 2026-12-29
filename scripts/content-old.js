@@ -2,8 +2,8 @@
   if (document.getElementById("godfat-multi-track"))
     return;
 
-  const eventSelect = document.querySelector("#event_select");
-  const sourceTable = document.querySelector("#N1A")?.closest(".table");
+  const eventSelect = document.getElementById("event_select");
+  const sourceTable = document.getElementById("N1A")?.closest("table");
 
   if (!eventSelect || !sourceTable)
     return;
