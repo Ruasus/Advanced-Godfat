@@ -1,12 +1,3 @@
-.gmt-table {
-  display: grid;
-  align-items: start;
-}
-
-.gmt-banner-cols {
-  display: flex;
-}
-
 .gmt-item {
   outline: 1px dashed red;
 }
