@@ -127,9 +127,9 @@
       column.append(number);
     }
     const bannersColumn = createElement("div");
-    bannersColumn.classList.add("gmt-banners-col");
+    bannersColumn.classList.add("gmt-content-col");
     const bannerItems = createElement("div");
-    bannerItems.classList.add("gmt-banners");
+    bannerItems.classList.add("gmt-banners-col");
     bannerItems.append(...banners.map(makeBanner));
     bannersColumn.append(backtrack, bannerItems);
     view.replaceChildren(column, bannersColumn);
