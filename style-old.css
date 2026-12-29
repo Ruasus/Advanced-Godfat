@@ -55,6 +55,10 @@
   display: flex;
 }
 
+.mte-view {
+  width: max-content;
+}
+
 .mte-banner,
 .mte-column {
   display: flex;
