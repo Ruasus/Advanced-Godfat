@@ -1,93 +1,25 @@
 (() => {
 
   function getPosition(cell) {
-    return cell?.getAttribute("onclick")
-      ?.match(/pick\(\s*['"]([^'"]+)['"]/)?.[1] || null;
-  }
-
-  function getGuaranteedSource(page, position) {
-    const explicit = page.guaranteed.get(position);
-
-    if (explicit) {
-      hit("guaranteed.explicit");
-      return explicit;
-    }
-
-    const sibling = page.main.get(position)?.nextElementSibling;
-
-    const found = sibling?.matches("td.position.cat") ? sibling : null;
-    hit(found ? "guaranteed.sibling" : "guaranteed.none");
-    return found;
+    return cell.getAttribute("onclick").split("'")[1];
   }
 
   function parsePage(doc, event) {
-    const main = new Map();
-    const rerolls = new Map();
-    const guaranteed = new Map();
-    const guaranteedRerolls = new Map();
-    const cells = new Map();
+    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
+      .map(cell => [getPosition(cell), cell]));
 
-    for (const cell of doc.querySelectorAll(
-      "td.position.cat[onclick]"
-    )) {
-      const marker = getPosition(cell);
+    let count = 0;
+    while (cells.has(`${count + 1}A`) && cells.has(`${count + 1}B`))
+      count++;
 
-      if (!marker) {
-        hit("parser.noMarker");
-        continue;
-      }
+    if (!count)
+      throw new Error(`${event.id}: no track positions`);
 
-      cells.set(marker, cell);
-
-      const match = marker.match(/^(\d+)([AB])(.*)$/);
-
-      if (!match) {
-        hit("parser.markerNoMatch");
-        continue;
-      }
-
-      const position = `${match[1]}${match[2]}`;
-      const suffix = match[3];
-
-      if (!suffix) {
-        hit("parser.main");
-        main.set(position, cell);
-      } else if (suffix.includes("G") && suffix.includes("R")) {
-        hit("parser.guaranteedReroll");
-        guaranteedRerolls.set(position, cell);
-      } else if (suffix.includes("G")) {
-        hit("parser.guaranteed");
-        guaranteed.set(position, cell);
-      } else if (suffix.includes("R")) {
-        hit("parser.reroll");
-        rerolls.set(position, cell);
-      } else
-        hit("parser.unknownSuffix");
-    }
-
-    if (!main.size || main.size % 2 !== 0) {
-      hit("parser.invalidCount");
-      throw new Error(`${event.id}: invalid track positions (${main.size})`);
-    }
-
-    return {
-      ...event,
-      main,
-      rerolls,
-      guaranteed,
-      guaranteedRerolls,
-      cells,
-      count: main.size / 2,
-      hasGuaranteed: [...main.keys()].some(position =>
-        getGuaranteedSource({main, guaranteed}, position)
-          ?.querySelector('a[href*="/tracks"]')
-      )
-    };
+    return {...event, cells, count, hasGuaranteed: cells.has("1AG")};
   }
 
   globalThis.GodfatMultiTrack.parser = {
     getPosition,
-    getGuaranteedSource,
     parsePage
   };
 })();

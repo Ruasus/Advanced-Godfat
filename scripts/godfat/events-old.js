@@ -13,25 +13,12 @@
         /^(\d{4}-\d{2}-\d{2})\s~\s(\d{4}-\d{2}-\d{2}):\s(.*)$/
       );
 
-      if (!match) {
-        hit("events.noMatch");
+      if (!match || match[1] > today || today >= match[2])
         return [];
-      }
-
-      if (match[1] > today || today >= match[2]) {
-        hit("events.inactive");
-        return [];
-      }
-
-      hit("events.active");
-      if (/^\[[^\]]+\]/.test(match[3]))
-        hit("events.prefixStripped");
-      if (!match[3].replace(/^\[[^\]]+\]\s*/, "").split(/\s+-\s+/)[0].trim())
-        hit("events.nameFallback");
 
       return [{
         id: option.value,
-        name: match[3].replace(/^\[[^\]]+\]\s*/, "").split(/\s+-\s+/)[0].trim() || match[3]
+        name: match[3].split(/\s+-\s+/)[0]
       }];
     });
   }

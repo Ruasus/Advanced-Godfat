@@ -2,22 +2,15 @@
 
   function makeReroll(source) {
     const reroll = document.createElement("div");
-    const position = globalThis.GodfatMultiTrack.parser.getPosition(source);
-
     reroll.className = `${source.className} mte-reroll`;
     reroll.innerHTML = source.innerHTML;
-
-    hit(position ? "elements.rerollPosition" : "elements.rerollNoPosition");
-    if (position)
-      reroll.dataset.position = position;
+    reroll.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source);
 
     return reroll;
   }
 
   function makeCell(page, position, isGuaranteed) {
-    const source = isGuaranteed
-      ? globalThis.GodfatMultiTrack.parser.getGuaranteedSource(page, position)
-      : page.main.get(position);
+    const source = page.cells.get(isGuaranteed ? `${position}G` : position);
     const cell = document.createElement("div");
 
     cell.className = "mte-cell";
@@ -25,31 +18,17 @@
     cell.dataset.part = isGuaranteed ? "guaranteed" : "main";
 
     if (!source) {
-      hit("elements.cellNoSource");
+      cell.classList.add("position", "cat");
       cell.dataset.position = position;
       return cell;
     }
 
-    if (!globalThis.GodfatMultiTrack.parser.getPosition(source))
-      hit("elements.cellPositionFallback");
-    cell.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source) || position;
+    cell.dataset.position = globalThis.GodfatMultiTrack.parser.getPosition(source);
     cell.classList.add(...source.classList);
-
-    for (const attribute of source.attributes) {
-      if (!["id", "onclick", "class"].includes(attribute.name)) {
-        hit("elements.extraAttribute");
-        cell.setAttribute(attribute.name, attribute.value);
-      }
-    }
-
     cell.innerHTML = source.innerHTML;
 
-    const reroll = isGuaranteed
-      ? page.guaranteedRerolls.get(position)
-      : page.rerolls.get(position);
+    const reroll = page.cells.get(isGuaranteed ? `${position}RG` : `${position}R`);
 
-    if (reroll)
-      hit("elements.cellReroll");
     if (reroll)
       cell.append(makeReroll(reroll));
 
@@ -92,8 +71,6 @@
       positionsA.push(`${index}A`);
       positionsB.push(`${index}B`);
     }
-
-    hit(page.hasGuaranteed ? "elements.bannerGuaranteed" : "elements.bannerNoGuaranteed");
 
     columns.append(makeColumn(page, "a", "A", positionsA));
 

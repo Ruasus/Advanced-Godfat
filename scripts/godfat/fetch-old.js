@@ -5,12 +5,8 @@
       credentials: "same-origin"
     });
 
-    hit(response.redirected ? "fetch.redirected" : "fetch.direct");
-
-    if (!response.ok) {
-      hit("fetch.httpError");
+    if (!response.ok)
       throw new Error(`HTTP ${response.status}: ${url}`);
-    }
 
     return new DOMParser().parseFromString(
       await response.text(),

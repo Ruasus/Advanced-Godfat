@@ -9,7 +9,6 @@
         "https://bc.godfat.org/tracks*"
       ],
       "js": [
-        "scripts/log.js",
         "scripts/state-old.js",
         "scripts/godfat/form-old.js",
         "scripts/godfat/events-old.js",
@@ -20,7 +19,7 @@
         "scripts/features/pick-sync-old.js",
         "scripts/content-old.js"
       ],
-      "run_at": "document_start",
+      "run_at": "document_idle",
       "css": [
         "style-old.css"
       ]
