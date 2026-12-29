@@ -39,19 +39,19 @@
   }
 
   function makeCell(page, position, guaranteed) {
-    const marker = \${position}\${guaranteed ? "G" : ""};
-    const rerollMarker = \${position}\${guaranteed ? "RG" : "R"};
+    const marker = `${position}${guaranteed ? "G" : ""}`;
+    const rerollMarker = `${position}${guaranteed ? "RG" : "R"}`;
     const source = page.cells.get(marker);
     const cell = document.createElement("div");
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = source.style.cssText;
 
-    const score = page.scores.get(\${marker}X);
+    const score = page.scores.get(`${marker}X`);
     if (score) {
       const element = document.createElement("div");
       element.dataset.role = "score";
-      element.dataset.position = \${marker}X;
+      element.dataset.position = `${marker}X`;
       element.innerHTML = score.innerHTML;
       cell.append(element);
     }
