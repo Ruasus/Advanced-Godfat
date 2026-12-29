@@ -16,7 +16,7 @@
   function initialize() {
     eventSelect = document.getElementById("event_select");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
-    root = createElement("section");
+    root = createElement("div");
     view = createElement("div");
     view.classList.add("gmt-table");
     root.append(view);
