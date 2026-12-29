@@ -1,4 +1,3 @@
 globalThis.GodfatMultiTrack = {
-  pages: [],
-  revision: 0
+  banners: []
 };
