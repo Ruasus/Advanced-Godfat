@@ -57,7 +57,7 @@
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
 
     let count = 0;
-    while (cells.has(`${count + 1}A`) && cells.has(`${count + 1}B`))
+    while (cells.has(`${count + 1}A`))
       count++;
 
     if (!count)
