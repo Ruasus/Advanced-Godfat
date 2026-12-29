@@ -14,12 +14,12 @@
     view = document.createElement("div");
     root.append(view);
     view.addEventListener("click", event => {
-        const pick = event.target.closest('[data-action="pick"]');
-        if (!pick)
-            return;
-        event.preventDefault();
-        event.stopPropagation();
-        load(pick.dataset.position, true);
+      const pick = event.target.closest('[data-action="pick"]');
+      if (!pick)
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      load(pick.dataset.position, true);
     });
 
     removeGodfatTable(root);
