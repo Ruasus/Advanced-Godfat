@@ -9,7 +9,7 @@
 
   function removeGodfatTable(replacement) {
     const table = document.getElementById("N1A").closest("table");
-    form.closest(".form").after(replacement);
+    table.before(replacement);
     table.remove();
   }
 
