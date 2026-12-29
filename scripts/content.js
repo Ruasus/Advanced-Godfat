@@ -41,9 +41,9 @@
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     return {
       ...event, cells,
-      backtrack: [...doc.querySelectorAll("td[colspan=\"3\"]")].find(cell => cell.textContent.includes("Backtrack")),
+      backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack")),
       count: Number(doc.querySelector("#count_input").value),
-      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))
+      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
     };
   }
 
@@ -105,6 +105,10 @@
   }
 
   function render() {
+    const backtrack = document.createElement("div");
+    backtrack.className = "gmt-backtrack";
+    backtrack.innerHTML = banners[0].backtrack.innerHTML;
+    backtrack.style.cssText = banners[0].backtrack.style.cssText;
     const column = document.createElement("div");
     column.className = "gmt-no-colum";
     const heading = document.createElement("div");
@@ -118,7 +122,7 @@
       number.dataset.row = index;
       column.append(number);
     }
-    view.replaceChildren(column, ...banners.map(makeBanner));
+    view.replaceChildren(backtrack, column, ...banners.map(makeBanner));
   }
 
   async function load(position, picking = false) {
