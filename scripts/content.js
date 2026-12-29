@@ -1,15 +1,16 @@
 (() => {
-  let eventSelect, sourceTable, form, root, status, view;
+  let eventSelect, form, root, status, view;
 
   function initialize() {
     eventSelect = document.getElementById("event_select");
-    sourceTable = document.getElementById("N1A").closest("table");
+    const sourceTable = document.getElementById("N1A").closest("table");
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = document.createElement("section");
     status = document.createElement("div");
     view = document.createElement("div");
     root.append(status, view);
     sourceTable.before(root);
+    sourceTable.remove();
   }
 
   function getActiveEvents() {
