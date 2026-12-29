@@ -42,7 +42,7 @@
     return {
       ...event, cells,
       backtrack: [...doc.querySelectorAll("td[colspan=\"3\"]")].find(cell => cell.textContent.includes("Backtrack")),
-      count: [...cells.keys()].filter(key => /^\d+A$/.test(key)).length,
+      count: Number(doc.querySelector("#count_input").value),
       hasGuaranteed: Boolean(cells.get("1AG")?.querySelector("a[href*=\"/tracks\"]"))
     };
   }
