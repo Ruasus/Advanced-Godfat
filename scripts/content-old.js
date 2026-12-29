@@ -197,15 +197,10 @@
   function selectNextPosition(marker) {
     view.querySelectorAll(".next_position").forEach(element => element.classList.remove("next_position"));
 
-    for (const page of pages) {
-      const score = view.querySelector(`.mte-score[data-position="${marker}"]`);
-      const cell = view.querySelector(`.mte-cell[data-position="${marker.slice(0, -1)}"]`);
-
-      if (score && cell) {
-        score.classList.add("next_position");
-        cell.classList.add("next_position");
-      }
-    }
+    view.querySelectorAll(`.mte-score[data-position="${marker}"]`).forEach(score => {
+      score.classList.add("next_position");
+      score.closest(".mte-cell").classList.add("next_position");
+    });
   }
 
   async function load(position) {
