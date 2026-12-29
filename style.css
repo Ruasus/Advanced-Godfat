@@ -6,11 +6,11 @@
   display: flex;
 }
 
-.gmt-banners-col {
+.gmt-content-col {
   display: flex;
   flex-direction: column;
 }
 
-.gmt-banners {
+.gmt-banners-col {
   display: flex;
 }
