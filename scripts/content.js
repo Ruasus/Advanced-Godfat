@@ -52,7 +52,7 @@
     const rerollMarker = `${position}${guaranteed ? "RG" : "R"}`;
     const source = page.cells.get(marker);
     const cell = document.createElement("div");
-    cell.className = "gmt-debug-outline";
+    cell.className = "gmt-item";
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = (source || page.cells.get(position)).style.cssText;
@@ -77,7 +77,7 @@
     const column = document.createElement("div");
     const heading = document.createElement("div");
     column.dataset.banner = page.id;
-    heading.className = "gmt-debug-outline";
+    heading.className = "gmt-item";
     heading.textContent = label;
     column.append(heading);
     for (let index = 1; index <= page.count; index++)
@@ -90,7 +90,7 @@
     const heading = document.createElement("div");
     const columns = document.createElement("div");
     banner.dataset.banner = page.id;
-    heading.className = "gmt-debug-outline";
+    heading.className = "gmt-item";
     heading.textContent = page.name;
     heading.title = page.id;
     columns.append(makeColumn(page, "a", "A", false));
@@ -107,12 +107,12 @@
     const column = document.createElement("div");
     column.className = "gmt-no-column";
     const heading = document.createElement("div");
-    heading.className = "gmt-debug-outline";
+    heading.className = "gmt-item";
     heading.textContent = "No.";
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
       const number = document.createElement("div");
-      number.className = "gmt-debug-outline";
+      number.className = "gmt-item";
       number.textContent = index;
       number.dataset.row = index;
       column.append(number);
