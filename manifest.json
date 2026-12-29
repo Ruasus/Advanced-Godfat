@@ -1,0 +1,15 @@
+
+{
+  "manifest_version": 3,
+  "name": "IDK",
+  "version": "1.0.0",
+  "description": "IDK",
+  "content_scripts": [
+    {
+      "matches": ["https://bc.godfat.org/tracks*"],
+      "css": ["style.css"],
+      "js": [],
+      "run_at": "document_start"
+    }
+  ]
+}

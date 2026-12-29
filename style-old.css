@@ -1,0 +1,28 @@
+.mte-view,
+.mte-no-column,
+.mte-banner,
+.mte-banner-heading,
+.mte-columns,
+.mte-column,
+.mte-column-heading,
+.mte-cell,
+.mte-reroll,
+.mte-shared-no,
+.mte-no {
+  outline: 1px dashed red;
+}
+
+.mte-source-hidden {
+  display: none;
+}
+
+.mte-view,
+.mte-columns {
+  display: flex;
+}
+
+.mte-banner,
+.mte-column {
+  display: flex;
+  flex-direction: column;
+}
