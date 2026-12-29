@@ -1,43 +1,43 @@
 .gmt-item {
-  outline: 1px dashed red;
+  outline: 2px dashed red;
 }
 
 .gmt-table {
   display: flex;
-  outline: 1px dashed orange;
+  outline: 2px dashed orange;
 }
 
 .gmt-no-colum {
-  outline: 1px dashed yellow;
+  outline: 2px dashed yellow;
 }
 
 .gmt-content-col {
   display: flex;
   flex-direction: column;
-  outline: 1px dashed lime;
+  outline: 2px dashed lime;
 }
 
 .gmt-backtrack {
-  outline: 1px dashed cyan;
+  outline: 2px dashed cyan;
 }
 
 .gmt-banners-col {
   display: flex;
-  outline: 1px dashed blue;
+  outline: 2px dashed blue;
 }
 
 .gmt-banner-col {
-  outline: 1px dashed magenta;
+  outline: 2px dashed magenta;
 }
 
 [data-role="cell"] {
-  outline: 1px dashed purple;
+  outline: 2px dashed purple;
 }
 
 [data-role="cat"] {
-  outline: 1px dashed brown;
+  outline: 2px dashed brown;
 }
 
 [data-role="reroll"] {
-  outline: 1px dashed gray;
+  outline: 2px dashed gray;
 }
