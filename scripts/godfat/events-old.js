@@ -1,25 +1,15 @@
 (() => {
 
   function getActiveEvents(eventSelect) {
-    const date = new Date();
-    const today = [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, "0"),
-      String(date.getDate()).padStart(2, "0")
-    ].join("-");
+    const today = new Date().toLocaleDateString("sv");
 
-    return [...eventSelect.options].flatMap(option => {
-      const match = option.textContent.replace(/\s+/g, " ").trim().match(
-        /^(\d{4}-\d{2}-\d{2})\s~\s(\d{4}-\d{2}-\d{2}):\s(.*)$/
-      );
+    return [...eventSelect.options].flatMap(({value, textContent}) => {
+      textContent = textContent.trim();
 
-      if (!match || match[1] > today || today >= match[2])
+      if (today < textContent.slice(0, 10) || today >= textContent.slice(13, 23))
         return [];
 
-      return [{
-        id: option.value,
-        name: match[3].split(/\s+-\s+/)[0]
-      }];
+      return [{id: value, name: textContent.slice(25).split(" - ")[0]}];
     });
   }
 
