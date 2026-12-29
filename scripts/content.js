@@ -61,12 +61,6 @@
     result.dataset.role = "cat";
     result.innerHTML = source.innerHTML;
     cell.append(result);
-    const pick = document.createElement("button");
-    pick.type = "button";
-    pick.dataset.action = "pick";
-    pick.dataset.position = `${marker}X`;
-    pick.textContent = "Pick";
-    cell.append(pick);
     const reroll = page.cells.get(rerollMarker);
     if (reroll) {
       const element = document.createElement("div");
