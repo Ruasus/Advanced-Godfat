@@ -29,17 +29,24 @@
     });
   }
 
+  function applyFormState(url, excluded = new Set()) {
+    for (const {name} of form.elements)
+      if (!excluded.has(name))
+        url.searchParams.delete(name);
+
+    for (const [name, value] of new FormData(form))
+      if (!excluded.has(name))
+        url.searchParams.append(name, value);
+  }
+
   async function fetchPage(event, position) {
-    const params = new URLSearchParams(new FormData(form));
-    params.set("event", event.id);
+    const excluded = new Set(["seed", "last", "event", "pick", "pos"]);
+    const source = position && event.cells.get(position);
+    const link = source?.querySelector('a[href*="/tracks"]');
+    const url = new URL(position ? link.href : location.href);
 
-    if (position) {
-      params.delete("pos");
-      params.set("pick", position);
-    }
-
-    const url = new URL(form.action, location.href);
-    url.search = params;
+    applyFormState(url, position ? excluded : undefined);
+    url.searchParams.set("event", event.id);
     url.hash = "";
 
     const response = await fetch(url, {credentials: "same-origin"});
@@ -199,7 +206,7 @@
 
     const cell = event.target.closest(".mte-reroll, .mte-cell");
 
-    if (!cell?.dataset.position)
+    if (!cell?.dataset.position || !cell.querySelector('a[href*="/tracks"]'))
       return;
 
     event.preventDefault();
