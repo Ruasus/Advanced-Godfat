@@ -38,6 +38,40 @@
     };
   }
 
+  function makeCell(page, position, guaranteed) {
+    const marker = guaranteed ? `${position}G` : position;
+    const source = page.cells.get(marker);
+    const cell = document.createElement("div");
+    cell.dataset.role = "cell";
+    cell.dataset.position = marker;
+    cell.style.cssText = source.style.cssText;
+
+    const score = page.scores.get(`${marker}X`);
+    if (score) {
+      const element = document.createElement("div");
+      element.dataset.role = "score";
+      element.dataset.position = `${marker}X`;
+      element.innerHTML = score.innerHTML;
+      cell.append(element);
+    }
+
+    const result = document.createElement("div");
+    result.dataset.role = "cat";
+    result.innerHTML = source.innerHTML;
+    cell.append(result);
+
+    const reroll = page.cells.get(guaranteed ? `${position}RG` : `${position}R`);
+    if (reroll) {
+      const element = document.createElement("div");
+      element.dataset.role = "reroll";
+      element.dataset.position = guaranteed ? `${position}RG` : `${position}R`;
+      element.innerHTML = reroll.innerHTML;
+      cell.append(element);
+    }
+
+    return cell;
+  }
+
   async function load() {
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
