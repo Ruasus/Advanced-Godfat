@@ -57,7 +57,7 @@
     const rerollMarker = `${position}${guaranteed ? "RG" : "R"}`;
     const source = page.cells.get(marker);
     const cell = createElement("div");
-    
+
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = (source || page.cells.get(position)).style.cssText;
@@ -110,43 +110,21 @@
     return banner;
   }
 
-  function syncCellHeights() {
-    const cells = [...root.querySelectorAll('[data-role="cell"]')];
-    const heights = new Map();
-    for (const cell of cells) {
-      cell.style.height = "auto";
-      const row = Number(cell.dataset.position.match(/^\d+/)[0]);
-      heights.set(row, Math.max(heights.get(row) || 0, cell.getBoundingClientRect().height));
-    }
-    for (const cell of cells)
-      cell.style.height = `${heights.get(Number(cell.dataset.position.match(/^\d+/)[0]))}px`;
-    for (const number of root.querySelectorAll(".gmt-no-colum [data-row]"))
-      number.style.height = `${heights.get(Number(number.dataset.row))}px`;
-  }
-
-  function syncNoHeadingHeight() {
-    const backtrack = root.querySelector(".gmt-backtrack");
-    const headings = root.querySelectorAll(".gmt-track-heading");
-    const heading = root.querySelector(".gmt-no-heading");
-    const height = Math.max(...[...headings].map(element => element.getBoundingClientRect().bottom)) - backtrack.getBoundingClientRect().top;
-    heading.style.height = `${height}px`;
-  }
-
   function render() {
+    root.style.setProperty("--gmt-row-count", banners[0].count);
     const backtrack = createElement("div");
     backtrack.classList.add("gmt-backtrack");
     backtrack.innerHTML = banners[0].backtrack.innerHTML;
     const column = createElement("div");
     column.classList.add("gmt-no-colum");
     const heading = createElement("div");
-    heading.className = "gmt-item";
     heading.classList.add("gmt-no-heading");
     heading.textContent = "No.";
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
       const number = createElement("div");
+      number.classList.add("gmt-no-number");
       number.textContent = index;
-      number.dataset.row = index;
       column.append(number);
     }
     const bannersColumn = createElement("div");
@@ -156,8 +134,6 @@
     bannerItems.append(...banners.map(makeBanner));
     bannersColumn.append(backtrack, bannerItems);
     root.replaceChildren(column, bannersColumn);
-    syncCellHeights();
-    syncNoHeadingHeight();
   }
 
   async function load(position, picking = false) {
