@@ -52,6 +52,7 @@
     const rerollMarker = `${position}${guaranteed ? "RG" : "R"}`;
     const source = page.cells.get(marker);
     const cell = document.createElement("div");
+    cell.className = "gmt-cell";
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = (source || page.cells.get(position)).style.cssText;
