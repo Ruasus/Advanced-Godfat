@@ -82,6 +82,7 @@
     const track = createElement("div");
     const heading = createElement("div");
     track.classList.add(`gmt-track-${part.endsWith("b") ? "b" : "a"}`);
+    heading.classList.add("gmt-track-heading");
     heading.textContent = label;
     track.append(heading);
     for (let index = 1; index <= page.count; index++)
@@ -95,6 +96,7 @@
     const tracks = createElement("div");
     banner.classList.add("gmt-banner-col");
     banner.dataset.banner = page.id;
+    heading.classList.add("gmt-banner-heading");
     heading.textContent = page.name;
     heading.title = page.id;
     tracks.classList.add("gmt-tracks");
@@ -116,6 +118,7 @@
     column.classList.add("gmt-no-colum");
     const heading = createElement("div");
     heading.className = "gmt-item";
+    heading.classList.add("gmt-no-heading");
     heading.textContent = "No.";
     column.append(heading);
     for (let index = 1; index <= banners[0].count; index++) {
