@@ -199,7 +199,7 @@
   }
 
   view.addEventListener("click", event => {
-    if (!(event.target instanceof Element) || event.target.closest("a"))
+    if (event.target.closest("a"))
       return;
 
     const cell = event.target.closest(".mte-reroll, .mte-cell");
