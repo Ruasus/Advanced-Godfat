@@ -46,7 +46,6 @@
     cell.dataset.role = "cell";
     cell.dataset.position = marker;
     cell.style.cssText = source.style.cssText;
-
     const score = page.scores.get(`${marker}X`);
     if (score) {
       const element = document.createElement("div");
@@ -55,12 +54,10 @@
       element.innerHTML = score.innerHTML;
       cell.append(element);
     }
-
     const result = document.createElement("div");
     result.dataset.role = "cat";
     result.innerHTML = source.innerHTML;
     cell.append(result);
-
     const reroll = page.cells.get(rerollMarker);
     if (reroll) {
       const element = document.createElement("div");
@@ -69,7 +66,6 @@
       element.innerHTML = reroll.innerHTML;
       cell.append(element);
     }
-
     return cell;
   }
 
