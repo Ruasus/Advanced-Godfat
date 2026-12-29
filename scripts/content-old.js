@@ -16,8 +16,6 @@
   let revision = 0;
 
   root.id = "godfat-multi-track";
-  status.className = "mte-status";
-  view.className = "mte-view";
   root.append(status, view);
   sourceTable.before(root);
 
@@ -101,7 +99,6 @@
     const source = page.cells.get(marker);
     const cell = document.createElement("div");
 
-    cell.className = "mte-cell";
 
     if (!source)
       return cell;
@@ -113,14 +110,12 @@
 
     if (score) {
       const element = document.createElement("div");
-      element.className = `${score.className} mte-score`;
       element.dataset.position = `${marker}X`;
       element.innerHTML = score.innerHTML;
       cell.append(element);
     }
 
     const result = document.createElement("div");
-    result.className = "mte-result";
     result.innerHTML = source.innerHTML;
     cell.append(result);
 
@@ -128,7 +123,6 @@
 
     if (reroll) {
       const element = document.createElement("div");
-      element.className = `${reroll.className} mte-reroll`;
       element.innerHTML = reroll.innerHTML;
       element.dataset.position = guaranteed ? `${position}RG` : `${position}R`;
       cell.append(element);
@@ -141,9 +135,7 @@
     const column = document.createElement("div");
     const heading = document.createElement("div");
 
-    column.className = `mte-column mte-column-${part}`;
     column.dataset.banner = page.id;
-    heading.className = "mte-column-heading";
     heading.textContent = label;
     column.append(heading);
 
@@ -158,12 +150,9 @@
     const heading = document.createElement("div");
     const columns = document.createElement("div");
 
-    banner.className = "mte-banner";
     banner.dataset.banner = page.id;
-    heading.className = "mte-banner-heading";
     heading.textContent = page.name;
     heading.title = page.id;
-    columns.className = "mte-columns";
     columns.append(makeColumn(page, "a", "A", false));
 
     if (page.hasGuaranteed)
@@ -178,7 +167,6 @@
 
     if (page.backtrack) {
       const backtrack = document.createElement("div");
-      backtrack.className = "mte-backtrack";
       backtrack.innerHTML = page.backtrack.innerHTML;
       banner.append(backtrack);
     }
@@ -191,14 +179,11 @@
     const column = document.createElement("div");
     const heading = document.createElement("div");
 
-    column.className = "mte-no-column";
-    heading.className = "mte-shared-no";
     heading.textContent = "No.";
     column.append(heading);
 
     for (let index = 1; index <= pages[0].count; index++) {
       const number = document.createElement("div");
-      number.className = "mte-no";
       number.textContent = index;
       number.dataset.row = index;
       column.append(number);
@@ -209,7 +194,6 @@
 
   async function load(position, picking = false) {
     const currentRevision = ++revision;
-    root.classList.add("mte-loading");
     root.setAttribute("aria-busy", "true");
     status.textContent = position
       ? `${picking ? "Picking" : "Updating"} ${position} across ${pages.length} banners...`
@@ -241,7 +225,6 @@
       status.textContent = `${position ? picking ? "Picking" : "Update" : "Loading"} failed: ${error.message}`;
     } finally {
       if (currentRevision === revision) {
-        root.classList.remove("mte-loading");
         root.setAttribute("aria-busy", "false");
       }
     }
@@ -251,23 +234,29 @@
     if (event.target.closest("a"))
       return;
 
-    const score = event.target.closest(".mte-score");
+    const target = event.target.closest("[data-position]");
+    const position = target?.dataset.position;
 
-    if (score) {
+    if (!position)
+      return;
+
+    if (position.endsWith("X")) {
       event.preventDefault();
       event.stopPropagation();
-      load(score.dataset.position, true);
+      load(position, true);
       return;
     }
 
-    const cell = event.target.closest(".mte-reroll, .mte-cell");
+    const cell = position.endsWith("R") || position.endsWith("RG")
+      ? target.parentElement
+      : target;
 
-    if (!cell?.dataset.position || !cell.querySelector('a[href*="/tracks"]'))
+    if (!cell.querySelector('a[href*="/tracks"]'))
       return;
 
     event.preventDefault();
     event.stopPropagation();
-    load(cell.dataset.position);
+    load(position.endsWith("R") || position.endsWith("RG") ? position : cell.dataset.position);
   });
 
   load();
