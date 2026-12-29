@@ -8,7 +8,9 @@
     {
       "matches": ["https://bc.godfat.org/tracks*"],
       "css": ["style.css"],
-      "js": [],
+      "js": [
+        "state.js"
+      ],
       "run_at": "document_start"
     }
   ]
