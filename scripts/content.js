@@ -12,7 +12,6 @@
     form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
     root = document.createElement("section");
     view = document.createElement("div");
-    view.className = "gmt-table";
     root.append(view);
     view.addEventListener("click", event => {
       const pick = event.target.closest('[data-action="pick"]');
@@ -91,12 +90,10 @@
     const banner = document.createElement("div");
     const heading = document.createElement("div");
     const columns = document.createElement("div");
-    banner.className = "gmt-banner";
     banner.dataset.banner = page.id;
     heading.className = "gmt-item";
     heading.textContent = page.name;
     heading.title = page.id;
-    columns.className = "gmt-banner-cols";
     columns.append(makeColumn(page, "a", "A", false));
     if (page.hasGuaranteed)
       columns.append(makeColumn(page, "guaranteed-a", "[G] A", true));
@@ -111,13 +108,8 @@
     const backtrack = document.createElement("div");
     backtrack.className = "gmt-backtrack gmt-item";
     backtrack.innerHTML = banners[0].backtrack.innerHTML;
-    backtrack.style.cssText = banners[0].backtrack.style.cssText;
-    backtrack.style.gridColumn = `2 / span ${banners.length}`;
-    backtrack.style.gridRow = "1";
     const column = document.createElement("div");
     column.className = "gmt-no-colum";
-    column.style.gridColumn = "1";
-    column.style.gridRow = "2";
     const heading = document.createElement("div");
     heading.className = "gmt-item";
     heading.textContent = "No.";
@@ -129,13 +121,7 @@
       number.dataset.row = index;
       column.append(number);
     }
-    view.style.gridTemplateColumns = `max-content repeat(${banners.length}, max-content)`;
-    view.replaceChildren(backtrack, column, ...banners.map((page, index) => {
-      const banner = makeBanner(page);
-      banner.style.gridColumn = String(index + 2);
-      banner.style.gridRow = "2";
-      return banner;
-    }));
+    view.replaceChildren(backtrack, column, ...banners.map(makeBanner));
   }
 
   async function load(position, picking = false) {
