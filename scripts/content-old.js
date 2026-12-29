@@ -1,20 +1,26 @@
 (() => {
+  if (document.getElementById("godfat-multi-track"))
+    return;
+
   const eventSelect = document.querySelector("#event_select");
   const sourceTable = document.querySelector("#N1A")?.closest("table");
 
   if (!eventSelect || !sourceTable)
     return;
 
-  const form = eventSelect.form;
+  const form = eventSelect.form || document.querySelector('select[name="lang"]')?.form;
   const root = document.createElement("section");
   const status = document.createElement("div");
   const view = document.createElement("div");
   let pages = [];
   let revision = 0;
 
+  root.id = "godfat-multi-track";
   status.className = "mte-status";
   view.className = "mte-view";
   root.append(status, view);
+  sourceTable.before(root);
+  sourceTable.classList.add("mte-source-hidden");
 
   function getActiveEvents() {
     const today = new Date().toLocaleDateString("sv");
@@ -187,9 +193,6 @@
       pages = loaded;
       render();
       status.textContent = "";
-
-      if (!root.isConnected)
-        sourceTable.replaceWith(root);
     } catch (error) {
       if (currentRevision !== revision)
         return;
