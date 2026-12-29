@@ -1,8 +1,12 @@
 (() => {
-  function init() {}
+  const eventSelect = document.querySelector("#event_select");
+  const sourceTable = document.querySelector(".table table");
 
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", init, {once: true});
-  else
-    init();
+  if (!eventSelect || !sourceTable)
+    return;
+
+  console.log(JSON.stringify({
+    options: eventSelect.options.length,
+    rows: sourceTable.rows.length
+  }));
 })();
