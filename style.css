@@ -1,15 +1,15 @@
 .gmt-item {
-  outline: 2px dashed red;
+  outline: 3px dashed red;
 }
 
 .gmt-table {
   display: flex;
   width: fit-content;
-  outline: 2px dashed orange;
+  outline: 3px dashed orange;
 }
 
 .gmt-no-colum {
-  outline: 2px dashed yellow;
+  outline: 3px dashed yellow;
 }
 
 .gmt-no-heading {
@@ -19,20 +19,20 @@
 .gmt-content-col {
   display: flex;
   flex-direction: column;
-  outline: 2px dashed lime;
+  outline: 3px dashed lime;
 }
 
 .gmt-backtrack {
-  outline: 2px dashed cyan;
+  outline: 3px dashed cyan;
 }
 
 .gmt-banners-col {
   display: flex;
-  outline: 2px dashed blue;
+  outline: 3px dashed blue;
 }
 
 .gmt-banner-col {
-  outline: 2px dashed magenta;
+  outline: 3px dashed magenta;
 }
 
 .gmt-tracks {
@@ -41,13 +41,13 @@
 
 [data-role="cell"] {
   box-sizing: border-box;
-  outline: 2px dashed purple;
+  outline: 3px dashed purple;
 }
 
 [data-role="cat"] {
-  outline: 2px dashed brown;
+  outline: 3px dashed brown;
 }
 
 [data-role="reroll"] {
-  outline: 2px dashed gray;
+  outline: 3px dashed gray;
 }
