@@ -3,7 +3,7 @@
     return;
 
   const eventSelect = document.querySelector("#event_select");
-  const sourceTable = document.querySelector("#N1A")?.closest("table");
+  const sourceTable = document.querySelector("#N1A")?.closest(".table");
 
   if (!eventSelect || !sourceTable)
     return;
