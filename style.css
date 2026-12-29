@@ -1,9 +1,3 @@
-.gmt-table {
-  width: max-content;
-  margin-left: 0;
-  margin-right: auto;
-}
-
 .gmt-item {
   outline: 1px dashed red;
 }
