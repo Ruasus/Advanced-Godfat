@@ -82,13 +82,13 @@
     cell.classList.add(...source.classList);
     cell.innerHTML = source.innerHTML;
 
-    const reroll = page.cells.get(`${marker}R`);
+    const reroll = page.cells.get(guaranteed ? `${position}RG` : `${position}R`);
 
     if (reroll) {
       const element = document.createElement("div");
       element.className = `${reroll.className} mte-reroll`;
       element.innerHTML = reroll.innerHTML;
-      element.dataset.position = `${marker}R`;
+      element.dataset.position = guaranteed ? `${position}RG` : `${position}R`;
       cell.append(element);
     }
 
@@ -181,6 +181,9 @@
       pages = loaded;
       render();
       status.textContent = "";
+
+      if (!root.isConnected)
+        sourceTable.replaceWith(root);
     } catch (error) {
       if (currentRevision !== revision)
         return;
@@ -209,6 +212,5 @@
     load(cell.dataset.position);
   });
 
-  sourceTable.replaceWith(root);
   load();
 })();
