@@ -2,16 +2,8 @@
   outline: 1px dashed red;
 }
 
-.gmt-table,
-.gmt-content-col,
-.gmt-banners-col {
-  max-width: none;
-  flex-shrink: 0;
-}
-
 .gmt-table {
   display: flex;
-  width: max-content;
 }
 
 .gmt-content-col {
@@ -21,8 +13,4 @@
 
 .gmt-banners-col {
   display: flex;
-}
-.gmt-banners-col > .gmt-item {
-  flex: none;
-  max-width: none;
 }
