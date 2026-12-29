@@ -86,6 +86,23 @@
     return column;
   }
 
+  function makeBanner(page) {
+    const banner = document.createElement("div");
+    const heading = document.createElement("div");
+    const columns = document.createElement("div");
+    banner.dataset.banner = page.id;
+    heading.textContent = page.name;
+    heading.title = page.id;
+    columns.append(makeColumn(page, "a", "A", false));
+    if (page.hasGuaranteed)
+      columns.append(makeColumn(page, "guaranteed-a", "[G] A", true));
+    columns.append(makeColumn(page, "b", "B", false));
+    if (page.hasGuaranteed)
+      columns.append(makeColumn(page, "guaranteed-b", "[G] B", true));
+    banner.append(heading, columns);
+    return banner;
+  }
+
   async function load(position, picking = false) {
     view.textContent = "Loading banners...";
     root.setAttribute("aria-busy", "true");
