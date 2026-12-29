@@ -5,3 +5,12 @@
 .gmt-table {
   display: flex;
 }
+
+.gmt-banners-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.gmt-banners {
+  display: flex;
+}
