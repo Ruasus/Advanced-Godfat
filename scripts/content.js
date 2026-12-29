@@ -126,7 +126,13 @@
       number.dataset.row = index;
       column.append(number);
     }
-    view.replaceChildren(column, backtrack, ...banners.map(makeBanner));
+    const bannersColumn = createElement("div");
+    bannersColumn.classList.add("gmt-banners-col");
+    const bannerItems = createElement("div");
+    bannerItems.classList.add("gmt-banners");
+    bannerItems.append(...banners.map(makeBanner));
+    bannersColumn.append(backtrack, bannerItems);
+    view.replaceChildren(column, bannersColumn);
   }
 
   async function load(position, picking = false) {
