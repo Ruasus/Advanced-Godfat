@@ -1,11 +1,6 @@
 (() => {
-  const eventSelect = document.getElementById("event_select");
-  const defaultEventId = new URL(location.href).searchParams.has("event") ? null : eventSelect.value;
-  const count = Number(document.getElementById("count_input").value);
-  const root = document.createElement("table");
-  root.className = "gmt-table";
-  let events = [], latestRequest = 0, maxed = new Set();
-  let pickedPosition, stale = false; // stale: this document was rendered with an old "o"
+  const root = element("table", {className: "gmt-table"});
+  let latestRequest = 0, maxed = new Set(), pickedPosition, stale = false;
 
   function element(tag, props) {
     return Object.assign(document.createElement(tag), props);
@@ -15,7 +10,7 @@
     return {id: value, name: textContent.trim().slice(25).split(" - ")[0]};
   }
 
-  function getActiveEvents() {
+  function getActiveEvents(eventSelect) {
     const today = new Date().toLocaleDateString("sv");
     const active = [...eventSelect.options].filter(({textContent}) => {
       const text = textContent.trim();
@@ -24,9 +19,10 @@
     return (active.length ? active : [eventSelect.selectedOptions[0]]).map(toEvent);
   }
 
-  async function fetchDocument(id, position) {
+  async function fetchDocument(id, position, selectedEventId) {
     const url = new URL(location.href);
     url.hash = "";
+    const defaultEventId = url.searchParams.has("event") ? null : selectedEventId;
     if (id === defaultEventId)
       url.searchParams.delete("event");
     else
@@ -45,8 +41,8 @@
     return new DOMParser().parseFromString(await response.text(), "text/html");
   }
 
-  async function loadPage(event, position) {
-    const doc = !position && !stale && event.id === eventSelect.value ? document : await fetchDocument(event.id, position);
+  async function loadPage(event, position, selectedEventId) {
+    const doc = !position && !stale && event.id === selectedEventId ? document : await fetchDocument(event.id, position, selectedEventId);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     const lanes = [["A", ""], ["B", ""]];
@@ -92,6 +88,7 @@
   }
 
   function render(pages) {
+    const count = Number(document.getElementById("count_input").value);
     const head = element("thead");
     const body = element("tbody");
     const [top, names, lanes] = [head.insertRow(), head.insertRow(), head.insertRow()];
@@ -126,7 +123,8 @@
     const request = ++latestRequest;
     root.setAttribute("aria-busy", "true");
     try {
-      const pages = await Promise.all(events.map(event => loadPage(event, position)));
+      const selectedEventId = document.getElementById("event_select").value;
+      const pages = await Promise.all(events.map(event => loadPage(event, position, selectedEventId)));
       if (request !== latestRequest)
         return;
       render(pages);
@@ -194,6 +192,6 @@
       scrollTo(view.x, view.y);
   }
 
-  events = getActiveEvents();
+  const events = getActiveEvents(document.getElementById("event_select"));
   start();
 })();
