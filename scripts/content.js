@@ -196,8 +196,11 @@
       render(pages);
       applyMaxed();
       if (!root.isConnected) {
-        const original = document.getElementById("N1A").closest("table");
-        original.replaceWith(root);
+        const original = document.getElementById("N1A")?.closest("table");
+        if (original)
+          original.replaceWith(root);
+        else
+          eventSelect.closest(".form").after(root);
       }
     } catch (error) {
       console.error("Multi-Track:", error);
@@ -227,7 +230,7 @@
   function onEventChange(event) {
     const {value} = eventSelect;
     // "custom" and "next_page" keep godfat's own behaviour
-    if (event.target !== eventSelect || value === "custom" || value === "next_page")
+    if (event.target !== eventSelect || ["", "custom", "next_page", "prev_page"].includes(value))
       return;
     event.stopPropagation();
     if (!events.some(({id}) => id === value))
