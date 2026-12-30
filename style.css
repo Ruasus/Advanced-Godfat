@@ -74,3 +74,8 @@
 .gmt-table th a {
   color: #ffe58a;
 }
+.gmt-table th a.gmt-remove {
+  margin-left: 4px;
+  color: #fff;
+  border-bottom-style: none;
+}

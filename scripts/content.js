@@ -10,19 +10,10 @@
     return {id: value, name: textContent.trim().slice(25).split(" - ")[0]};
   }
 
-  function getActiveEvents(eventSelect) {
-    const today = new Date().toLocaleDateString("sv");
-    const active = [...eventSelect.options].filter(({textContent}) => {
-      const text = textContent.trim();
-      return today >= text.slice(0, 10) && today < text.slice(13, 23);
-    });
-    return (active.length ? active : [eventSelect.selectedOptions[0]]).map(toEvent);
-  }
-
-  async function fetchDocument(id, position, selectedEventId) {
+  async function fetchDocument(id, position) {
     const url = new URL(location.href);
     url.hash = "";
-    const defaultEventId = url.searchParams.has("event") ? null : selectedEventId;
+    const defaultEventId = url.searchParams.has("event") ? null : pageEventId;
     if (id === defaultEventId)
       url.searchParams.delete("event");
     else
@@ -41,13 +32,13 @@
     return new DOMParser().parseFromString(await response.text(), "text/html");
   }
 
-  async function loadPage(event, position, selectedEventId) {
-    const doc = !position && !stale && event.id === selectedEventId ? document : await fetchDocument(event.id, position, selectedEventId);
+  async function loadPage(event, position) {
+    const doc = !position && !stale && event.id === pageEventId ? snapshot : await fetchDocument(event.id, position);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     return {
       ...event, cells,
-      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]')),
+      hasGuaranteed: Boolean(/^\[(S|G)\]/.test(event.name) && cells.get("1AG")?.querySelector('a[href*="/tracks"]')),
       backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"))
     };
   }
@@ -103,15 +94,20 @@
     const columns = lanes.reduce((sum, lane) => sum + lane.pages.length, 0);
     const backtrack = element("th", {colSpan: columns});
     const label = element("span", {className: "gmt-backtrack"});
-    if (pages[0].backtrack)
+    if (pages[0]?.backtrack)
       label.append(...cloneChildren(pages[0].backtrack));
     backtrack.append(label);
     top.append(element("th", {rowSpan: 3, textContent: "No."}), backtrack);
 
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
-      for (const page of lanePages)
-        names.append(element("th", {textContent: page.name, title: page.id}));
+      for (const page of lanePages) {
+        const header = element("th", {textContent: `${page.name} `, title: page.id});
+        const remove = element("a", {href: "#", className: "gmt-remove", title: "Remove banner", textContent: "✕"});
+        remove.dataset.id = page.id;
+        header.append(remove);
+        names.append(header);
+      }
       tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");
     }
@@ -142,8 +138,7 @@
     const request = ++latestRequest;
     root.setAttribute("aria-busy", "true");
     try {
-      const selectedEventId = document.getElementById("event_select").value;
-      const pages = await Promise.all(events.map(event => loadPage(event, position, selectedEventId)));
+      const pages = await Promise.all(events.map(event => loadPage(event, position)));
       if (request !== latestRequest)
         return;
       render(pages);
@@ -160,7 +155,31 @@
     }
   }
 
+  function setEvents(list) {
+    events = list;
+    chrome.storage.local.set({[eventsKey]: list});
+    load(pickedPosition);
+  }
+
+  // picking from godfat's Event list adds a column instead of leaving the page
+  function onEventChange(event) {
+    const {value} = eventSelect;
+    // "custom" and "next_page" keep godfat's own behaviour
+    if (event.target !== eventSelect || value === "custom" || value === "next_page")
+      return;
+    event.stopPropagation();
+    if (!events.some(({id}) => id === value))
+      setEvents([...events, toEvent(eventSelect.selectedOptions[0])]);
+    eventSelect.value = "";
+  }
+
   root.addEventListener("click", event => {
+    const remove = event.target.closest(".gmt-remove");
+    if (remove) {
+      event.preventDefault();
+      setEvents(events.filter(({id}) => id !== remove.dataset.id));
+      return;
+    }
     const target = event.target.closest("[data-position]");
     if (target && !event.target.closest("a")) {
       pickedPosition = target.dataset.position;
@@ -190,6 +209,7 @@
   window.addEventListener("pageshow", async event => {
     if (!event.persisted)
       return;
+    eventSelect.value = "";
     maxed = await GMTStorage.loadMaxed();
     applyMaxed();
     await refreshOwned();
@@ -206,11 +226,30 @@
     pickedPosition = view?.pick;
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();
+    const saved = (await chrome.storage.local.get(eventsKey))[eventsKey];
+    events = saved?.length ? saved : [pageEvent];
+    document.addEventListener("change", onEventChange, true);
     await load(pickedPosition);
     if (view)
       scrollTo(view.x, view.y);
   }
 
-  const events = getActiveEvents(document.getElementById("event_select"));
+  const eventSelect = document.getElementById("event_select");
+  const pageEventId = eventSelect.value;
+  const pageEvent = toEvent(eventSelect.selectedOptions[0]);
+  // event ids differ between regions
+  const eventsKey = `events:${document.getElementById("lang_select").value}`;
+  // the table gets replaced, so keep godfat's original to read cells from later
+  const snapshot = document.cloneNode(true);
+  let events = [];
+
+  // empty placeholder, so every banner (even the page's own) can be picked
+  eventSelect.prepend(new Option("+ Add banner…", ""));
+  eventSelect.value = "";
+  // Roll and the other selects must still send the page's event (fires on form.submit() too)
+  eventSelect.form.addEventListener("formdata", ({formData}) => {
+    if (!formData.get("event"))
+      formData.set("event", pageEventId);
+  });
   start();
 })();
