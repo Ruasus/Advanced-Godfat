@@ -54,8 +54,24 @@
   }
 
   const onCatsList = /^\/cats\/?$/.test(location.pathname);
-  const onCatDetail = /^\/cats\/\d+/.test(location.pathname);
   const changedFlag = "gmt-owned-changed";
+
+  // put the stored "o" into the URL and godfat's form without reloading
+  async function applyOwned() {
+    const owned = await loadOwned();
+    const url = new URL(location.href);
+    if (owned === undefined || owned === (url.searchParams.get("o") ?? ""))
+      return false;
+
+    if (owned)
+      url.searchParams.set("o", owned);
+    else
+      url.searchParams.delete("o");
+    history.replaceState(history.state, "", url);
+    for (const input of document.querySelectorAll('input[name="o"]'))
+      input.value = owned;
+    return true;
+  }
 
   async function syncOwned() {
     const url = new URL(location.href);
@@ -68,8 +84,8 @@
         await saveOwned(o);
       return;
     }
-    // the detail page reads storage directly, so its URL can stay as it is
-    if (owned === o || onCatDetail)
+    // only the Cats list needs a reload; tracks updates in place, detail reads storage
+    if (owned === o || !onCatsList)
       return;
 
     if (owned)
@@ -101,5 +117,5 @@
   });
   syncOwned();
 
-  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, saveOwned};
+  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, saveOwned, applyOwned};
 })();

@@ -4,6 +4,7 @@
   const root = document.createElement("table");
   root.className = "gmt-table";
   let events = [], latestRequest = 0, maxed = new Set();
+  let pickedPosition, stale = false; // stale: this document was rendered with an old "o"
 
   function element(tag, props) {
     return Object.assign(document.createElement(tag), props);
@@ -44,7 +45,7 @@
   }
 
   async function loadPage(event, position) {
-    const reuse = !position && event.id === eventSelect.value;
+    const reuse = !position && !stale && event.id === eventSelect.value;
     const doc = reuse ? document : await fetchDocument(event.id, position);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
@@ -153,20 +154,57 @@
 
   root.addEventListener("click", event => {
     const target = event.target.closest("[data-position]");
-    if (target && !event.target.closest("a"))
-      load(target.dataset.position);
+    if (target && !event.target.closest("a")) {
+      pickedPosition = target.dataset.position;
+      load(pickedPosition);
+    }
   });
+
+  async function refreshOwned() {
+    if (!await GMTStorage.applyOwned())
+      return;
+    stale = true;
+    await load(pickedPosition);
+  }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync" || !changes.maxed)
+    if (area !== "sync")
       return;
-    maxed = GMTStorage.decode(changes.maxed.newValue || "");
-    applyMaxed();
+    if (changes.maxed) {
+      maxed = GMTStorage.decode(changes.maxed.newValue || "");
+      applyMaxed();
+    }
+    if (changes.owned)
+      refreshOwned();
   });
 
-  events = getActiveEvents();
-  GMTStorage.loadMaxed().then(ids => {
-    maxed = ids;
-    load();
+  // Back from the cache: the page is still here but missed the storage events
+  window.addEventListener("pageshow", async event => {
+    if (!event.persisted)
+      return;
+    maxed = await GMTStorage.loadMaxed();
+    applyMaxed();
+    await refreshOwned();
   });
+
+  window.addEventListener("pagehide", () => {
+    sessionStorage.setItem(`gmt-view:${location.href}`,
+      JSON.stringify({x: scrollX, y: scrollY, pick: pickedPosition}));
+  });
+
+  // Back or reload without the cache: restore scroll and pick once the table exists
+  async function start() {
+    const [navigation] = performance.getEntriesByType("navigation");
+    const view = navigation?.type === "navigate" ? null
+      : JSON.parse(sessionStorage.getItem(`gmt-view:${location.href}`));
+    pickedPosition = view?.pick;
+    stale = await GMTStorage.applyOwned();
+    maxed = await GMTStorage.loadMaxed();
+    await load(pickedPosition);
+    if (view)
+      scrollTo(view.x, view.y);
+  }
+
+  events = getActiveEvents();
+  start();
 })();
