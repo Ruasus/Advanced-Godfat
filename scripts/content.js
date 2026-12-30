@@ -104,7 +104,7 @@
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
       for (const page of lanePages) {
         const header = element("th", {title: page.id});
-        header.append(`(${page.date})`, element("br"), `${page.name} `);
+        header.append(element("span", {textContent: page.date, className: "gmt-date"}), element("br"), `${page.name} `);
         const remove = element("a", {href: "#", className: "gmt-remove", title: "Remove banner", textContent: "✕"});
         remove.dataset.id = page.id;
         header.append(remove);

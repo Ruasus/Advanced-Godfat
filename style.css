@@ -79,3 +79,7 @@
   color: #fff;
   border-bottom-style: none;
 }
+
+.gmt-date {
+  white-space: nowrap;
+}
