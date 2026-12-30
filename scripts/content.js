@@ -172,6 +172,7 @@
 
   function setEvents(list) {
     events = list;
+    chrome.storage.local.set({[eventsKey]: list});
     load(pickedPosition);
   }
 
@@ -240,7 +241,7 @@
     pickedPosition = view?.pick;
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();
-    events = [pageEvent];
+    events = (await chrome.storage.local.get(eventsKey))[eventsKey] ?? [];
     document.addEventListener("change", onEventChange, true);
     await load(pickedPosition);
     if (view)
@@ -249,7 +250,8 @@
 
   const eventSelect = document.getElementById("event_select");
   const pageEventId = eventSelect.value;
-  const pageEvent = toEvent(eventSelect.selectedOptions[0]);
+  // event ids differ between regions
+  const eventsKey = `events:${document.getElementById("lang_select").value}`;
   // the table gets replaced, so keep godfat's original to read cells from later
   const snapshot = document.cloneNode(true);
   let events = [];
