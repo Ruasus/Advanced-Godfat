@@ -46,7 +46,7 @@
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     const lanes = [["A", ""], ["B", ""]];
-    if (cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
+    if (/^\[(S|G)\]/.test(event.name) && cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
       lanes.push(["A", "G"], ["B", "G"]);
     return {
       ...event, cells, lanes,
