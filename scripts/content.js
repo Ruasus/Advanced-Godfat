@@ -79,7 +79,7 @@
       wrap.style.width = "";
     const items = wraps.map(wrap => {
       const cell = wrap.closest("td");
-      return {wrap, key: `${cell.offsetLeft}:${cell.offsetWidth}`, width: wrap.getBoundingClientRect().width};
+      return {wrap, key: `${cell.dataset.group}:${cell.colSpan}`, width: wrap.getBoundingClientRect().width};
     });
     const widths = new Map();
     for (const {key, width} of items)
@@ -149,6 +149,7 @@
             previous.colSpan++;
             continue;
           }
+          cell.dataset.group = `${track}${suffix}:${lanePages.indexOf(page)}`;
           row.append(cell);
           [previous, previousKey] = [cell, key];
         }
