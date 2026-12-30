@@ -81,10 +81,9 @@
   function applyMaxed() {
     for (const mark of root.querySelectorAll(".gmt-maxed-mark"))
       mark.remove();
-    for (const link of root.querySelectorAll('a[href*="/cats/"]')) {
+    for (const link of root.querySelectorAll('a[href*="/cats/"]'))
       if (maxed.has(Number(link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1])))
         link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
-    }
   }
 
   function render(pages) {
