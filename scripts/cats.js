@@ -77,6 +77,7 @@
   async function setup() {
     maxed = await GMTStorage.loadMaxed();
 
+    let dirty = false;
     for (const owned of ownedInputs) {
       const id = Number(owned.value);
       const checkbox = document.createElement("input");
@@ -84,8 +85,8 @@
       checkbox.title = "Maxxed";
       checkbox.checked = maxed.has(id) && owned.checked;
 
-      if (!owned.checked)
-        maxed.delete(id);
+      if (!owned.checked && maxed.delete(id))
+        dirty = true;
 
       owned.after(checkbox);
 
@@ -106,7 +107,8 @@
     }
 
     document.querySelector("form").addEventListener("change", onOwnedChange, true);
-    await save();
+    if (dirty)
+      await save();
   }
 
   setup();

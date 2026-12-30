@@ -6,21 +6,9 @@
   overflow: visible;
 }
 
-.gmt-table td {
-  text-align: left;
-  border-width: 0 1px 1px 0;
-}
-
 .gmt-table td.cat {
   border-style: solid;
   vertical-align: middle;
-}
-
-.gmt-table th {
-  background: #f5f5f5;
-  border-width: 0 3px 3px 0;
-  /* tacit sets overflow:auto on th, which would trap the sticky label */
-  overflow: visible;
 }
 
 .gmt-table .gmt-banner-end {
@@ -72,35 +60,11 @@
   font-weight: bold;
 }
 
-.gmt-table th {
-  background: #3b4252;
-  color: #fff;
-}
-
 .gmt-table th a {
   color: #ffe58a;
 }
-.gmt-table th a.gmt-remove {
-  margin-left: 4px;
-  color: #fff;
-  border-bottom-style: none;
-}
-
 .gmt-date {
   white-space: nowrap;
-}
-
-.gmt-table th.gmt-banner {
-  background: hsl(var(--hue) 100% 87.5%);
-  color: #222;
-}
-
-.gmt-table th.gmt-banner a.gmt-remove {
-  color: #222;
-}
-
-.gmt-table td[colspan] {
-  text-align: center;
 }
 
 .gmt-table td[colspan]:not(:has(div[data-position])) .track_avatar_wrap {
@@ -109,13 +73,32 @@
 }
 
 .gmt-table td {
+  text-align: left;
+  border-width: 0 1px 1px 0;
   padding: 10px;
 }
 
 .gmt-table td[colspan] {
+  text-align: center;
   padding: 10px 0;
 }
 
+.gmt-table th {
+  background: #3b4252;
+  color: #fff;
+  border-width: 0 3px 3px 0;
+  /* tacit sets overflow:auto on th, which would trap the sticky label */
+  overflow: visible;
+}
+
 .gmt-table th.gmt-banner {
+  background: hsl(var(--hue) 100% 87.5%);
+  color: #222;
   padding-inline: 10px;
+}
+
+.gmt-table th a.gmt-remove {
+  margin-left: 4px;
+  color: inherit;
+  border-bottom-style: none;
 }

@@ -171,11 +171,23 @@
     root.classList.toggle("gmt-wide", root.scrollWidth >= document.documentElement.clientWidth);
   }
 
+  const pageCache = new Map();
+  function cachedPage(event, position) {
+    const key = `${position}|${location.href}`;
+    let entry = pageCache.get(event.id);
+    if (entry?.key !== key) {
+      entry = {key, page: loadPage(event, position)};
+      pageCache.set(event.id, entry);
+      entry.page.catch(() => pageCache.delete(event.id));
+    }
+    return entry.page;
+  }
+
   async function load(position) {
     const request = ++latestRequest;
     root.setAttribute("aria-busy", "true");
     try {
-      const pages = await Promise.all(events.map(event => loadPage(event, position)));
+      const pages = await Promise.all(events.map(event => cachedPage(event, position)));
       if (request !== latestRequest)
         return;
       pages.sort((a, b) => a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
