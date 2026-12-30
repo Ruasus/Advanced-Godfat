@@ -106,7 +106,8 @@
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
       for (const page of lanePages) {
-        const header = element("th", {title: page.id});
+        const header = element("th", {title: page.id, className: "gmt-banner"});
+        header.style.setProperty("--hue", pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1));
         header.append(element("span", {textContent: page.date, className: "gmt-date"}), element("br"), `${page.name} `);
         const remove = element("a", {href: "#", className: "gmt-remove", title: "Remove banner", textContent: "✕"});
         remove.dataset.id = page.id;

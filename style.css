@@ -89,3 +89,8 @@
 .gmt-date {
   white-space: nowrap;
 }
+
+.gmt-table th.gmt-banner {
+  background: hsl(var(--hue) 100% 50%);
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
