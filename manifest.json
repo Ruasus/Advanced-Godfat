@@ -3,6 +3,7 @@
   "name": "IDK",
   "version": "1.0.0",
   "description": "IDK",
+  "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": [
