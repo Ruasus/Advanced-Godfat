@@ -72,3 +72,20 @@
 .gmt-table tbody th {
   border-right-width: 3px;
 }
+
+.gmt-table {
+  border-width: 0;
+}
+
+.gmt-table th {
+  border-width: 0 3px 3px 0;
+}
+
+.gmt-table thead tr:first-child th {
+  border-top-width: 3px;
+}
+
+.gmt-table thead tr:first-child th:first-child,
+.gmt-table tbody th {
+  border-left-width: 3px;
+}
