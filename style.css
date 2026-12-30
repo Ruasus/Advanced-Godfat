@@ -91,7 +91,7 @@
 }
 
 .gmt-table th.gmt-banner {
-  background: hsl(var(--hue) 100% 75%);
+  background: hsl(var(--hue) 100% 87.5%);
   color: #222;
 }
 
