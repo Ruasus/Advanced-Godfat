@@ -88,13 +88,19 @@
       wrap.style.width = `${Math.ceil(widths.get(key))}px`;
   }
 
+
+  let alignFrame;
+  function scheduleAlign() {
+    cancelAnimationFrame(alignFrame);
+    alignFrame = requestAnimationFrame(alignAvatars);
+  }
   function applyMaxed() {
     for (const mark of root.querySelectorAll(".gmt-maxed-mark"))
       mark.remove();
     for (const link of root.querySelectorAll('a[href*="/cats/"]'))
       if (maxed.has(Number(link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1])))
         link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
-    alignAvatars();
+    scheduleAlign();
   }
 
   // two cells with the same key look the same, whatever banner they come from
@@ -179,7 +185,6 @@
       if (!root.isConnected) {
         const original = document.getElementById("N1A").closest("table");
         original.replaceWith(root);
-        alignAvatars();
       }
     } catch (error) {
       console.error("Multi-Track:", error);
@@ -190,7 +195,7 @@
   }
 
   window.addEventListener("resize", updateBacktrack);
-  root.addEventListener("load", alignAvatars, true);
+  root.addEventListener("load", scheduleAlign, true);
 
   function hideAdded() {
     const added = new Set(events.map(({id}) => id));
