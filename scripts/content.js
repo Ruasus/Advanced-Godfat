@@ -70,7 +70,9 @@
     const reroll = page.cells.get(rerollMarker);
     if (reroll) {
       const element = createElement("div");
+      element.className = `gmt-item ${reroll.className}`;
       element.dataset.role = "reroll";
+      element.dataset.action = "pick";
       element.dataset.position = rerollMarker;
       element.innerHTML = reroll.innerHTML;
       cell.append(element);

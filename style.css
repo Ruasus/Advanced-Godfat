@@ -51,3 +51,6 @@
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
 }
+[data-role="cell"] {
+  display: flex;
+}
