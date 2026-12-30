@@ -3,7 +3,6 @@
   if (!ownedInputs.length)
     return;
 
-  const maxedInputs = new Map();
   let maxed;
 
   function save() {
@@ -15,8 +14,7 @@
     if (input.name !== "t" || input.checked)
       return;
 
-    const id = Number(input.value);
-    if (!maxed.delete(id))
+    if (!maxed.delete(Number(input.value)))
       return;
 
     event.stopImmediatePropagation();
@@ -37,7 +35,6 @@
       if (!owned.checked)
         maxed.delete(id);
 
-      maxedInputs.set(id, checkbox);
       owned.after(checkbox);
 
       checkbox.addEventListener("change", async () => {
