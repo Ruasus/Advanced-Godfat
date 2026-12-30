@@ -82,7 +82,6 @@
       const id = Number(owned.value);
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.className = "gmt-maxed";
       checkbox.title = "Maxxed";
       checkbox.checked = maxed.has(id) && owned.checked;
 

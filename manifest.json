@@ -22,9 +22,6 @@
       "matches": [
         "https://bc.godfat.org/cats*"
       ],
-      "css": [
-        "style.css"
-      ],
       "js": [
         "scripts/storage.js",
         "scripts/cats.js"

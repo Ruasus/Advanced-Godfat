@@ -1,25 +1,30 @@
 .gmt-table {
   width: min-content;
   max-width: none;
+  border-collapse: separate;
+  border-width: 0;
+  overflow: visible;
 }
 
 .gmt-table td {
   text-align: left;
+  border-width: 0 1px 1px 0;
 }
 
 .gmt-table td.cat {
   border-style: solid;
+  vertical-align: middle;
 }
 
-.gmt-table {
-  border-collapse: separate;
-  border-width: 1px 0 0 1px;
+.gmt-table th {
+  background: #f5f5f5;
+  border-width: 0 3px 3px 0;
+  /* tacit sets overflow:auto on th, which would trap the sticky label */
   overflow: visible;
 }
 
-.gmt-table th,
-.gmt-table td {
-  border-width: 0 1px 1px 0;
+.gmt-table .gmt-banner-end {
+  border-right-width: 3px;
 }
 
 .gmt-table thead {
@@ -28,20 +33,16 @@
   z-index: 2;
 }
 
+.gmt-table thead tr:first-child th {
+  border-top-width: 3px;
+}
+
 .gmt-table thead tr:first-child th:first-child,
 .gmt-table tbody th {
   position: sticky;
   left: 0;
   z-index: 1;
-}
-
-.gmt-table th {
-  background: #f5f5f5;
-}
-
-/* tacit sets overflow:auto on th, which would trap the sticky label */
-.gmt-table thead th {
-  overflow: visible;
+  border-left-width: 3px;
 }
 
 .gmt-table thead th:has(.gmt-backtrack) {
@@ -53,42 +54,11 @@
   position: sticky;
   left: 50%;
   transform: translateX(-50%);
-}
-
-
-.gmt-table td.cat {
-  vertical-align: middle;
+  white-space: nowrap;
 }
 
 .gmt-table .track_avatar_wrap {
   align-items: center;
-}
-
-.gmt-table .gmt-banner-end,
-.gmt-table thead tr:first-child th:first-child,
-.gmt-table tbody th {
-  border-right-width: 3px;
-}
-
-.gmt-table {
-  border-width: 0;
-}
-
-.gmt-table th {
-  border-width: 0 3px 3px 0;
-}
-
-.gmt-table thead tr:first-child th {
-  border-top-width: 3px;
-}
-
-.gmt-table thead tr:first-child th:first-child,
-.gmt-table tbody th {
-  border-left-width: 3px;
-}
-
-.gmt-backtrack {
-  white-space: nowrap;
 }
 
 .gmt-maxed-mark {

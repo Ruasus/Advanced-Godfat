@@ -44,17 +44,19 @@
     return chrome.storage.sync.set({maxed: encode(ids)});
   }
 
-  // "o" is godfat's own string; keep the latest one so old history entries catch up
-  function saveOwned(o) {
-    return chrome.storage.sync.set({owned: o});
-  }
-
   async function loadOwned() {
     return (await chrome.storage.sync.get("owned")).owned;
   }
 
   const onCatsList = /^\/cats\/?$/.test(location.pathname);
   const changedFlag = "gmt-owned-changed";
+
+  function setO(url, o) {
+    if (o)
+      url.searchParams.set("o", o);
+    else
+      url.searchParams.delete("o");
+  }
 
   // put the stored "o" into the URL and godfat's form without reloading
   async function applyOwned() {
@@ -63,10 +65,7 @@
     if (owned === undefined || owned === (url.searchParams.get("o") ?? ""))
       return false;
 
-    if (owned)
-      url.searchParams.set("o", owned);
-    else
-      url.searchParams.delete("o");
+    setO(url, owned);
     history.replaceState(history.state, "", url);
     for (const input of document.querySelectorAll('input[name="o"]'))
       input.value = owned;
@@ -76,22 +75,19 @@
   async function syncOwned() {
     const url = new URL(location.href);
     const o = url.searchParams.get("o") ?? "";
-    const {owned} = await chrome.storage.sync.get("owned");
+    const owned = await loadOwned();
     const changedHere = onCatsList && sessionStorage.getItem(changedFlag);
     if (changedHere || owned === undefined) {
       sessionStorage.removeItem(changedFlag);
       if (changedHere || o)
-        await saveOwned(o);
+        await chrome.storage.sync.set({owned: o});
       return;
     }
     // only the Cats list needs a reload; tracks updates in place, detail reads storage
     if (owned === o || !onCatsList)
       return;
 
-    if (owned)
-      url.searchParams.set("o", owned);
-    else
-      url.searchParams.delete("o");
+    setO(url, owned);
 
     // never reload the same target twice in a row, in case godfat rewrites "o"
     const [last, time] = (sessionStorage.getItem("gmt-owned-sync") ?? "").split(" ");
@@ -117,5 +113,5 @@
   });
   syncOwned();
 
-  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, saveOwned, applyOwned};
+  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, applyOwned};
 })();

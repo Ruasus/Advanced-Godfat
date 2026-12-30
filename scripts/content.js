@@ -1,6 +1,7 @@
 (() => {
   const eventSelect = document.getElementById("event_select");
   const defaultEventId = new URL(location.href).searchParams.has("event") ? null : eventSelect.value;
+  const count = Number(document.getElementById("count_input").value);
   const root = document.createElement("table");
   root.className = "gmt-table";
   let events = [], latestRequest = 0, maxed = new Set();
@@ -54,8 +55,7 @@
       lanes.push(["A", "G"], ["B", "G"]);
     return {
       ...event, cells, lanes,
-      backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack")),
-      count: Number(doc.querySelector("#count_input").value)
+      backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"))
     };
   }
 
@@ -75,27 +75,20 @@
     const rerollMarker = `${position}R${suffix}`;
     const reroll = cells.get(rerollMarker);
     if (reroll) {
-      const split = element("div", {className: "gmt-split"});
-      const main = element("div");
       const alternative = element("div", {className: reroll.className});
-      main.append(...cell.childNodes);
       alternative.dataset.position = rerollMarker;
       alternative.append(...cloneChildren(reroll));
-      split.append(main, alternative);
-      cell.append(split);
+      cell.append(alternative);
     }
     return cell;
   }
 
   function applyMaxed() {
-    for (const cell of root.querySelectorAll("td.cat")) {
-      cell.querySelector(".gmt-maxed-mark")?.remove();
-      const link = cell.querySelector('a[href*="/cats/"]');
-      const id = Number(link?.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]);
-      if (!maxed.has(id))
-        continue;
-
-      link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
+    for (const mark of root.querySelectorAll(".gmt-maxed-mark"))
+      mark.remove();
+    for (const link of root.querySelectorAll('a[href*="/cats/"]')) {
+      if (maxed.has(Number(link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1])))
+        link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
     }
   }
 
@@ -119,7 +112,7 @@
       lanes.lastChild.classList.add("gmt-banner-end");
     }
 
-    for (let index = 1; index <= pages[0].count; index++) {
+    for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
       row.append(element("th", {textContent: index}));
       for (const page of pages) {
