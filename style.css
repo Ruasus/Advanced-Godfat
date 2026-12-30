@@ -6,7 +6,8 @@
   display: grid;
   grid-template-columns: max-content max-content;
   grid-template-rows: repeat(3, auto) repeat(var(--gmt-row-count), auto);
-  width: fit-content;
+  width: max-content;
+  max-width: none;
   outline: 3px dashed orange;
 }
 
