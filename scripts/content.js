@@ -7,7 +7,8 @@
   }
 
   function toEvent({value, textContent}) {
-    return {id: value, name: textContent.trim().slice(25).split(" - ")[0]};
+    const text = textContent.trim();
+    return {id: value, date: text.slice(0, 23), name: text.slice(25).split(" - ")[0]};
   }
 
   async function fetchDocument(id, position) {
@@ -102,7 +103,8 @@
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
       for (const page of lanePages) {
-        const header = element("th", {textContent: `${page.name} `, title: page.id});
+        const header = element("th", {title: page.id});
+        header.append(`(${page.date})`, element("br"), `${page.name} `);
         const remove = element("a", {href: "#", className: "gmt-remove", title: "Remove banner", textContent: "✕"});
         remove.dataset.id = page.id;
         header.append(remove);
