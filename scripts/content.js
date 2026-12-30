@@ -173,7 +173,12 @@
       url.hash = "#N" + position.replace(/[RGX]/g, "");
     } else
       url.hash = "";
-    const response = await fetch(url, {credentials: "same-origin"});
+    let response = await fetch(url, {credentials: "same-origin"});
+    if (position && response.redirected) {
+      const target = new URL(response.url);
+      target.searchParams.set("pick", position);
+      response = await fetch(target, {credentials: "same-origin"});
+    }
     if (response.ok)
       return new DOMParser().parseFromString(await response.text(), "text/html");
     throw new Error("HTTP " + response.status + ": " + url);
