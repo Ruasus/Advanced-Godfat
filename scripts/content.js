@@ -137,6 +137,7 @@
         row.lastChild.classList.add("gmt-banner-end");
       }
     }
+    root.style.display = pages.length ? "" : "none";
     root.replaceChildren(head, body);
     updateBacktrack();
   }
