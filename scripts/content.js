@@ -1,188 +1,143 @@
 (() => {
-  let eventSelect, form, root, banners = [];
+  const eventSelect = document.getElementById("event_select");
+  const defaultEventId = new URL(location.href).searchParams.has("event") ? null : eventSelect.value;
+  const root = document.createElement("table");
+  root.className = "gmt-table";
+  let events = [], latestRequest = 0;
 
-  function createElement(tag) {
-    return document.createElement(tag);
+  function element(tag, props) {
+    return Object.assign(document.createElement(tag), props);
   }
 
-  function removeGodfatTable(replacement) {
-    const table = document.getElementById("N1A").closest("table");
-    table.before(replacement);
-    table.remove();
-  }
-
-  function initialize() {
-    eventSelect = document.getElementById("event_select");
-    form = eventSelect.form;
-    root = document.createElement("div");
-    root.classList.add("gmt-table");
-    root.addEventListener("click", event => {
-      const pick = event.target.closest('[data-action="pick"]');
-      if (!pick || event.target.closest("a"))
-        return;
-      event.preventDefault();
-      event.stopPropagation();
-      load(pick.dataset.position);
-    });
-
-    load();
+  function toEvent({value, textContent}) {
+    return {id: value, name: textContent.trim().slice(25).split(" - ")[0]};
   }
 
   function getActiveEvents() {
     const today = new Date().toLocaleDateString("sv");
-    return [...eventSelect.options].flatMap(({value, textContent}) => {
-      textContent = textContent.trim();
-      if (today < textContent.slice(0, 10) || today >= textContent.slice(13, 23))
-        return [];
-      return [{id: value, name: textContent.slice(25).split(" - ")[0]}];
+    const active = [...eventSelect.options].filter(({textContent}) => {
+      const text = textContent.trim();
+      return today >= text.slice(0, 10) && today < text.slice(13, 23);
     });
+    return (active.length ? active : [eventSelect.selectedOptions[0]]).map(toEvent);
   }
 
-  async function fetchBanner(event, position, sourceDocument) {
-    const doc = sourceDocument || await fetchEvent(event, position);
-    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+  async function fetchDocument(id, position) {
+    const url = new URL(location.href);
+    url.hash = "";
+    if (id === defaultEventId)
+      url.searchParams.delete("event");
+    else
+      url.searchParams.set("event", id);
+    if (position)
+      url.searchParams.set("pick", position);
+
+    let response = await fetch(url);
+    if (position && response.redirected) {
+      const target = new URL(response.url);
+      target.searchParams.set("pick", position);
+      response = await fetch(target);
+    }
+    if (!response.ok)
+      throw new Error(`HTTP ${response.status}: ${url}`);
+    return new DOMParser().parseFromString(await response.text(), "text/html");
+  }
+
+  async function loadPage(event, position) {
+    const reuse = !position && event.id === eventSelect.value;
+    const doc = reuse ? document : await fetchDocument(event.id, position);
+    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
+      .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+    const lanes = [["A", ""], ["B", ""]];
+    if (cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
+      lanes.push(["A", "G"], ["B", "G"]);
     return {
-      ...event, cells,
+      ...event, cells, lanes,
       backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack")),
-      count: Number(doc.querySelector("#count_input").value),
-      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
+      count: Number(doc.querySelector("#count_input").value)
     };
   }
 
-  function makeCell(page, position, guaranteed) {
-    const marker = position + (guaranteed ? "G" : "");
-    const rerollMarker = position + (guaranteed ? "RG" : "R");
-    const source = page.cells.get(marker);
-    const cell = createElement("div");
-    cell.dataset.role = "cell";
-    cell.dataset.position = marker;
-    cell.style.cssText = (source || page.cells.get(position)).style.cssText;
-    if (source) {
-      cell.className = "gmt-item " + source.className;
-      cell.dataset.action = "pick";
-    }
+  function cloneChildren(source) {
+    return source.cloneNode(true).childNodes;
+  }
+
+  function makeCell({cells}, position, suffix) {
+    const marker = position + suffix;
+    const source = cells.get(marker);
     if (!source)
-      return cell;
-    const result = createElement("div");
-    result.dataset.role = "cat";
-    result.innerHTML = source.innerHTML;
-    cell.append(result);
-    const reroll = page.cells.get(rerollMarker);
+      return element("td");
+    const cell = element("td", {className: source.className});
+    cell.dataset.position = marker;
+    cell.append(...cloneChildren(source));
+
+    const rerollMarker = `${position}R${suffix}`;
+    const reroll = cells.get(rerollMarker);
     if (reroll) {
-      const element = createElement("div");
-      element.className = `gmt-item ${reroll.className}`;
-      element.dataset.role = "reroll";
-      element.dataset.action = "pick";
-      element.dataset.position = rerollMarker;
-      element.innerHTML = reroll.innerHTML;
-      cell.append(element);
+      const split = element("div", {className: "gmt-split"});
+      const main = element("div");
+      const alternative = element("div", {className: reroll.className});
+      main.append(...cell.childNodes);
+      alternative.dataset.position = rerollMarker;
+      alternative.append(...cloneChildren(reroll));
+      split.append(main, alternative);
+      cell.append(split);
     }
     return cell;
   }
 
-  function makeTrack(page, lane, label, guaranteed) {
-    const track = createElement("div");
-    const heading = createElement("div");
-    track.classList.add("gmt-track");
-    heading.classList.add("gmt-track-heading");
-    heading.textContent = label;
-    track.append(heading);
-    for (let index = 1; index <= page.count; index++)
-      track.append(makeCell(page, index + lane, guaranteed));
-    return track;
-  }
-
-  function makeBanner(page) {
-    const banner = createElement("div");
-    const heading = createElement("div");
-    const tracks = createElement("div");
-    banner.classList.add("gmt-banner-col");
-    banner.dataset.banner = page.id;
-    heading.classList.add("gmt-banner-heading");
-    heading.textContent = page.name;
-    heading.title = page.id;
-    tracks.classList.add("gmt-tracks");
-    tracks.append(makeTrack(page, "A", "A", false));
-    tracks.append(makeTrack(page, "B", "B", false));
-    if (page.hasGuaranteed) {
-      tracks.append(makeTrack(page, "A", "[G] A", true));
-      tracks.append(makeTrack(page, "B", "[G] B", true));
-    }
-    banner.append(heading, tracks);
-    return banner;
-  }
-
   function render(pages) {
-    root.style.setProperty("--gmt-row-count", pages[0].count);
-    const backtrack = createElement("div");
-    backtrack.classList.add("gmt-backtrack");
-    backtrack.innerHTML = pages[0].backtrack.innerHTML;
-    const column = createElement("div");
-    column.classList.add("gmt-no-colum");
-    const heading = createElement("div");
-    heading.classList.add("gmt-no-heading");
-    heading.textContent = "No.";
-    column.append(heading);
-    for (let index = 1; index <= pages[0].count; index++) {
-      const number = createElement("div");
-      number.textContent = index;
-      column.append(number);
+    const head = element("thead");
+    const body = element("tbody");
+    const [top, names, lanes] = [head.insertRow(), head.insertRow(), head.insertRow()];
+    const columns = pages.reduce((sum, page) => sum + page.lanes.length, 0);
+    const backtrack = element("th", {colSpan: columns});
+    if (pages[0].backtrack)
+      backtrack.append(...cloneChildren(pages[0].backtrack));
+    top.append(element("th", {rowSpan: 3, textContent: "No."}), backtrack);
+
+    for (const page of pages) {
+      names.append(element("th", {colSpan: page.lanes.length, textContent: page.name, title: page.id}));
+      for (const [track, suffix] of page.lanes)
+        lanes.append(element("th", {textContent: suffix ? `[G] ${track}` : track}));
     }
-    const bannersColumn = createElement("div");
-    bannersColumn.classList.add("gmt-content-col");
-    const bannerItems = createElement("div");
-    bannerItems.classList.add("gmt-banners-col");
-    bannerItems.append(...pages.map(makeBanner));
-    bannersColumn.append(backtrack, bannerItems);
-    root.replaceChildren(column, bannersColumn);
+
+    for (let index = 1; index <= pages[0].count; index++) {
+      const row = body.insertRow();
+      row.append(element("th", {textContent: index}));
+      for (const page of pages)
+        for (const [track, suffix] of page.lanes)
+          row.append(makeCell(page, index + track, suffix));
+    }
+    root.replaceChildren(head, body);
   }
 
   async function load(position) {
+    const request = ++latestRequest;
     root.setAttribute("aria-busy", "true");
     try {
-      const events = position ? banners : getActiveEvents();
-      if (!events.length) {
-        const option = eventSelect.selectedOptions[0];
-        const text = option.textContent.trim();
-        events.push({id: option.value, name: text.slice(25).split(" - ")[0]});
+      const pages = await Promise.all(events.map(event => loadPage(event, position)));
+      if (request !== latestRequest)
+        return;
+      render(pages);
+      if (!root.isConnected) {
+        const original = document.getElementById("N1A").closest("table");
+        original.replaceWith(root);
       }
-      const loaded = await Promise.all(events.map(event => fetchBanner(event, position, !position && event.id === eventSelect.value ? document : undefined)));
-      render(loaded);
-      banners = loaded;
-      if (!root.isConnected)
-        removeGodfatTable(root);
     } catch (error) {
-      if (root.isConnected)
-        root.dataset.error = error.message;
+      console.error("Multi-Track:", error);
     } finally {
-      root.setAttribute("aria-busy", "false");
+      if (request === latestRequest)
+        root.setAttribute("aria-busy", "false");
     }
   }
 
-  async function fetchEvent({id}, position) {
-    const url = new URL(location.href);
-    const data = new FormData(form);
-    for (const name of data.keys())
-      url.searchParams.delete(name);
-    for (const [name, value] of data)
-      if (!position || !["pick", "pos"].includes(name))
-        url.searchParams.append(name, value);
-    url.searchParams.set("event", id);
-    if (position) {
-      url.searchParams.set("pick", position);
-      url.hash = "#N" + position.replace(/[RGX]/g, "");
-    } else
-      url.hash = "";
-    let response = await fetch(url, {credentials: "same-origin"});
-    if (position && response.redirected) {
-      const target = new URL(response.url);
-      target.searchParams.set("pick", position);
-      response = await fetch(target, {credentials: "same-origin"});
-    }
-    if (response.ok)
-      return new DOMParser().parseFromString(await response.text(), "text/html");
-    throw new Error("HTTP " + response.status + ": " + url);
-  }
+  root.addEventListener("click", event => {
+    const target = event.target.closest("[data-position]");
+    if (target && !event.target.closest("a"))
+      load(target.dataset.position);
+  });
 
-  initialize();
+  events = getActiveEvents();
+  load();
 })();

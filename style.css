@@ -1,56 +1,16 @@
 .gmt-table {
-  display: grid;
-  grid-template-columns: max-content max-content;
-  grid-template-rows: repeat(3, auto) repeat(var(--gmt-row-count), auto);
   width: max-content;
   max-width: none;
 }
 
-.gmt-no-colum {
-  display: grid;
-  grid-column: 1;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
+.gmt-table td {
+  text-align: left;
 }
 
-.gmt-no-heading {
-  grid-row: 1 / span 3;
+.gmt-table td.cat {
+  border-style: solid;
 }
 
-.gmt-content-col {
-  display: grid;
-  grid-column: 2;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-}
-
-.gmt-banners-col {
-  display: grid;
-  grid-row: 2 / -1;
-  grid-template-rows: subgrid;
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
-}
-
-.gmt-banner-col {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-}
-
-.gmt-tracks {
-  display: grid;
-  grid-row: 2 / -1;
-  grid-template-rows: subgrid;
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
-}
-
-.gmt-track {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: subgrid;
-}
-[data-role="cell"] {
+.gmt-split {
   display: flex;
 }
