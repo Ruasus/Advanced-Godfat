@@ -23,6 +23,16 @@
     return {label, input};
   }
 
+  async function fetchOwnedCats() {
+    const params = new URLSearchParams(location.search);
+    const owned = await GMTStorage.loadOwned();
+    if (owned)
+      params.set("o", owned);
+    else if (owned === "")
+      params.delete("o");
+    return fetchCats(`/cats?${params}`);
+  }
+
   async function setupDetail(id) {
     const anchor = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
     if (!anchor)
@@ -34,7 +44,7 @@
     row.append(owned.label, " ", maxxed.label, " ");
     (anchor.closest("label") || anchor).before(row);
 
-    const {boxes} = await fetchCats(`/cats${location.search}`);
+    const {boxes} = await fetchOwnedCats();
     const maxed = await GMTStorage.loadMaxed();
     owned.input.checked = findBox(boxes, id).checked;
     maxxed.input.checked = owned.input.checked && maxed.has(id);
@@ -50,18 +60,11 @@
 
     // godfat encodes "o" itself: submit its Cats form and take "o" from the redirect
     async function setOwned(value) {
-      const current = await fetchCats(`/cats${location.search}`);
+      const current = await fetchOwnedCats();
       const box = findBox(current.boxes, id);
       box.checked = value;
       const result = await fetchCats(`/cats?${new URLSearchParams(new FormData(box.form))}`);
-      const o = result.url.searchParams.get("o");
-      const url = new URL(location.href);
-      if (o)
-        url.searchParams.set("o", o);
-      else
-        url.searchParams.delete("o");
-      await GMTStorage.saveOwned(o ?? "");
-      location.replace(url);
+      await GMTStorage.saveOwned(result.url.searchParams.get("o") ?? "");
     }
 
     async function run(action) {

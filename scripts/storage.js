@@ -49,7 +49,12 @@
     return chrome.storage.sync.set({owned: o});
   }
 
+  async function loadOwned() {
+    return (await chrome.storage.sync.get("owned")).owned;
+  }
+
   const onCatsList = /^\/cats\/?$/.test(location.pathname);
+  const onCatDetail = /^\/cats\/\d+/.test(location.pathname);
   const changedFlag = "gmt-owned-changed";
 
   async function syncOwned() {
@@ -63,7 +68,8 @@
         await saveOwned(o);
       return;
     }
-    if (owned === o)
+    // the detail page reads storage directly, so its URL can stay as it is
+    if (owned === o || onCatDetail)
       return;
 
     if (owned)
@@ -95,5 +101,5 @@
   });
   syncOwned();
 
-  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, saveOwned};
+  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, saveOwned};
 })();
