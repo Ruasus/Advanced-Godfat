@@ -3,7 +3,7 @@
   const defaultEventId = new URL(location.href).searchParams.has("event") ? null : eventSelect.value;
   const root = document.createElement("table");
   root.className = "gmt-table";
-  let events = [], latestRequest = 0;
+  let events = [], latestRequest = 0, maxed = new Set();
 
   function element(tag, props) {
     return Object.assign(document.createElement(tag), props);
@@ -86,6 +86,18 @@
     return cell;
   }
 
+  function applyMaxed() {
+    for (const cell of root.querySelectorAll("td.cat")) {
+      cell.querySelector(".gmt-maxed-mark")?.remove();
+      const link = cell.querySelector('a[href*="/cats/"]');
+      const id = Number(link?.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]);
+      if (!maxed.has(id))
+        continue;
+
+      link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
+    }
+  }
+
   function render(pages) {
     const head = element("thead");
     const body = element("tbody");
@@ -126,6 +138,7 @@
       if (request !== latestRequest)
         return;
       render(pages);
+      applyMaxed();
       if (!root.isConnected) {
         const original = document.getElementById("N1A").closest("table");
         original.replaceWith(root);
@@ -144,6 +157,16 @@
       load(target.dataset.position);
   });
 
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync" || !changes.maxed)
+      return;
+    maxed = GMTStorage.decode(changes.maxed.newValue || "");
+    applyMaxed();
+  });
+
   events = getActiveEvents();
-  load();
+  GMTStorage.loadMaxed().then(ids => {
+    maxed = ids;
+    load();
+  });
 })();

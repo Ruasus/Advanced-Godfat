@@ -90,3 +90,8 @@
 .gmt-backtrack {
   white-space: nowrap;
 }
+
+.gmt-maxed-mark {
+  white-space: nowrap;
+  font-weight: bold;
+}
