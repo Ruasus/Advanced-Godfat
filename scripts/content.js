@@ -34,48 +34,50 @@
     return new DOMParser().parseFromString(await response.text(), "text/html");
   }
 
+  function importChildren(node) {
+    return document.importNode(node, true).childNodes;
+  }
+
   async function loadPage(event, position) {
-    const doc = !position && !stale && event.id === pageEventId ? snapshot : await fetchDocument(event.id, position);
-    const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
+    // godfat's own table serves the page's event until it is replaced
+    const doc = !position && !stale && !root.isConnected && event.id === pageEventId
+      ? document : await fetchDocument(event.id, position);
+    const source = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+    const hasGuaranteed = Boolean(/^\[(S|G)\]/.test(event.name) && source.get("1AG")?.querySelector('a[href*="/tracks"]'));
+    const cells = new Map();
+    for (const [marker, td] of source) {
+      if (marker.includes("R") || (!hasGuaranteed && marker.includes("G")))
+        continue;
+      const cell = element("td", {className: td.className}, ...importChildren(td));
+      cell.dataset.position = marker;
+
+      const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");
+      const reroll = source.get(rerollMarker);
+      if (reroll) {
+        const alternative = element("div", {className: reroll.className}, ...importChildren(reroll));
+        alternative.dataset.position = rerollMarker;
+        cell.append(alternative);
+      }
+      cells.set(marker, cell);
+    }
+    const backtrack = [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"));
     return {
-      ...event, cells,
+      ...event, cells, hasGuaranteed,
       rank: ["Legendary:", "Uber:", "Super:", "Rare:"]
         .map(label => doc.querySelectorAll(`#find_select optgroup[label="${label}"] option`).length)
         .reduce(([total, ...counts], n) => [total + n, ...counts, n], [0]),
-      hasGuaranteed: Boolean(/^\[(S|G)\]/.test(event.name) && cells.get("1AG")?.querySelector('a[href*="/tracks"]')),
-      backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"))
+      backtrack: backtrack ? [...importChildren(backtrack)] : []
     };
-  }
-
-  function cloneChildren(source) {
-    return source.cloneNode(true).childNodes;
-  }
-
-  function makeCell({cells}, position, suffix) {
-    const marker = position + suffix;
-    const source = cells.get(marker);
-    if (!source)
-      return element("td");
-    const cell = element("td", {className: source.className}, ...cloneChildren(source));
-    cell.dataset.position = marker;
-
-    const rerollMarker = `${position}R${suffix}`;
-    const reroll = cells.get(rerollMarker);
-    if (reroll) {
-      const alternative = element("div", {className: reroll.className}, ...cloneChildren(reroll));
-      alternative.dataset.position = rerollMarker;
-      cell.append(alternative);
-    }
-    return cell;
   }
 
   function alignAvatars() {
     if (!root.isConnected)
       return;
+    // cells are reused between renders, so clear every width set before
+    for (const wrap of root.querySelectorAll(".track_avatar_wrap[style]"))
+      wrap.removeAttribute("style");
     const wraps = [...root.querySelectorAll("td[colspan] .track_avatar_wrap")];
-    for (const wrap of wraps)
-      wrap.style.width = "";
     const items = wraps.map(wrap => {
       const cell = wrap.closest("td");
       return {wrap, key: `${cell.dataset.group}:${cell.colSpan}`, width: wrap.getBoundingClientRect().width};
@@ -108,7 +110,7 @@
       ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
       ...[...cell.querySelectorAll('a[href*="/cats/"]')]
         .map(link => link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]),
-      cell.textContent.replace(/\s+/g, " ").trim()
+      cell.textContent.replace(/[\s✓]+/g, " ").trim()
     ].join("|");
   }
 
@@ -124,7 +126,7 @@
       element("th", {rowSpan: 3, textContent: "No."}),
       element("th", {colSpan: lanes.reduce((sum, lane) => sum + lane.pages.length, 0)},
         element("span", {className: "gmt-backtrack"},
-          ...(pages[0]?.backtrack ? cloneChildren(pages[0].backtrack) : []))));
+          ...(pages[0]?.backtrack.map(node => node.cloneNode(true)) ?? []))));
 
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
@@ -149,7 +151,9 @@
       for (const {track, suffix, pages: lanePages} of lanes) {
         let previous, previousKey;
         for (const page of lanePages) {
-          const cell = makeCell(page, index + track, suffix);
+          const cell = page.cells.get(index + track + suffix) ?? element("td");
+          cell.colSpan = 1;
+          cell.classList.remove("gmt-banner-end");
           const key = cellKey(cell);
           // identical neighbours become one wider cell
           if (key === previousKey) {
@@ -167,15 +171,19 @@
   }
 
   const pageCache = new Map();
+  let cacheKey;
   function cachedPage(event, position) {
     const key = `${position}|${location.href}`;
-    let entry = pageCache.get(event.id);
-    if (entry?.key !== key) {
-      entry = {key, page: loadPage(event, position)};
-      pageCache.set(event.id, entry);
-      entry.page.catch(() => pageCache.delete(event.id));
+    if (key !== cacheKey) {
+      pageCache.clear();
+      cacheKey = key;
     }
-    return entry.page;
+    if (!pageCache.has(event.id)) {
+      const page = loadPage(event, position);
+      pageCache.set(event.id, page);
+      page.catch(() => pageCache.delete(event.id));
+    }
+    return pageCache.get(event.id);
   }
 
   async function load(position) {
@@ -214,6 +222,9 @@
 
   function setEvents(list) {
     events = list;
+    for (const id of pageCache.keys())
+      if (!events.some(event => event.id === id))
+        pageCache.delete(id);
     hideAdded();
     chrome.storage.local.set({[eventsKey]: list});
     load(pickedPosition);
@@ -296,8 +307,6 @@
   const pageEventId = eventSelect.value;
   // event ids differ between regions
   const eventsKey = `events:${document.getElementById("lang_select").value}`;
-  // the table gets replaced, so keep godfat's original to read cells from later
-  const snapshot = document.cloneNode(true);
   let events = [];
 
   // empty placeholder, so every banner (even the page's own) can be picked
