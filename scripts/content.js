@@ -79,13 +79,13 @@
       wrap.style.width = "";
     const items = wraps.map(wrap => {
       const cell = wrap.closest("td");
-      return {wrap, key: \`${cell.offsetLeft}:${cell.offsetWidth}\`, width: wrap.getBoundingClientRect().width};
+      return {wrap, key: `${cell.offsetLeft}:${cell.offsetWidth}`, width: wrap.getBoundingClientRect().width};
     });
     const widths = new Map();
     for (const {key, width} of items)
       widths.set(key, Math.max(widths.get(key) ?? 0, width));
     for (const {wrap, key} of items)
-      wrap.style.width = \`${Math.ceil(widths.get(key))}px\`;
+      wrap.style.width = `${Math.ceil(widths.get(key))}px`;
   }
 
   function applyMaxed() {
