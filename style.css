@@ -65,3 +65,12 @@
   white-space: nowrap;
   font-weight: bold;
 }
+
+.gmt-table th {
+  background: #2f7c8a;
+  color: #fff;
+}
+
+.gmt-table th a {
+  color: #ffe58a;
+}
