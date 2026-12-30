@@ -74,7 +74,7 @@
   function alignAvatars() {
     if (!root.isConnected)
       return;
-    const wraps = [...root.querySelectorAll("td[colspan]:not(:has(div[data-position])) .track_avatar_wrap")];
+    const wraps = [...root.querySelectorAll("td[colspan] .track_avatar_wrap")];
     for (const wrap of wraps)
       wrap.style.width = "";
     const items = wraps.map(wrap => {
@@ -132,10 +132,11 @@
       for (const page of lanePages) {
         const header = element("th", {title: page.id, className: "gmt-banner"});
         header.style.setProperty("--hue", pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1));
-        header.append(element("span", {textContent: page.date}), element("br"), `${page.name} `);
         const remove = element("a", {href: "#", title: "Remove banner", textContent: "✕"});
         remove.dataset.id = page.id;
-        header.append(remove);
+        const date = element("span");
+        date.append(remove, ` ${page.date}`);
+        header.append(date, element("br"), page.name);
         names.append(header);
       }
       tracks.lastChild.classList.add("gmt-banner-end");

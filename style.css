@@ -65,7 +65,7 @@
 }
 
 
-.gmt-table td[colspan]:not(:has(div[data-position])) .track_avatar_wrap {
+.gmt-table td[colspan] .track_avatar_wrap {
   width: fit-content;
   margin-inline: auto;
 }
@@ -100,7 +100,7 @@
 }
 
 .gmt-table th.gmt-banner a {
-  margin-left: 4px;
+  margin-right: 4px;
   color: inherit;
   border-bottom-style: none;
 }
