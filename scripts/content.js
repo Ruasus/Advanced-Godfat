@@ -46,8 +46,7 @@
   }
 
   async function loadPage(event, position) {
-    const reuse = !position && !stale && event.id === eventSelect.value;
-    const doc = reuse ? document : await fetchDocument(event.id, position);
+    const doc = !position && !stale && event.id === eventSelect.value ? document : await fetchDocument(event.id, position);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
     const lanes = [["A", ""], ["B", ""]];
@@ -96,8 +95,7 @@
     const head = element("thead");
     const body = element("tbody");
     const [top, names, lanes] = [head.insertRow(), head.insertRow(), head.insertRow()];
-    const columns = pages.reduce((sum, page) => sum + page.lanes.length, 0);
-    const backtrack = element("th", {colSpan: columns});
+    const backtrack = element("th", {colSpan: pages.reduce((sum, page) => sum + page.lanes.length, 0)});
     const label = element("span", {className: "gmt-backtrack"});
     if (pages[0].backtrack)
       label.append(...cloneChildren(pages[0].backtrack));
@@ -187,9 +185,7 @@
 
   // Back or reload without the cache: restore scroll and pick once the table exists
   async function start() {
-    const [navigation] = performance.getEntriesByType("navigation");
-    const view = navigation?.type === "navigate" ? null
-      : JSON.parse(sessionStorage.getItem(`gmt-view:${location.href}`));
+    const view = performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : JSON.parse(sessionStorage.getItem(`gmt-view:${location.href}`));
     pickedPosition = view?.pick;
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();

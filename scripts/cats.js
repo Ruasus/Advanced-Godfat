@@ -20,8 +20,7 @@
     (anchor.closest("label") || anchor).before(row);
 
     // "o" is a base62 bit set of cat ids, so it can be built here without any request
-    const stored = await GMTStorage.loadOwned();
-    const ownedIds = GMTStorage.decode(stored ?? new URLSearchParams(location.search).get("o") ?? "");
+    const ownedIds = GMTStorage.decode(await GMTStorage.loadOwned() ?? new URLSearchParams(location.search).get("o") ?? "");
     const maxedIds = await GMTStorage.loadMaxed();
     owned.input.checked = ownedIds.has(id);
     maxxed.input.checked = owned.input.checked && maxedIds.has(id);

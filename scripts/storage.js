@@ -36,8 +36,7 @@
   }
 
   async function loadMaxed() {
-    const {maxed = ""} = await chrome.storage.sync.get("maxed");
-    return decode(maxed);
+    return decode((await chrome.storage.sync.get("maxed")).maxed ?? "");
   }
 
   function saveMaxed(ids) {
@@ -90,8 +89,8 @@
     setO(url, owned);
 
     // never reload the same target twice in a row, in case godfat rewrites "o"
-    const [last, time] = (sessionStorage.getItem("gmt-owned-sync") ?? "").split(" ");
-    if (last === url.href && Date.now() - time < 5000)
+    const sync = (sessionStorage.getItem("gmt-owned-sync") ?? "").split(" ");
+    if (sync[0] === url.href && Date.now() - sync[1] < 5000)
       return;
     sessionStorage.setItem("gmt-owned-sync", `${url.href} ${Date.now()}`);
     location.replace(url);
