@@ -45,9 +45,6 @@
     return (await chrome.storage.sync.get("owned")).owned;
   }
 
-  const onCatsList = /^\/cats\/?$/.test(location.pathname);
-  const changedFlag = "gmt-owned-changed";
-
   function setO(url, o) {
     if (o)
       url.searchParams.set("o", o);
@@ -73,15 +70,15 @@
     const url = new URL(location.href);
     const o = url.searchParams.get("o") ?? "";
     const owned = await loadOwned();
-    const changedHere = onCatsList && sessionStorage.getItem(changedFlag);
+    const changedHere = /^\/cats\/?$/.test(location.pathname) && sessionStorage.getItem("gmt-owned-changed");
     if (changedHere || owned === undefined) {
-      sessionStorage.removeItem(changedFlag);
+      sessionStorage.removeItem("gmt-owned-changed");
       if (changedHere || o)
         await chrome.storage.sync.set({owned: o});
       return;
     }
     // only the Cats list needs a reload; tracks updates in place, detail reads storage
-    if (owned === o || !onCatsList)
+    if (owned === o || !/^\/cats\/?$/.test(location.pathname))
       return;
 
     setO(url, owned);
@@ -94,9 +91,9 @@
     location.replace(url);
   }
 
-  if (onCatsList) {
+  if (/^\/cats\/?$/.test(location.pathname)) {
     // ticks made with godfat's own controls on the Cats list are the new truth
-    const mark = () => sessionStorage.setItem(changedFlag, "1");
+    const mark = () => sessionStorage.setItem("gmt-owned-changed", "1");
     document.addEventListener("change", event => {
       if (event.target.name === "t")
         mark();
