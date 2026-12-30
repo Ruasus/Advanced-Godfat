@@ -94,3 +94,11 @@
   background: hsl(var(--hue) 100% 50%);
   text-shadow: 0 0 3px #000, 0 0 3px #000;
 }
+
+.gmt-table td[colspan] {
+  text-align: center;
+}
+
+.gmt-table td[colspan] .track_avatar_wrap {
+  justify-content: center;
+}
