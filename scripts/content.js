@@ -40,6 +40,7 @@
     return {
       ...event, cells,
       rareCount: doc.querySelectorAll('#find_select optgroup[label="Rare:"] option').length,
+      superCount: doc.querySelectorAll('#find_select optgroup[label="Super:"] option').length,
       hasGuaranteed: Boolean(/^\[(S|G)\]/.test(event.name) && cells.get("1AG")?.querySelector('a[href*="/tracks"]')),
       backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"))
     };
@@ -149,7 +150,7 @@
       const pages = await Promise.all(events.map(event => loadPage(event, position)));
       if (request !== latestRequest)
         return;
-      pages.sort((a, b) => a.rareCount - b.rareCount || a.id.localeCompare(b.id, undefined, {numeric: true}));
+      pages.sort((a, b) => a.superCount - b.superCount || a.rareCount - b.rareCount || a.id.localeCompare(b.id, undefined, {numeric: true}));
       render(pages);
       applyMaxed();
       if (!root.isConnected) {
