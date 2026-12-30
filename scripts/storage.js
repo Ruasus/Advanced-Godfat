@@ -1,6 +1,4 @@
 (() => {
-  const digits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
   function encode(ids) {
     let bits = 0n;
     for (const id of ids)
@@ -11,7 +9,7 @@
 
     let value = "";
     do {
-      value = digits[Number(bits % 62n)] + value;
+      value = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"[Number(bits % 62n)] + value;
       bits /= 62n;
     } while (bits);
 
@@ -21,7 +19,7 @@
   function decode(value) {
     let bits = 0n;
     for (const char of value) {
-      const digit = digits.indexOf(char);
+      const digit = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(char);
       if (digit < 0)
         throw new RangeError("Invalid Maxxed data");
       bits = bits * 62n + BigInt(digit);
@@ -47,7 +45,7 @@
     return (await chrome.storage.sync.get("owned")).owned;
   }
 
-  const onCatsList = /^\/cats\/?$/.test(location.pathname);
+  const onCatsList = /^\\/cats\\/?$/.test(location.pathname);
   const changedFlag = "gmt-owned-changed";
 
   function setO(url, o) {
