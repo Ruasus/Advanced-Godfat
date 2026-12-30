@@ -103,6 +103,7 @@
   text-align: center;
 }
 
-.gmt-table td[colspan] .track_avatar_wrap {
-  justify-content: center;
+.gmt-table td[colspan]:not(:has(div[data-position])) .track_avatar_wrap {
+  width: fit-content;
+  margin-inline: auto;
 }
