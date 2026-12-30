@@ -2,8 +2,10 @@
   const root = element("table", {className: "gmt-table"});
   let latestRequest = 0, maxed = new Set(), pickedPosition, stale = false;
 
-  function element(tag, props) {
-    return Object.assign(document.createElement(tag), props);
+  function element(tag, props, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
   }
 
   function toEvent({value, textContent}) {
@@ -14,8 +16,7 @@
   async function fetchDocument(id, position) {
     const url = new URL(location.href);
     url.hash = "";
-    const defaultEventId = url.searchParams.has("event") ? null : pageEventId;
-    if (id === defaultEventId)
+    if (id === pageEventId && !url.searchParams.has("event"))
       url.searchParams.delete("event");
     else
       url.searchParams.set("event", id);
@@ -56,16 +57,14 @@
     const source = cells.get(marker);
     if (!source)
       return element("td");
-    const cell = element("td", {className: source.className});
+    const cell = element("td", {className: source.className}, ...cloneChildren(source));
     cell.dataset.position = marker;
-    cell.append(...cloneChildren(source));
 
     const rerollMarker = `${position}R${suffix}`;
     const reroll = cells.get(rerollMarker);
     if (reroll) {
-      const alternative = element("div", {className: reroll.className});
+      const alternative = element("div", {className: reroll.className}, ...cloneChildren(reroll));
       alternative.dataset.position = rerollMarker;
-      alternative.append(...cloneChildren(reroll));
       cell.append(alternative);
     }
     return cell;
@@ -105,10 +104,12 @@
 
   // two cells with the same key look the same, whatever banner they come from
   function cellKey(cell) {
-    const parts = [cell, ...cell.querySelectorAll("div[data-position]")];
-    const ids = [...cell.querySelectorAll('a[href*="/cats/"]')]
-      .map(link => link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]);
-    return [...parts.map(part => part.className), ...ids, cell.textContent.replace(/\s+/g, " ").trim()].join("|");
+    return [
+      ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
+      ...[...cell.querySelectorAll('a[href*="/cats/"]')]
+        .map(link => link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]),
+      cell.textContent.replace(/\s+/g, " ").trim()
+    ].join("|");
   }
 
   function render(pages) {
@@ -119,25 +120,25 @@
     const head = element("thead");
     const body = element("tbody");
     const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
-    const columns = lanes.reduce((sum, lane) => sum + lane.pages.length, 0);
-    const backtrack = element("th", {colSpan: columns});
-    const label = element("span", {className: "gmt-backtrack"});
-    if (pages[0]?.backtrack)
-      label.append(...cloneChildren(pages[0].backtrack));
-    backtrack.append(label);
-    top.append(element("th", {rowSpan: 3, textContent: "No."}), backtrack);
+    top.append(
+      element("th", {rowSpan: 3, textContent: "No."}),
+      element("th", {colSpan: lanes.reduce((sum, lane) => sum + lane.pages.length, 0)},
+        element("span", {className: "gmt-backtrack"},
+          ...(pages[0]?.backtrack ? cloneChildren(pages[0].backtrack) : []))));
 
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
       for (const page of lanePages) {
-        const header = element("th", {title: page.id, className: "gmt-banner"});
-        header.style.setProperty("--hue", pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1));
-        const remove = element("a", {href: "#", title: "Remove banner", textContent: "✕"});
-        remove.dataset.id = page.id;
-        const date = element("span");
-        date.append(remove, ` ${page.date}`);
-        header.append(date, element("br"), page.name);
-        names.append(header);
+        names.append(element("th", {
+          title: page.id,
+          className: "gmt-banner",
+          style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}`
+        },
+          element("span", {},
+            element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
+            ` ${page.date}`),
+          element("br"),
+          page.name));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");
@@ -242,7 +243,7 @@
     const remove = event.target.closest(".gmt-banner a");
     if (remove) {
       event.preventDefault();
-      setEvents(events.filter(({id}) => id !== remove.dataset.id));
+      setEvents(events.filter(({id}) => id !== remove.closest("th").title));
       return;
     }
     const target = event.target.closest("[data-position]");
