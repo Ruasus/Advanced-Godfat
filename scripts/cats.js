@@ -1,19 +1,4 @@
 (() => {
-  async function fetchCats(url) {
-    const response = await fetch(url);
-    if (!response.ok)
-      throw new Error(`HTTP ${response.status}: ${url}`);
-    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-    return {url: new URL(response.url), boxes: [...doc.querySelectorAll('input[name="t"]')]};
-  }
-
-  function findBox(boxes, id) {
-    const box = boxes.find(({value}) => Number(value) === id);
-    if (!box)
-      throw new Error(`Cat ${id} is not on the Cats page`);
-    return box;
-  }
-
   function makeToggle(text) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -21,16 +6,6 @@
     input.disabled = true;
     label.append(input, ` ${text} `);
     return {label, input};
-  }
-
-  async function fetchOwnedCats() {
-    const params = new URLSearchParams(location.search);
-    const owned = await GMTStorage.loadOwned();
-    if (owned)
-      params.set("o", owned);
-    else if (owned === "")
-      params.delete("o");
-    return fetchCats(`/cats?${params}`);
   }
 
   async function setupDetail(id) {
@@ -44,60 +19,32 @@
     row.append(owned.label, " ", maxxed.label, " ");
     (anchor.closest("label") || anchor).before(row);
 
-    const {boxes} = await fetchOwnedCats();
-    const maxed = await GMTStorage.loadMaxed();
-    owned.input.checked = findBox(boxes, id).checked;
-    maxxed.input.checked = owned.input.checked && maxed.has(id);
-
-    async function setMaxed(value) {
-      const ids = await GMTStorage.loadMaxed();
-      if (value)
-        ids.add(id);
-      else
-        ids.delete(id);
-      await GMTStorage.saveMaxed(ids);
-    }
-
-    // godfat encodes "o" itself: submit its Cats form and take "o" from the redirect
-    async function setOwned(value) {
-      const current = await fetchOwnedCats();
-      const box = findBox(current.boxes, id);
-      box.checked = value;
-      const result = await fetchCats(`/cats?${new URLSearchParams(new FormData(box.form))}`);
-      await GMTStorage.saveOwned(result.url.searchParams.get("o") ?? "");
-    }
-
-    async function run(action) {
-      owned.input.disabled = maxxed.input.disabled = true;
-      try {
-        await action();
-      } catch (error) {
-        console.error("Multi-Track:", error);
-      }
-      owned.input.disabled = maxxed.input.disabled = false;
-    }
+    // "o" is a base62 bit set of cat ids, so it can be built here without any request
+    const stored = await GMTStorage.loadOwned();
+    const ownedIds = GMTStorage.decode(stored ?? new URLSearchParams(location.search).get("o") ?? "");
+    const maxedIds = await GMTStorage.loadMaxed();
+    owned.input.checked = ownedIds.has(id);
+    maxxed.input.checked = owned.input.checked && maxedIds.has(id);
+    owned.input.disabled = maxxed.input.disabled = false;
 
     // keep these checkboxes away from godfat's own form handlers
     row.addEventListener("change", event => {
       event.stopPropagation();
-      const input = event.target;
-      run(async () => {
-        if (input === maxxed.input) {
-          await setMaxed(input.checked);
-          if (input.checked && !owned.input.checked) {
-            owned.input.checked = true;
-            await setOwned(true);
-          }
-        } else {
-          if (!input.checked) {
-            maxxed.input.checked = false;
-            await setMaxed(false);
-          }
-          await setOwned(input.checked);
-        }
-      });
+      if (event.target === maxxed.input && maxxed.input.checked)
+        owned.input.checked = true;
+      if (!owned.input.checked)
+        maxxed.input.checked = false;
+
+      for (const [ids, input] of [[ownedIds, owned.input], [maxedIds, maxxed.input]]) {
+        if (input.checked)
+          ids.add(id);
+        else
+          ids.delete(id);
+      }
+      // written at once, so leaving the page right after the click loses nothing
+      chrome.storage.sync.set({owned: GMTStorage.encode(ownedIds), maxed: GMTStorage.encode(maxedIds)})
+        .catch(error => console.error("Multi-Track:", error));
     });
-    owned.input.disabled = maxxed.input.disabled = false;
   }
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
