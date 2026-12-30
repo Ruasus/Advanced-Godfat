@@ -102,14 +102,18 @@
       names.append(element("th", {colSpan: page.lanes.length, textContent: page.name, title: page.id}));
       for (const [track, suffix] of page.lanes)
         lanes.append(element("th", {textContent: suffix ? `[G] ${track}` : track}));
+      names.lastChild.classList.add("gmt-banner-end");
+      lanes.lastChild.classList.add("gmt-banner-end");
     }
 
     for (let index = 1; index <= pages[0].count; index++) {
       const row = body.insertRow();
       row.append(element("th", {textContent: index}));
-      for (const page of pages)
+      for (const page of pages) {
         for (const [track, suffix] of page.lanes)
           row.append(makeCell(page, index + track, suffix));
+        row.lastChild.classList.add("gmt-banner-end");
+      }
     }
     root.replaceChildren(head, body);
   }
