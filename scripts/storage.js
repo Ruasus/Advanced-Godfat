@@ -16,8 +16,12 @@
 
   function decode(value) {
     let bits = 0n;
-    for (const char of value)
-      bits = bits * 62n + BigInt(digits.indexOf(char));
+    for (const char of value) {
+      const digit = digits.indexOf(char);
+      if (digit < 0)
+        throw new RangeError("Invalid Maxxed data");
+      bits = bits * 62n + BigInt(digit);
+    }
 
     const ids = new Set();
     for (let id = 0; bits; id++, bits >>= 1n) {
