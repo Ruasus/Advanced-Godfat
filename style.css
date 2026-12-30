@@ -73,7 +73,7 @@
 }
 
 .gmt-table th {
-  background: #2f7c8a;
+  background: #3b4252;
   color: #fff;
 }
 
@@ -91,8 +91,12 @@
 }
 
 .gmt-table th.gmt-banner {
-  background: hsl(var(--hue) 100% 50%);
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  background: hsl(var(--hue) 100% 75%);
+  color: #222;
+}
+
+.gmt-table th.gmt-banner a.gmt-remove {
+  color: #222;
 }
 
 .gmt-table td[colspan] {
