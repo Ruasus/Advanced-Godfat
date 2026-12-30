@@ -44,5 +44,56 @@
     return chrome.storage.sync.set({maxed: encode(ids)});
   }
 
-  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed};
+  // "o" is godfat's own string; keep the latest one so old history entries catch up
+  function saveOwned(o) {
+    return chrome.storage.sync.set({owned: o});
+  }
+
+  const onCatsList = /^\/cats\/?$/.test(location.pathname);
+  const changedFlag = "gmt-owned-changed";
+
+  async function syncOwned() {
+    const url = new URL(location.href);
+    const o = url.searchParams.get("o") ?? "";
+    const {owned} = await chrome.storage.sync.get("owned");
+    const changedHere = onCatsList && sessionStorage.getItem(changedFlag);
+    if (changedHere || owned === undefined) {
+      sessionStorage.removeItem(changedFlag);
+      if (changedHere || o)
+        await saveOwned(o);
+      return;
+    }
+    if (owned === o)
+      return;
+
+    if (owned)
+      url.searchParams.set("o", owned);
+    else
+      url.searchParams.delete("o");
+
+    // never reload the same target twice in a row, in case godfat rewrites "o"
+    const [last, time] = (sessionStorage.getItem("gmt-owned-sync") ?? "").split(" ");
+    if (last === url.href && Date.now() - time < 5000)
+      return;
+    sessionStorage.setItem("gmt-owned-sync", `${url.href} ${Date.now()}`);
+    location.replace(url);
+  }
+
+  if (onCatsList) {
+    // ticks made with godfat's own controls on the Cats list are the new truth
+    const mark = () => sessionStorage.setItem(changedFlag, "1");
+    document.addEventListener("change", event => {
+      if (event.target.name === "t")
+        mark();
+    }, true);
+    document.addEventListener("submit", mark, true);
+  }
+
+  window.addEventListener("pageshow", event => {
+    if (event.persisted)
+      syncOwned();
+  });
+  syncOwned();
+
+  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, saveOwned};
 })();

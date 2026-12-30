@@ -1,4 +1,108 @@
 (() => {
+  async function fetchCats(url) {
+    const response = await fetch(url);
+    if (!response.ok)
+      throw new Error(`HTTP ${response.status}: ${url}`);
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    return {url: new URL(response.url), boxes: [...doc.querySelectorAll('input[name="t"]')]};
+  }
+
+  function findBox(boxes, id) {
+    const box = boxes.find(({value}) => Number(value) === id);
+    if (!box)
+      throw new Error(`Cat ${id} is not on the Cats page`);
+    return box;
+  }
+
+  function makeToggle(text) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.disabled = true;
+    label.append(input, ` ${text} `);
+    return {label, input};
+  }
+
+  async function setupDetail(id) {
+    const anchor = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
+    if (!anchor)
+      return;
+
+    const row = document.createElement("span");
+    const owned = makeToggle("Owned");
+    const maxxed = makeToggle("Maxxed");
+    row.append(owned.label, " ", maxxed.label, " ");
+    (anchor.closest("label") || anchor).before(row);
+
+    const {boxes} = await fetchCats(`/cats${location.search}`);
+    const maxed = await GMTStorage.loadMaxed();
+    owned.input.checked = findBox(boxes, id).checked;
+    maxxed.input.checked = owned.input.checked && maxed.has(id);
+
+    async function setMaxed(value) {
+      const ids = await GMTStorage.loadMaxed();
+      if (value)
+        ids.add(id);
+      else
+        ids.delete(id);
+      await GMTStorage.saveMaxed(ids);
+    }
+
+    // godfat encodes "o" itself: submit its Cats form and take "o" from the redirect
+    async function setOwned(value) {
+      const current = await fetchCats(`/cats${location.search}`);
+      const box = findBox(current.boxes, id);
+      box.checked = value;
+      const result = await fetchCats(`/cats?${new URLSearchParams(new FormData(box.form))}`);
+      const o = result.url.searchParams.get("o");
+      const url = new URL(location.href);
+      if (o)
+        url.searchParams.set("o", o);
+      else
+        url.searchParams.delete("o");
+      await GMTStorage.saveOwned(o ?? "");
+      location.replace(url);
+    }
+
+    async function run(action) {
+      owned.input.disabled = maxxed.input.disabled = true;
+      try {
+        await action();
+      } catch (error) {
+        console.error("Multi-Track:", error);
+      }
+      owned.input.disabled = maxxed.input.disabled = false;
+    }
+
+    // keep these checkboxes away from godfat's own form handlers
+    row.addEventListener("change", event => {
+      event.stopPropagation();
+      const input = event.target;
+      run(async () => {
+        if (input === maxxed.input) {
+          await setMaxed(input.checked);
+          if (input.checked && !owned.input.checked) {
+            owned.input.checked = true;
+            await setOwned(true);
+          }
+        } else {
+          if (!input.checked) {
+            maxxed.input.checked = false;
+            await setMaxed(false);
+          }
+          await setOwned(input.checked);
+        }
+      });
+    });
+    owned.input.disabled = maxxed.input.disabled = false;
+  }
+
+  const detail = location.pathname.match(/^\/cats\/(\d+)/);
+  if (detail) {
+    setupDetail(Number(detail[1])).catch(error => console.error("Multi-Track:", error));
+    return;
+  }
+
   const ownedInputs = [...document.querySelectorAll('input[name="t"]')];
   if (!ownedInputs.length)
     return;
