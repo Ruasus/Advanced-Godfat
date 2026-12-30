@@ -45,7 +45,7 @@
     return (await chrome.storage.sync.get("owned")).owned;
   }
 
-  const onCatsList = /^\\/cats\\/?$/.test(location.pathname);
+  const onCatsList = /^\/cats\/?$/.test(location.pathname);
   const changedFlag = "gmt-owned-changed";
 
   function setO(url, o) {
