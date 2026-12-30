@@ -63,9 +63,7 @@
 .gmt-table th a {
   color: #ffe58a;
 }
-.gmt-date {
-  white-space: nowrap;
-}
+
 
 .gmt-table td[colspan]:not(:has(div[data-position])) .track_avatar_wrap {
   width: fit-content;
@@ -97,7 +95,11 @@
   padding-inline: 10px;
 }
 
-.gmt-table th a.gmt-remove {
+.gmt-table th.gmt-banner > span {
+  white-space: nowrap;
+}
+
+.gmt-table th.gmt-banner a {
   margin-left: 4px;
   color: inherit;
   border-bottom-style: none;

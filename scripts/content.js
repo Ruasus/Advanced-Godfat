@@ -132,8 +132,8 @@
       for (const page of lanePages) {
         const header = element("th", {title: page.id, className: "gmt-banner"});
         header.style.setProperty("--hue", pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1));
-        header.append(element("span", {textContent: page.date, className: "gmt-date"}), element("br"), `${page.name} `);
-        const remove = element("a", {href: "#", className: "gmt-remove", title: "Remove banner", textContent: "✕"});
+        header.append(element("span", {textContent: page.date}), element("br"), `${page.name} `);
+        const remove = element("a", {href: "#", title: "Remove banner", textContent: "✕"});
         remove.dataset.id = page.id;
         header.append(remove);
         names.append(header);
@@ -235,7 +235,7 @@
   }
 
   root.addEventListener("click", event => {
-    const remove = event.target.closest(".gmt-remove");
+    const remove = event.target.closest(".gmt-banner a");
     if (remove) {
       event.preventDefault();
       setEvents(events.filter(({id}) => id !== remove.dataset.id));
