@@ -11,10 +11,6 @@
   border-style: solid;
 }
 
-.gmt-split {
-  display: flex;
-}
-
 .gmt-table {
   border-collapse: separate;
   border-width: 1px 0 0 1px;
