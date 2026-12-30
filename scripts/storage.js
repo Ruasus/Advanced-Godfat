@@ -6,12 +6,16 @@
     for (const id of ids)
       bits |= 1n << BigInt(id);
 
+    if (!bits)
+      return "";
+
     let value = "";
-    while (bits) {
+    do {
       value = digits[Number(bits % 62n)] + value;
       bits /= 62n;
-    }
-    return value;
+    } while (bits);
+
+    return value.length === 1 ? "0" + value : value;
   }
 
   function decode(value) {
