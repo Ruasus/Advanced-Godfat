@@ -33,24 +33,6 @@
   border-left-width: 3px;
 }
 
-.gmt-table thead th:has(.gmt-backtrack) {
-  text-align: center;
-}
-
-.gmt-table.gmt-wide thead th:has(.gmt-backtrack) {
-  text-align: left;
-}
-
-.gmt-backtrack {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.gmt-wide .gmt-backtrack {
-  position: sticky;
-  left: 50%;
-  transform: translateX(-50%);
-}
 .gmt-table .track_avatar_wrap {
   align-items: center;
 }
@@ -103,4 +85,20 @@
   margin-right: 4px;
   color: inherit;
   border-bottom-style: none;
+}
+
+.gmt-backtrack {
+  display: block;
+  position: sticky;
+  left: 60px;
+  width: min(100%, 100vw - 135px);
+  white-space: nowrap;
+}
+
+.gmt-table:not(:has(.gmt-banner)) {
+  display: none;
+}
+
+.gmt-banner > span {
+  display: block;
 }

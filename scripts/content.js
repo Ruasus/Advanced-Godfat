@@ -137,7 +137,6 @@
           element("span", {},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
             ` ${page.date}`),
-          element("br"),
           page.name));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
@@ -164,13 +163,7 @@
         row.lastChild.classList.add("gmt-banner-end");
       }
     }
-    root.style.display = pages.length ? "" : "none";
     root.replaceChildren(head, body);
-    updateBacktrack();
-  }
-
-  function updateBacktrack() {
-    root.classList.toggle("gmt-wide", root.scrollWidth >= document.documentElement.clientWidth);
   }
 
   const pageCache = new Map();
@@ -211,7 +204,6 @@
     }
   }
 
-  window.addEventListener("resize", updateBacktrack);
   root.addEventListener("load", scheduleAlign, true);
 
   function hideAdded() {
