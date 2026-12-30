@@ -26,10 +26,9 @@
     }
 
     const ids = new Set();
-    for (let id = 0; bits; id++, bits >>= 1n) {
+    for (let id = 0; bits; id++, bits >>= 1n)
       if (bits & 1n)
         ids.add(id);
-    }
     return ids;
   }
 
