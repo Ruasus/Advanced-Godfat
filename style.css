@@ -1,5 +1,5 @@
 .gmt-table {
-  width: max-content;
+  width: min-content;
   max-width: none;
 }
 
@@ -55,9 +55,6 @@
   transform: translateX(-50%);
 }
 
-.gmt-table .track_avatar_wrap > span:last-child {
-  width: min-content;
-}
 
 .gmt-table td.cat {
   vertical-align: middle;
@@ -88,4 +85,8 @@
 .gmt-table thead tr:first-child th:first-child,
 .gmt-table tbody th {
   border-left-width: 3px;
+}
+
+.gmt-backtrack {
+  white-space: nowrap;
 }
