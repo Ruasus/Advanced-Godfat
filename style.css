@@ -107,3 +107,15 @@
   width: fit-content;
   margin-inline: auto;
 }
+
+.gmt-table td {
+  padding: 10px;
+}
+
+.gmt-table td[colspan] {
+  padding: 10px 0;
+}
+
+.gmt-table th.gmt-banner {
+  padding-inline: 10px;
+}
