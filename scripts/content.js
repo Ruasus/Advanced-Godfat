@@ -191,8 +191,15 @@
   window.addEventListener("resize", updateBacktrack);
   root.addEventListener("load", alignAvatars, true);
 
+  function hideAdded() {
+    const added = new Set(events.map(({id}) => id));
+    for (const option of eventSelect.options)
+      option.hidden = added.has(option.value);
+  }
+
   function setEvents(list) {
     events = list;
+    hideAdded();
     chrome.storage.local.set({[eventsKey]: list});
     load(pickedPosition);
   }
@@ -263,6 +270,7 @@
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();
     events = (await chrome.storage.local.get(eventsKey))[eventsKey] ?? [];
+    hideAdded();
     document.addEventListener("change", onEventChange, true);
     await load(pickedPosition);
     if (view)
