@@ -45,11 +45,9 @@
     const doc = !position && !stale && event.id === selectedEventId ? document : await fetchDocument(event.id, position, selectedEventId);
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
-    const lanes = [["A", ""], ["B", ""]];
-    if (cells.get("1AG")?.querySelector('a[href*="/tracks"]'))
-      lanes.push(["A", "G"], ["B", "G"]);
     return {
-      ...event, cells, lanes,
+      ...event, cells,
+      hasGuaranteed: Boolean(cells.get("1AG")?.querySelector('a[href*="/tracks"]')),
       backtrack: [...doc.querySelectorAll('td[colspan="3"]')].find(cell => cell.textContent.includes("Backtrack"))
     };
   }
@@ -86,32 +84,54 @@
         link.after(element("span", {className: "gmt-maxed-mark", textContent: " ✓"}));
   }
 
+  // two cells with the same key look the same, whatever banner they come from
+  function cellKey(cell) {
+    const parts = [cell, ...cell.querySelectorAll("div[data-position]")];
+    const ids = [...cell.querySelectorAll('a[href*="/cats/"]')]
+      .map(link => link.getAttribute("href").match(/\/cats\/(\d+)/)?.[1]);
+    return [...parts.map(part => part.className), ...ids, cell.textContent.replace(/\s+/g, " ").trim()].join("|");
+  }
+
   function render(pages) {
     const count = Number(document.getElementById("count_input").value);
+    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
+      .map(([track, suffix]) => ({track, suffix, pages: pages.filter(page => !suffix || page.hasGuaranteed)}))
+      .filter(lane => lane.pages.length);
     const head = element("thead");
     const body = element("tbody");
-    const [top, names, lanes] = [head.insertRow(), head.insertRow(), head.insertRow()];
-    const backtrack = element("th", {colSpan: pages.reduce((sum, page) => sum + page.lanes.length, 0)});
+    const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
+    const columns = lanes.reduce((sum, lane) => sum + lane.pages.length, 0);
+    const backtrack = element("th", {colSpan: columns});
     const label = element("span", {className: "gmt-backtrack"});
     if (pages[0].backtrack)
       label.append(...cloneChildren(pages[0].backtrack));
     backtrack.append(label);
     top.append(element("th", {rowSpan: 3, textContent: "No."}), backtrack);
 
-    for (const page of pages) {
-      names.append(element("th", {colSpan: page.lanes.length, textContent: page.name, title: page.id}));
-      for (const [track, suffix] of page.lanes)
-        lanes.append(element("th", {textContent: suffix ? `[G] ${track}` : track}));
+    for (const {track, suffix, pages: lanePages} of lanes) {
+      tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
+      for (const page of lanePages)
+        names.append(element("th", {textContent: page.name, title: page.id}));
+      tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");
-      lanes.lastChild.classList.add("gmt-banner-end");
     }
 
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
       row.append(element("th", {textContent: index}));
-      for (const page of pages) {
-        for (const [track, suffix] of page.lanes)
-          row.append(makeCell(page, index + track, suffix));
+      for (const {track, suffix, pages: lanePages} of lanes) {
+        let previous, previousKey;
+        for (const page of lanePages) {
+          const cell = makeCell(page, index + track, suffix);
+          const key = cellKey(cell);
+          // identical neighbours become one wider cell
+          if (key === previousKey) {
+            previous.colSpan++;
+            continue;
+          }
+          row.append(cell);
+          [previous, previousKey] = [cell, key];
+        }
         row.lastChild.classList.add("gmt-banner-end");
       }
     }
