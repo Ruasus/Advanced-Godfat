@@ -1,14 +1,9 @@
-.gmt-item {
-  outline: 3px dashed red;
-}
-
 .gmt-table {
   display: grid;
   grid-template-columns: max-content max-content;
   grid-template-rows: repeat(3, auto) repeat(var(--gmt-row-count), auto);
   width: max-content;
   max-width: none;
-  outline: 3px dashed orange;
 }
 
 .gmt-no-colum {
@@ -16,16 +11,10 @@
   grid-column: 1;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-  outline: 3px dashed yellow;
 }
 
 .gmt-no-heading {
-  box-sizing: border-box;
   grid-row: 1 / span 3;
-}
-
-.gmt-no-number {
-  grid-row: auto;
 }
 
 .gmt-content-col {
@@ -33,12 +22,6 @@
   grid-column: 2;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-  outline: 3px dashed lime;
-}
-
-.gmt-backtrack {
-  grid-row: 1;
-  outline: 3px dashed cyan;
 }
 
 .gmt-banners-col {
@@ -47,18 +30,12 @@
   grid-template-rows: subgrid;
   grid-auto-flow: column;
   grid-auto-columns: max-content;
-  outline: 3px dashed blue;
 }
 
 .gmt-banner-col {
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-  outline: 3px dashed magenta;
-}
-
-.gmt-banner-heading {
-  grid-row: 1;
 }
 
 .gmt-tracks {
@@ -69,28 +46,8 @@
   grid-auto-columns: max-content;
 }
 
-.gmt-track-a,
-.gmt-track-b {
+.gmt-track {
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-}
-
-.gmt-track-heading {
-  grid-row: 1;
-}
-
-[data-role="cell"] {
-  box-sizing: border-box;
-  height: auto !important;
-  grid-row: auto;
-  outline: 3px dashed purple;
-}
-
-[data-role="cat"] {
-  outline: 3px dashed brown;
-}
-
-[data-role="reroll"] {
-  outline: 3px dashed gray;
 }
