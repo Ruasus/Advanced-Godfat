@@ -164,6 +164,8 @@
     }
   }
 
+  window.addEventListener("resize", updateBacktrack);
+
   function setEvents(list) {
     events = list;
     load(pickedPosition);
