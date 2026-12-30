@@ -46,17 +46,23 @@
 }
 
 .gmt-table thead th:has(.gmt-backtrack) {
+  text-align: center;
+}
+
+.gmt-table.gmt-wide thead th:has(.gmt-backtrack) {
   text-align: left;
 }
 
 .gmt-backtrack {
   display: inline-block;
-  position: sticky;
-  left: 50%;
-  transform: translateX(-50%);
   white-space: nowrap;
 }
 
+.gmt-wide .gmt-backtrack {
+  position: sticky;
+  left: 50%;
+  transform: translateX(-50%);
+}
 .gmt-table .track_avatar_wrap {
   align-items: center;
 }

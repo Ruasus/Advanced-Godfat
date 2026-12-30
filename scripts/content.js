@@ -135,6 +135,11 @@
       }
     }
     root.replaceChildren(head, body);
+    updateBacktrack();
+  }
+
+  function updateBacktrack() {
+    root.classList.toggle("gmt-wide", root.scrollWidth >= document.documentElement.clientWidth);
   }
 
   async function load(position) {
