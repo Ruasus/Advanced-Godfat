@@ -92,8 +92,10 @@
     const [top, names, lanes] = [head.insertRow(), head.insertRow(), head.insertRow()];
     const columns = pages.reduce((sum, page) => sum + page.lanes.length, 0);
     const backtrack = element("th", {colSpan: columns});
+    const label = element("span", {className: "gmt-backtrack"});
     if (pages[0].backtrack)
-      backtrack.append(...cloneChildren(pages[0].backtrack));
+      label.append(...cloneChildren(pages[0].backtrack));
+    backtrack.append(label);
     top.append(element("th", {rowSpan: 3, textContent: "No."}), backtrack);
 
     for (const page of pages) {

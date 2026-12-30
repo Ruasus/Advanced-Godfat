@@ -42,3 +42,23 @@
 .gmt-table th {
   background: #f5f5f5;
 }
+
+/* tacit sets overflow:auto on th, which would trap the sticky label */
+.gmt-table thead th {
+  overflow: visible;
+}
+
+.gmt-table thead th:has(.gmt-backtrack) {
+  text-align: left;
+}
+
+.gmt-backtrack {
+  display: inline-block;
+  position: sticky;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.gmt-table .track_avatar_wrap > span:last-child {
+  width: min-content;
+}
