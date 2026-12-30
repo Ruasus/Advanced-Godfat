@@ -220,14 +220,22 @@
       option.hidden = added.has(option.value);
   }
 
-  function setEvents(list) {
+  function showEvents(list) {
     events = list;
     for (const id of pageCache.keys())
       if (!events.some(event => event.id === id))
         pageCache.delete(id);
     hideAdded();
+    return load(pickedPosition);
+  }
+
+  function setEvents(list) {
     chrome.storage.local.set({[eventsKey]: list});
-    load(pickedPosition);
+    showEvents(list);
+  }
+
+  async function loadEvents() {
+    return (await chrome.storage.local.get(eventsKey))[eventsKey] ?? [];
   }
 
   // picking from godfat's Event list adds a column instead of leaving the page
@@ -264,8 +272,13 @@
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync")
+    if (area === "local") {
+      // another tab changed the banners; our own writes are already shown
+      const list = changes[eventsKey]?.newValue;
+      if (list && String(list.map(({id}) => id)) !== String(events.map(({id}) => id)))
+        showEvents(list);
       return;
+    }
     if (changes.maxed) {
       maxed = GMTStorage.decode(changes.maxed.newValue || "");
       applyMaxed();
@@ -280,8 +293,10 @@
       return;
     eventSelect.value = "";
     maxed = await GMTStorage.loadMaxed();
-    applyMaxed();
-    await refreshOwned();
+    const list = await loadEvents();
+    if (await GMTStorage.applyOwned())
+      stale = true;
+    await showEvents(list);
   });
 
   window.addEventListener("pagehide", () => {
@@ -295,10 +310,9 @@
     pickedPosition = view?.pick;
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();
-    events = (await chrome.storage.local.get(eventsKey))[eventsKey] ?? [];
-    hideAdded();
+    const list = await loadEvents();
     document.addEventListener("change", onEventChange, true);
-    await load(pickedPosition);
+    await showEvents(list);
     if (view)
       scrollTo(view.x, view.y);
   }

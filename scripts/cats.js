@@ -20,11 +20,33 @@
     (anchor.closest("label") || anchor).before(row);
 
     // "o" is a base62 bit set of cat ids, so it can be built here without any request
-    const ownedIds = GMTStorage.decode(await GMTStorage.loadOwned() ?? new URLSearchParams(location.search).get("o") ?? "");
-    const maxedIds = await GMTStorage.loadMaxed();
-    owned.input.checked = ownedIds.has(id);
-    maxxed.input.checked = owned.input.checked && maxedIds.has(id);
+    let ownedIds, maxedIds;
+    function show() {
+      owned.input.checked = ownedIds.has(id);
+      maxxed.input.checked = owned.input.checked && maxedIds.has(id);
+    }
+    async function refresh() {
+      ownedIds = GMTStorage.decode(await GMTStorage.loadOwned() ?? new URLSearchParams(location.search).get("o") ?? "");
+      maxedIds = await GMTStorage.loadMaxed();
+      show();
+    }
+    await refresh();
     owned.input.disabled = maxxed.input.disabled = false;
+
+    // each write stores the whole set, so it must include ticks made elsewhere
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "sync")
+        return;
+      if (changes.owned)
+        ownedIds = GMTStorage.decode(changes.owned.newValue ?? "");
+      if (changes.maxed)
+        maxedIds = GMTStorage.decode(changes.maxed.newValue ?? "");
+      show();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted)
+        refresh();
+    });
 
     // keep these checkboxes away from godfat's own form handlers
     row.addEventListener("change", event => {
@@ -77,6 +99,24 @@
   async function setup() {
     maxed = await GMTStorage.loadMaxed();
 
+    const checkboxes = new Map();
+    function show() {
+      for (const [owned, checkbox] of checkboxes)
+        checkbox.checked = owned.checked && maxed.has(Number(owned.value));
+    }
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "sync" || !changes.maxed)
+        return;
+      maxed = GMTStorage.decode(changes.maxed.newValue ?? "");
+      show();
+    });
+    window.addEventListener("pageshow", async event => {
+      if (!event.persisted)
+        return;
+      maxed = await GMTStorage.loadMaxed();
+      show();
+    });
+
     let dirty = false;
     for (const owned of ownedInputs) {
       const id = Number(owned.value);
@@ -84,6 +124,7 @@
       checkbox.type = "checkbox";
       checkbox.title = "Maxxed";
       checkbox.checked = maxed.has(id) && owned.checked;
+      checkboxes.set(owned, checkbox);
 
       if (!owned.checked && maxed.delete(id))
         dirty = true;
