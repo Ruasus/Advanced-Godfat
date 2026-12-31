@@ -1,29 +1,29 @@
 {
   "manifest_version": 3,
-  "name": "IDK",
+  "name": "Godfat Multi-Track",
   "version": "1.0.0",
-  "description": "IDK",
+  "description": "Compare multiple Godfat banner tracks and manage owned and maxed cats.",
   "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": [
-        "https://bc.godfat.org/tracks*"
-      ],
-      "css": [
-        "style.css"
-      ],
+      "matches": ["https://bc.godfat.org/tracks*"],
+      "css": ["styles/tracks.css"],
       "js": [
-        "scripts/storage.js",
-        "scripts/content.js"
+        "scripts/shared/storage.js",
+        "scripts/shared/godfat.js",
+        "scripts/shared/owned.js",
+        "scripts/tracks/data.js",
+        "scripts/tracks/table.js",
+        "scripts/tracks/tracks.js"
       ]
     },
     {
-      "matches": [
-        "https://bc.godfat.org/cats*"
-      ],
+      "matches": ["https://bc.godfat.org/cats*"],
       "js": [
-        "scripts/storage.js",
-        "scripts/cats.js"
+        "scripts/shared/storage.js",
+        "scripts/shared/godfat.js",
+        "scripts/shared/owned.js",
+        "scripts/cats/cats.js"
       ]
     }
   ]
