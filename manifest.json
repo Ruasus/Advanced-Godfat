@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Advanced Godfat Tracker",
+  "name": "Advanced Godfat",
   "version": "1.0.0",
   "description": "Multi-banner tracks and cat collection status for bc.godfat.org",
   "content_scripts": [
