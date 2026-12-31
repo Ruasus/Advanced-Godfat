@@ -36,10 +36,6 @@
     return decode((await chrome.storage.sync.get("maxed")).maxed ?? "");
   }
 
-  function saveMaxed(ids) {
-    return chrome.storage.sync.set({maxed: encode(ids)});
-  }
-
   async function loadOwned() {
     return (await chrome.storage.sync.get("owned")).owned;
   }
@@ -72,8 +68,12 @@
     const changedHere = /^\/cats\/?$/.test(location.pathname) && sessionStorage.getItem("gmt-owned-changed");
     if (changedHere || owned === undefined) {
       sessionStorage.removeItem("gmt-owned-changed");
-      if (changedHere || o)
-        await chrome.storage.sync.set({owned: o});
+      if (changedHere || o) {
+        // a cat that is no longer owned cannot stay Maxxed
+        const ownedIds = decode(o);
+        const maxed = [...await loadMaxed()].filter(id => ownedIds.has(id));
+        await chrome.storage.sync.set({owned: o, maxed: encode(maxed)});
+      }
       return;
     }
     // only the Cats list needs a reload; tracks updates in place, detail reads storage
@@ -106,5 +106,5 @@
   });
   syncOwned();
 
-  globalThis.GMTStorage = {encode, decode, loadMaxed, saveMaxed, loadOwned, applyOwned};
+  globalThis.GMTStorage = {encode, decode, loadMaxed, loadOwned, applyOwned};
 })();
