@@ -94,11 +94,11 @@
       wrap.style.width = Math.ceil(widths.get(key)) + "px";
   }
 
-  function markMaxed(table, maxed) {
+  function markCapped(table, capped) {
     for (const link of table.querySelectorAll('a[href*="/cats/"]'))
-      link.classList.toggle("agt-maxed", maxed.has(Number(link.pathname.split("/").pop())));
+      link.classList.toggle("agt-capped", capped.has(Number(link.pathname.split("/").pop())));
   }
 
   globalThis.AGT ??= {};
-  AGT.tracksTable = {create, compareBanners, render, alignAvatars, markMaxed};
+  AGT.tracksTable = {create, compareBanners, render, alignAvatars, markCapped};
 })();
