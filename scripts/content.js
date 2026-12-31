@@ -96,16 +96,16 @@
     return pageCache.get(event.id);
   }
 
-  // more cats first, then more of the higher rarities, then gacha and event id
+  // higher rarities first, then banner id, then future, active and past
   function eventPriority({date}, today) {
     const [start, end] = date.split(" ~ ");
     return today < start ? 0 : today > end ? 2 : 1;
   }
 
   function byRank(a, b, today) {
-    return eventPriority(a, today) - eventPriority(b, today)
-      || a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
-      || a.id.localeCompare(b.id);
+    return a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
+      || a.id.localeCompare(b.id)
+      || eventPriority(a, today) - eventPriority(b, today);
   }
 
   function alignAvatars() {
