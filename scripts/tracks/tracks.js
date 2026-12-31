@@ -4,14 +4,14 @@
       today: new Date().toISOString().slice(0, 10),
       count: Number(document.getElementById("count_input").defaultValue)
     });
-    tracksTable.markCapped(table, shown.capped);
+    tracksTable.markStatus(table, shown.cats);
     tracksTable.alignAvatars(table);
   }
 
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      const {capped} = store.loadCats();
+      const cats = store.loadCats();
       const banners = selectedBanners();
       document.querySelector(".table table")?.remove();
       if (!banners.length) {
@@ -21,7 +21,7 @@
       const pages = await loader.loadPages(banners);
       if (request !== latestRefresh)
         return;
-      shown = {pages, capped};
+      shown = {pages, cats};
       if (!table.isConnected)
         bannerSelect.closest(".form").after(table);
       draw();
@@ -48,6 +48,18 @@
     return [...banners.values()];
   }
 
+  function cycleStatus(id) {
+    const cats = store.loadCats();
+    if (cats.capped.has(id)) {
+      cats.capped.delete(id);
+      cats.owned.delete(id);
+    } else if (cats.owned.has(id))
+      cats.capped.add(id);
+    else
+      cats.owned.add(id);
+    store.saveCats(cats);
+  }
+
   function onBannerChange(event) {
     if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
       return;
@@ -63,12 +75,18 @@
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
-  let shown = {pages: [], capped: new Set()};
+  let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
   table.addEventListener("click", event => {
     const remove = event.target.closest(".ag-banner a");
     if (remove) {
       event.preventDefault();
       store.removeBanner(remove.closest("th").title);
+      return;
+    }
+    const status = event.target.closest(".ag-status");
+    if (status) {
+      event.preventDefault();
+      cycleStatus(Number(status.dataset.id));
       return;
     }
     const target = event.target.closest("[data-position]");
