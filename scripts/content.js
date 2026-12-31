@@ -119,6 +119,8 @@
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
       .map(([track, suffix]) => ({track, suffix, pages: pages.filter(page => !suffix || page.hasGuaranteed)}))
       .filter(lane => lane.pages.length);
+    // "sv" formats as YYYY-MM-DD, so dates compare as strings
+    const today = new Date().toLocaleDateString("sv");
     const head = element("thead");
     const body = element("tbody");
     const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
@@ -131,10 +133,12 @@
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
       for (const page of lanePages) {
+        const [start, end] = page.date.split(" ~ ");
+        const status = today < start ? "#00ffff" : today > end ? "#ffff00" : "#00ff00";
         names.append(element("th", {
           title: page.id,
           className: "gmt-banner",
-          style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}`
+          style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}; --status: ${status}`
         },
           element("span", {},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
