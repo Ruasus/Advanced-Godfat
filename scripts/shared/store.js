@@ -101,7 +101,6 @@
 
   function carry(target) {
     const url = new URL(target, location.href);
-    url.searchParams.delete("event");
     const {m, b} = parseHash(location.hash);
     url.hash = formatHash({anchor: parseHash(url.hash).anchor, m, b});
     if ((url.searchParams.get("o") ?? "") === servedOwned && getOwned() !== servedOwned)
