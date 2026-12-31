@@ -13,11 +13,9 @@
 
 .gmt-table th {
   border-width: 0 3px 3px 0;
-  /* tacit sets overflow:auto on th, which would trap the sticky label */
   overflow: visible;
 }
 
-/* banner headers take their background from godfat's .position */
 .gmt-table th:not(.position) {
   background: #3b4252;
   color: #fff;
