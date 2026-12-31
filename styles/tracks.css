@@ -89,9 +89,17 @@
   margin-inline: auto;
 }
 
-.ag-capped::after {
-  content: "\a0✓";
-  font-weight: bold;
+.ag-status {
+  margin-left: 4px;
+  text-decoration: none;
+}
+
+.ag-table .ag-owned {
+  --major: var(--owned);
+}
+
+.ag-table .ag-owned.minor_rare {
+  --minor: var(--owned);
 }
 
 .ag-banner.ag-future {
