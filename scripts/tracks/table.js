@@ -98,14 +98,9 @@
     for (const link of table.querySelectorAll('a[href*="/cats/"]')) {
       const id = Number(link.pathname.split("/").pop());
       const [icon, title] = capped.has(id) ? ["⭐", "Capped: unown"] : owned.has(id) ? ["✅", "Owned: cap"] : ["➕", "Not owned: own"];
-      let button = link.nextElementSibling;
-      if (!button?.matches(".ag-status")) {
-        button = element("a", {href: "#", className: "ag-status"});
-        button.dataset.id = id;
-        link.after(button);
-      }
-      button.textContent = icon;
-      button.title = title;
+      const button = element("a", {href: "#", className: "ag-status", textContent: icon, title});
+      button.dataset.id = id;
+      link.after(button);
       link.closest("[data-position]")?.classList.toggle("ag-owned", owned.has(id));
     }
     const value = AG.godfat.encode(owned);
