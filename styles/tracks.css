@@ -94,14 +94,11 @@
   font-weight: bold;
 }
 
-.gmt-banner.gmt-future {
-  --minor: #00ffff;
+.gmt-table[aria-busy="true"] {
+  cursor: progress;
 }
 
-.gmt-banner.gmt-active {
-  --minor: #00ff00;
-}
-
-.gmt-banner.gmt-past {
-  --minor: #ffff00;
+.gmt-table .gmt-pending {
+  outline: 3px solid #5e81ac;
+  outline-offset: -3px;
 }
