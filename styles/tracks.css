@@ -89,7 +89,7 @@
   margin-inline: auto;
 }
 
-.agt-maxed::after {
+.agt-capped::after {
   content: "\a0✓";
   font-weight: bold;
 }
