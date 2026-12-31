@@ -24,21 +24,23 @@
     return new URL(location.href).searchParams.get("o") ?? "";
   }
 
-  function replace(url) {
+  function replace(url, redraw) {
     history.replaceState(history.state, "", url);
-    notify();
+    notify(redraw);
   }
 
-  function notify() {
+  function notify(redraw = true) {
     carryForms();
+    if (!redraw)
+      return;
     for (const callback of listeners)
       callback();
   }
 
-  function saveHash(changes) {
+  function saveHash(changes, redraw) {
     const url = new URL(location.href);
     url.hash = formatHash({...parseHash(url.hash), ...changes});
-    replace(url);
+    replace(url, redraw);
   }
 
   function loadCats() {
@@ -48,18 +50,18 @@
     };
   }
 
-  function saveCapped(owned, capped) {
-    saveHash({c: godfat.encode([...capped].filter(id => owned.has(id)))});
+  function saveCapped(owned, capped, redraw) {
+    saveHash({c: godfat.encode([...capped].filter(id => owned.has(id)))}, redraw);
   }
 
-  function saveCats({owned, capped}) {
+  function saveCats({owned, capped}, redraw) {
     const url = new URL(location.href);
     const value = godfat.encode(owned);
     godfat.setParam(url, "o", value);
     history.replaceState(history.state, "", url);
     for (const input of document.querySelectorAll('input[name="o"]'))
       input.value = value;
-    saveCapped(owned, capped);
+    saveCapped(owned, capped, redraw);
   }
 
   function tracksUrl({owned, capped}) {
