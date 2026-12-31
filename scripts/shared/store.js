@@ -68,6 +68,7 @@
   function tracksUrl({owned, capped}) {
     const url = new URL(location.href);
     url.pathname = "/tracks";
+    url.searchParams.delete("event");
     godfat.setParam(url, "o", godfat.encode(owned));
     url.hash = formatHash({...parseHash(url.hash), m: godfat.encode([...capped].filter(id => owned.has(id)))});
     return url.href;
