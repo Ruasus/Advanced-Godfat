@@ -1,4 +1,4 @@
-# Advanced-Godfat
+# Advanced Godfat
 
 A browser extension that enhances Godfat with additional tools for managing and tracking cats.
 
