@@ -117,11 +117,31 @@
       link.href = carry(link.href);
   }
 
+  function keepHash({target}) {
+    if (target.id === "event_select" && ["next_page", "prev_page"].includes(target.value))
+      sessionStorage.setItem(HASH_KEY, location.hash);
+  }
+
+  function restoreHash() {
+    const saved = sessionStorage.getItem(HASH_KEY);
+    if (saved === null)
+      return;
+    sessionStorage.removeItem(HASH_KEY);
+    const url = new URL(location.href);
+    const now = parseHash(url.hash);
+    const old = parseHash(saved);
+    url.hash = formatHash({anchor: now.anchor, c: now.c || old.c, b: now.b || old.b});
+    history.replaceState(history.state, "", url);
+  }
+
   const {godfat} = AG;
+  const HASH_KEY = "ag-hash";
+  restoreHash();
   const listeners = [];
   const servedOwned = getOwned();
   for (const type of ["pointerdown", "click"])
     document.addEventListener(type, carryLink, true);
+  document.addEventListener("change", keepHash, true);
   for (const type of ["change", "submit"])
     document.addEventListener(type, carryForms, true);
   carryForms();
