@@ -1,6 +1,6 @@
 (() => {
   function report(error) {
-    console.error("Multi-Track:", error);
+    console.error("Advanced Godfat:", error);
   }
 
   function parseHash(hash) {
