@@ -13,19 +13,17 @@
     try {
       const {capped} = store.loadCats();
       const banners = selectedBanners();
-      if (!banners.length && !table.isConnected)
+      document.querySelector(".table table")?.remove();
+      if (!banners.length) {
+        table.remove();
         return;
+      }
       const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
       shown = {pages, capped};
-      if (!table.isConnected) {
-        const original = document.querySelector(".table table");
-        if (original)
-          original.replaceWith(table);
-        else
-          bannerSelect.closest(".form").after(table);
-      }
+      if (!table.isConnected)
+        bannerSelect.closest(".form").after(table);
       draw();
     } catch (error) {
       if (request === latestRefresh)
