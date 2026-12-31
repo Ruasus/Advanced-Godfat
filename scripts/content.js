@@ -96,16 +96,10 @@
     return pageCache.get(event.id);
   }
 
-  // Rare, Super, Uber, Legendary, banner id, then future, active and past
-  function eventPriority({date}, today) {
-    const [start, end] = date.split(" ~ ");
-    return today < start ? 0 : today > end ? 2 : 1;
-  }
-
-  function byRank(a, b, today) {
+  // Rare, Super, Uber, Legendary, then banner ID
+  function byRank(a, b) {
     return a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
-      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-      || eventPriority(a, today) - eventPriority(b, today);
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   }
 
   function alignAvatars() {
@@ -227,7 +221,7 @@
       if (request !== latestRequest)
         return;
       const today = new Date().toISOString().slice(0, 10);
-      render(pages.sort((a, b) => byRank(a, b, today)), today);
+      render(pages.sort(byRank), today);
       if (!root.isConnected) {
         const original = document.querySelector(".table table");
         if (original)
