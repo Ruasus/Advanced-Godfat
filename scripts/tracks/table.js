@@ -45,12 +45,12 @@
       tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
-        const status = today < start ? "#00ffff" : today > end ? "#ffff00" : "#00ff00";
+        const status = today < start ? "future" : today > end ? "past" : "active";
         const hue = banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1);
         names.append(element("th", {
           title: banner.id,
-          className: "gmt-banner position",
-          style: "--minor: " + status + "; --major: hsl(" + hue + " 100% 87.5%)"
+          className: "gmt-banner position gmt-" + status,
+          style: "--major: hsl(" + hue + " 100% 87.5%)"
         },
           element("div", {className: "gmt-banner-date"},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),

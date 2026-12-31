@@ -93,3 +93,15 @@
   content: "\a0✓";
   font-weight: bold;
 }
+
+.gmt-banner.gmt-future {
+  --minor: #00ffff;
+}
+
+.gmt-banner.gmt-active {
+  --minor: #00ff00;
+}
+
+.gmt-banner.gmt-past {
+  --minor: #ffff00;
+}
