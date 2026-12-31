@@ -39,6 +39,8 @@
     const banners = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
     const end = banner => banner.date.split(" ~ ")[1];
     for (const option of bannerSelect.options) {
+      if (option === addOption)
+        continue;
       const gachaId = store.gachaId(option.value);
       option.hidden = ids.has(gachaId);
       if (!option.hidden)
@@ -77,6 +79,7 @@
   if (!bannerSelect)
     return;
   const table = tracksTable.create();
+  const addOption = new Option("+ Add banner…", "");
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
@@ -108,7 +111,8 @@
     bannerSelect.value = "";
     refresh();
   });
-  bannerSelect.prepend(new Option("+ Add banner…", ""));
+  addOption.hidden = true;
+  bannerSelect.prepend(addOption);
   bannerSelect.value = "";
   document.addEventListener("change", onBannerChange, true);
   store.onChanged(refresh);
