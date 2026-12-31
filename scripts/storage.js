@@ -45,7 +45,7 @@
 
   // godfat's canonical redirect drops "pick" unless it is the last parameter
   function setParam(url, name, value) {
-    const pick = url.searchParams.get("pick");
+    const pick = name === "pick" ? null : url.searchParams.get("pick");
     url.searchParams.delete("pick");
     if (value)
       url.searchParams.set(name, value);
@@ -60,10 +60,10 @@
   async function applyOwned() {
     const url = new URL(location.href);
     const o = url.searchParams.get("o") ?? "";
-    const {owned} = await chrome.storage.sync.get("owned");
+    const {owned, maxed = ""} = await chrome.storage.sync.get(["owned", "maxed"]);
     if (owned === undefined) {
       if (o)
-        await save(decode(o), (await load()).maxed);
+        await save(decode(o), decode(maxed));
       return false;
     }
     if (owned === o)

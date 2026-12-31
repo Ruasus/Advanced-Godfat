@@ -3,8 +3,11 @@
 
   // godfat's Cats list: its buttons and selects all submit the ticks with this form
   async function setupList(form) {
-    let {maxed} = await load();
-    chrome.storage.sync.onChanged.addListener(async () => ({maxed} = await load()));
+    let maxed = decode((await chrome.storage.sync.get("maxed")).maxed ?? "");
+    chrome.storage.sync.onChanged.addListener(({maxed: change}) => {
+      if (change)
+        maxed = decode(change.newValue ?? "");
+    });
 
     // "formdata" also fires for godfat's form.submit(); same formula as godfat: o - c + t
     form.addEventListener("formdata", ({formData}) => {
@@ -46,6 +49,7 @@
 
     let sets;
     async function refresh() {
+      owned.input.disabled = maxxed.input.disabled = true;
       await applyOwned();
       sets = await load();
       owned.input.checked = sets.owned.has(id);
@@ -59,7 +63,7 @@
       if (!owned.input.checked)
         maxxed.input.checked = false;
 
-      for (const [ids, {input}] of [[sets.owned, owned], [sets.maxed, maxxed]]) {
+      for (const [ids, input] of [[sets.owned, owned.input], [sets.maxed, maxxed.input]]) {
         if (input.checked)
           ids.add(id);
         else
@@ -69,7 +73,10 @@
       save(sets.owned, sets.maxed);
     });
 
-    chrome.storage.sync.onChanged.addListener(() => refresh().catch(report));
+    chrome.storage.sync.onChanged.addListener(changes => {
+      if (changes.owned || changes.maxed)
+        refresh().catch(report);
+    });
     window.addEventListener("pageshow", ({persisted}) => {
       if (persisted)
         refresh().catch(report);

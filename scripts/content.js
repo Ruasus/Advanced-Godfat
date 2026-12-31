@@ -1,9 +1,9 @@
 (() => {
   const {load, setParam, applyOwned, report} = GMT;
   const eventSelect = document.getElementById("event_select");
-  const pageEventId = servedValue(eventSelect);
+  const pageEventId = eventSelect.value;
   // event ids differ between regions
-  const eventsKey = `events:${servedValue(document.getElementById("lang_select"))}`;
+  const eventsKey = `events:${document.getElementById("lang_select").value}`;
   const servedSearch = location.search;
   const root = element("table", {className: "gmt-table"});
   const pageCache = new Map();
@@ -15,14 +15,9 @@
     return node;
   }
 
-  // godfat's own choice; Back can restore a different one into the form
-  function servedValue(select) {
-    return (select.querySelector("option[selected]") ?? select.options[0]).value;
-  }
-
-  function toEvent({value, textContent}) {
-    const text = textContent.trim();
-    return {id: value, date: text.slice(0, 23), name: text.slice(25).split(" - ")[0]};
+  function toEvent(option) {
+    const [date, details] = option.textContent.trim().split(": ", 2);
+    return {id: option.value, date, name: details.split(" - ", 1)[0]};
   }
 
   async function fetchDocument(id) {
@@ -31,11 +26,11 @@
     setParam(url, "banner", "");
     setParam(url, "event", id);
 
-    let response = await fetch(url);
     const pick = url.searchParams.get("pick");
-    if (pick && response.redirected) {
+    let response = await fetch(url);
+    if (pick && response.redirected && new URL(response.url).searchParams.get("pick") !== pick) {
       const target = new URL(response.url);
-      target.searchParams.set("pick", pick);
+      setParam(target, "pick", pick);
       response = await fetch(target);
     }
     if (!response.ok)
@@ -48,7 +43,7 @@
     const doc = !root.isConnected && event.id === pageEventId && location.search === servedSearch
       ? document : await fetchDocument(event.id);
     const source = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
-      .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
+      .map(cell => [cell.getAttribute("onclick").match(/pick\('([^']+)'/)[1], cell]));
 
     function copy(tag, marker) {
       const td = source.get(marker);
@@ -80,6 +75,7 @@
       rank: [counts.reduce((sum, n) => sum + n), ...counts],
       // the first spanning cell of godfat's table holds the backtrack links
       backtrack: [...doc.querySelector(".table td[colspan]")?.childNodes ?? []]
+        .map(node => document.importNode(node, true))
     };
   }
 
@@ -92,7 +88,10 @@
     if (!pageCache.has(event.id)) {
       const page = loadPage(event);
       pageCache.set(event.id, page);
-      page.catch(() => pageCache.delete(event.id));
+      page.catch(() => {
+        if (pageCache.get(event.id) === page)
+          pageCache.delete(event.id);
+      });
     }
     return pageCache.get(event.id);
   }
@@ -105,19 +104,20 @@
   }
 
   function alignAvatars() {
-    const wraps = [...root.querySelectorAll(".track_avatar_wrap")];
-    // cells are reused between renders, so clear every width set before
-    for (const wrap of wraps)
-      wrap.style.width = "";
-
-    const items = wraps.filter(wrap => wrap.closest("td.gmt-merged")).map(wrap => {
-      const cell = wrap.closest("td");
-      return {wrap, key: `${cell.dataset.group}:${cell.colSpan}`, width: wrap.getBoundingClientRect().width};
-    });
+    const items = [];
     const widths = new Map();
-    for (const {key, width} of items)
+    for (const wrap of root.querySelectorAll(".track_avatar_wrap")) {
+      // Cells are reused between renders, so clear every width set before.
+      wrap.style.width = "";
+      const cell = wrap.closest("td.gmt-merged");
+      if (!cell)
+        continue;
+      const key = `${cell.dataset.group}:${cell.colSpan}`;
+      const width = wrap.getBoundingClientRect().width;
+      items.push([wrap, key]);
       widths.set(key, Math.max(widths.get(key) ?? 0, width));
-    for (const {wrap, key} of items)
+    }
+    for (const [wrap, key] of items)
       wrap.style.width = `${Math.ceil(widths.get(key))}px`;
   }
 
@@ -142,13 +142,13 @@
       .map(([track, suffix]) => ({track, suffix, pages: pages.filter(page => !suffix || page.hasGuaranteed)}))
       .filter(lane => lane.pages.length);
     // "sv" formats as YYYY-MM-DD, so dates compare as strings
-    const today = new Date().toLocaleDateString("sv");
+    const today = new Date().toISOString().slice(0, 10);
     const head = element("thead");
     const body = element("tbody");
     const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
     top.append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.pages.length, 0)},
       element("div", {className: "gmt-backtrack"},
-        ...(pages[0]?.backtrack ?? []).map(node => document.importNode(node, true)))));
+        ...(pages[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
     tracks.append(element("th", {className: "gmt-no", rowSpan: 2, textContent: "No."}));
 
     for (const {track, suffix, pages: lanePages} of lanes) {
@@ -174,7 +174,9 @@
 
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
-      row.append(element("th", {className: "gmt-no", textContent: index}));
+      const number = element("th", {className: "gmt-no", id: `N${index}A`, textContent: index});
+      number.append(element("span", {id: `N${index}B`}));
+      row.append(number);
       for (const {track, suffix, pages: lanePages} of lanes) {
         let previous, previousKey;
         for (const [column, page] of lanePages.entries()) {
@@ -210,6 +212,9 @@
       await applyOwned();
       const [{maxed}, events] = await Promise.all([load(), loadEvents()]);
       const added = new Set(events.map(({id}) => id));
+      for (const id of pageCache.keys())
+        if (!added.has(id))
+          pageCache.delete(id);
       for (const option of eventSelect.options)
         option.hidden = added.has(option.value);
 
@@ -228,7 +233,8 @@
       // measures the layout, so the table must already be in the page
       alignAvatars();
     } catch (error) {
-      report(error);
+      if (request === latestRequest)
+        report(error);
     }
   }
 
@@ -264,10 +270,13 @@
     const target = event.target.closest("[data-position]");
     if (target && !event.target.closest("a")) {
       // godfat's own "pick" parameter keeps the pick across reload and back
+      const position = target.dataset.position;
+      const anchor = `N${position.replace(/[RGX]/g, "")}`;
       const url = new URL(location.href);
-      url.searchParams.set("pick", target.dataset.position);
+      setParam(url, "pick", position);
+      url.hash = anchor;
       history.replaceState(history.state, "", url);
-      refresh();
+      refresh().then(() => document.getElementById(anchor)?.scrollIntoView());
     }
   });
 
@@ -292,10 +301,18 @@
       formData.set("event", pageEventId);
   });
   document.addEventListener("change", onEventChange, true);
-  chrome.storage.onChanged.addListener(refresh);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if ((area === "local" && changes[eventsKey]) || (area === "sync" && (changes.owned || changes.maxed)))
+      refresh();
+  });
 
   // Back or reload without the cache: restore scroll once the table exists
   const saved = performance.getEntriesByType("navigation")[0]?.type === "navigate"
     ? null : sessionStorage.getItem(`gmt-view:${location.href}`);
-  refresh().then(() => scrollTo(JSON.parse(saved)));
+  refresh().then(() => {
+    if (saved)
+      scrollTo(JSON.parse(saved));
+    else if (location.hash)
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  });
 })();
