@@ -13,11 +13,11 @@
       else if (name)
         anchor = name;
     }
-    return {anchor, m: params.get("m") ?? "", b: params.get("b") ?? ""};
+    return {anchor, c: params.get("c") ?? "", b: params.get("b") ?? ""};
   }
 
-  function formatHash({anchor, m, b}) {
-    return [anchor, m && "m=" + m, b && "b=" + b].filter(Boolean).join("&");
+  function formatHash({anchor, c, b}) {
+    return [anchor, c && "c=" + c, b && "b=" + b].filter(Boolean).join("&");
   }
 
   function getAnchor() {
@@ -48,12 +48,12 @@
   function loadCats() {
     return {
       owned: godfat.decode(getOwned()),
-      capped: godfat.decode(parseHash(location.hash).m)
+      capped: godfat.decode(parseHash(location.hash).c)
     };
   }
 
   function saveCapped(owned, capped) {
-    saveHash({m: godfat.encode([...capped].filter(id => owned.has(id)))});
+    saveHash({c: godfat.encode([...capped].filter(id => owned.has(id)))});
   }
 
   function saveCats({owned, capped}) {
@@ -70,7 +70,7 @@
     const url = new URL(location.href);
     url.pathname = "/tracks";
     godfat.setParam(url, "o", godfat.encode(owned));
-    url.hash = formatHash({...parseHash(url.hash), m: godfat.encode([...capped].filter(id => owned.has(id)))});
+    url.hash = formatHash({...parseHash(url.hash), c: godfat.encode([...capped].filter(id => owned.has(id)))});
     return url.href;
   }
 
@@ -102,8 +102,8 @@
 
   function carry(target) {
     const url = new URL(target, location.href);
-    const {m, b} = parseHash(location.hash);
-    url.hash = formatHash({anchor: parseHash(url.hash).anchor, m, b});
+    const {c, b} = parseHash(location.hash);
+    url.hash = formatHash({anchor: parseHash(url.hash).anchor, c, b});
     if ((url.searchParams.get("o") ?? "") === servedOwned && getOwned() !== servedOwned)
       godfat.setParam(url, "o", getOwned());
     return url.href;
