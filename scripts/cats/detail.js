@@ -6,7 +6,7 @@
   }
 
   function setupDetail(id, excludeTalentsInput) {
-    const row = document.createElement("span");
+    const row = document.createElement("div");
     const ownedButton = makeButton();
     const cappedButton = makeButton();
     row.append(ownedButton, " ", cappedButton, " ");
