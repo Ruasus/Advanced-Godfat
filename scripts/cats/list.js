@@ -1,5 +1,5 @@
 (() => {
-  const {store, godfat, ownedUrl} = GMT;
+  const {store, godfat} = GMT;
 
   async function setupList(form) {
     let maxed = (await store.loadCats()).maxed;
@@ -18,7 +18,7 @@
     });
 
     async function sync() {
-      if (await ownedUrl.sync())
+      if (await GMT.ownedUrl.sync())
         location.reload();
     }
     window.addEventListener("pageshow", ({persisted}) => {
@@ -28,9 +28,8 @@
     await sync();
   }
 
-  const detail = location.pathname.match(/^\/cats\/(\d+)/);
-  const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
   const listForm = document.querySelector('input[name="c"]')?.form;
-  if (!(detail && excludeTalentsInput) && listForm)
+  if (!(/^\/cats\/\d+/.test(location.pathname)
+      && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
     setupList(listForm).catch(store.report);
 })();

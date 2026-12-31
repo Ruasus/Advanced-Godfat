@@ -1,5 +1,5 @@
 (() => {
-  const {godfat, tracksParser} = GMT;
+  const {godfat} = GMT;
 
   function createLoader() {
     const cache = new Map();
@@ -27,15 +27,14 @@
         cache.clear();
         cacheKey = location.search;
       }
-      const bannerIds = new Set(banners.map(({id}) => id));
       for (const id of cache.keys())
-        if (!bannerIds.has(id))
+        if (!banners.some(banner => banner.id === id))
           cache.delete(id);
 
       return Promise.all(banners.map(banner => {
         if (!cache.has(banner.id)) {
           const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id))
-            .then(doc => tracksParser.parsePage(doc));
+            .then(doc => GMT.tracksParser.parsePage(doc));
           cache.set(banner.id, page);
           page.catch(() => {
             if (cache.get(banner.id) === page)

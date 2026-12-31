@@ -1,8 +1,12 @@
 (() => {
   function save() {
-    const {scrollWidth: width, scrollHeight: height} = document.documentElement;
     sessionStorage.setItem("gmt-view:" + location.href,
-      JSON.stringify({left: scrollX, top: scrollY, width, height}));
+      JSON.stringify({
+        left: scrollX,
+        top: scrollY,
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight
+      }));
   }
 
   // Call before the table renders; run the returned function after it.

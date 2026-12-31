@@ -1,5 +1,5 @@
 (() => {
-  const {store, ownedUrl} = GMT;
+  const {store} = GMT;
 
   function makeToggle(text) {
     const label = document.createElement("label");
@@ -21,7 +21,7 @@
     async function refresh() {
       const request = ++refreshId;
       ownedToggle.input.disabled = maxedToggle.input.disabled = true;
-      await ownedUrl.sync();
+      await GMT.ownedUrl.sync();
       if (request !== refreshId)
         return;
       const next = await store.loadCats();

@@ -31,8 +31,7 @@
 
   function updateBanners(lang, update) {
     localWrites = localWrites.then(async () => {
-      const key = "events:" + lang;
-      await chrome.storage.local.set({[key]: update(await loadBanners(lang))});
+      await chrome.storage.local.set({["events:" + lang]: update(await loadBanners(lang))});
     }).catch(report);
     return localWrites;
   }

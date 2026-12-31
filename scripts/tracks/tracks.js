@@ -1,20 +1,20 @@
 (() => {
-  const {store, godfat, ownedUrl, tracksParser, tracksLoader, tracksTable, tracksScroll} = GMT;
+  const {store, tracksTable, tracksScroll} = GMT;
   const bannerSelect = document.getElementById("event_select");
   const pageBannerId = bannerSelect.value;
   const lang = document.getElementById("lang_select").value;
   const servedSearch = location.search;
   const table = tracksTable.create();
-  const loader = tracksLoader.createLoader();
+  const loader = GMT.tracksLoader.createLoader();
   const removing = new Set();
   let latestRefresh = 0;
   let shown = {pages: [], maxed: new Set()};
 
   function draw() {
-    const pages = shown.pages.filter(({id}) => !removing.has(id));
-    const today = new Date().toISOString().slice(0, 10);
-    const count = Number(document.getElementById("count_input").defaultValue);
-    tracksTable.render(table, pages.sort(tracksTable.compareBanners), {today, count});
+    tracksTable.render(table, shown.pages.filter(({id}) => !removing.has(id)).sort(tracksTable.compareBanners), {
+      today: new Date().toISOString().slice(0, 10),
+      count: Number(document.getElementById("count_input").defaultValue)
+    });
     tracksTable.markMaxed(table, shown.maxed);
     tracksTable.alignAvatars(table);
   }
@@ -22,17 +22,16 @@
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      await ownedUrl.sync();
+      await GMT.ownedUrl.sync();
       const [{maxed}, banners] = await Promise.all([
         store.loadCats(),
         store.loadBanners(lang)
       ]);
-      const added = new Set(banners.map(({id}) => id).filter(id => !removing.has(id)));
       for (const option of bannerSelect.options)
-        option.hidden = added.has(option.value);
+        option.hidden = !removing.has(option.value) && banners.some(({id}) => id === option.value);
 
-      const reuseId = !table.isConnected && location.search === servedSearch ? pageBannerId : null;
-      const pages = await loader.loadPages(banners, reuseId);
+      const pages = await loader.loadPages(banners,
+        !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
       shown = {pages, maxed};
@@ -51,11 +50,10 @@
   }
 
   function onBannerChange(event) {
-    const {value} = bannerSelect;
-    if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(value))
+    if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
       return;
     event.stopPropagation();
-    store.addBanner(lang, tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]));
+    store.addBanner(lang, GMT.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]));
     bannerSelect.value = "";
   }
 
@@ -78,10 +76,9 @@
     const target = event.target.closest("[data-position]");
     if (target && !event.target.closest("a")) {
       const position = target.dataset.position;
-      const anchor = "N" + position.replace(/[RGX]/g, "");
       const url = new URL(location.href);
-      godfat.setParam(url, "pick", position);
-      url.hash = anchor;
+      GMT.godfat.setParam(url, "pick", position);
+      url.hash = "N" + position.replace(/[RGX]/g, "");
       history.replaceState(history.state, "", url);
       refresh();
     }
@@ -105,6 +102,5 @@
   store.onBannersChanged(lang, refresh);
   store.onCatsChanged(refresh);
 
-  const restoreScroll = tracksScroll.restore();
-  refresh().then(restoreScroll);
+  refresh().then(tracksScroll.restore());
 })();

@@ -35,22 +35,20 @@
       .filter(lane => lane.banners.length);
     const head = element("thead");
     const body = element("tbody");
-    const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
-    top.append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)},
+    head.insertRow().append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)},
       element("div", {className: "gmt-backtrack"},
         ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
+    const [tracks, names] = [head.insertRow(), head.insertRow()];
     tracks.append(element("th", {className: "gmt-no", rowSpan: 2, textContent: "No."}));
 
     for (const {track, suffix, banners: laneBanners} of lanes) {
       tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
-        const status = today < start ? "future" : today > end ? "past" : "active";
-        const hue = banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1);
         names.append(element("th", {
           title: banner.id,
-          className: "gmt-banner position gmt-" + status,
-          style: "--major: hsl(" + hue + " 100% 87.5%)"
+          className: "gmt-banner position gmt-" + (today < start ? "future" : today > end ? "past" : "active"),
+          style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"
         },
           element("div", {className: "gmt-banner-date"},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
@@ -104,9 +102,8 @@
       if (!cell)
         continue;
       const key = cell.dataset.group + ":" + cell.colSpan;
-      const width = wrap.getBoundingClientRect().width;
       items.push([wrap, key]);
-      widths.set(key, Math.max(widths.get(key) ?? 0, width));
+      widths.set(key, Math.max(widths.get(key) ?? 0, wrap.getBoundingClientRect().width));
     }
     for (const [wrap, key] of items)
       wrap.style.width = Math.ceil(widths.get(key)) + "px";
