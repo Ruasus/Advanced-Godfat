@@ -56,7 +56,7 @@
     bannerSelect.value = "";
   }
 
-  const {store, tracksTable, tracksScroll} = AG;
+  const {store, tracksTable} = AG;
   const bannerSelect = document.getElementById("event_select");
   if (!bannerSelect)
     return;
@@ -86,10 +86,9 @@
     bannerSelect.value = "";
     refresh();
   });
-  window.addEventListener("pagehide", tracksScroll.save);
   bannerSelect.prepend(new Option("+ Add banner…", ""));
   bannerSelect.value = "";
   document.addEventListener("change", onBannerChange, true);
   store.onChanged(refresh);
-  refresh().then(tracksScroll.restore());
+  refresh();
 })();
