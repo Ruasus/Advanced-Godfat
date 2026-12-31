@@ -15,7 +15,7 @@
     function refresh() {
       const {owned, capped} = store.loadCats();
       ownedButton.title = ownedButton.textContent = owned.has(id) ? "Unown and to tracks" : "Own and to tracks";
-      cappedButton.title = cappedButton.textContent = capped.has(id) ? "Uncapped and to tracks" : "Capped and to tracks";
+      cappedButton.title = cappedButton.textContent = capped.has(id) ? "Uncap" : "Cap";
     }
 
     function goTracks(action) {
