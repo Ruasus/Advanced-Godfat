@@ -9,6 +9,11 @@
     return element("table", {className: "gmt-table"});
   }
 
+  function compareBanners(a, b) {
+    return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  }
+
   function cellKey(cell) {
     return [
       ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
@@ -17,8 +22,14 @@
     ].join("|");
   }
 
-  function render(table, banners, today) {
-    const count = Number(document.getElementById("count_input").defaultValue);
+  function copyCell(source, tag, marker) {
+    const node = element(tag, {className: source.className});
+    node.append(...source.cloneNode(true).childNodes);
+    node.dataset.position = marker;
+    return node;
+  }
+
+  function render(table, banners, {today, count}) {
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
       .map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)}))
       .filter(lane => lane.banners.length);
@@ -31,7 +42,7 @@
     tracks.append(element("th", {className: "gmt-no", rowSpan: 2, textContent: "No."}));
 
     for (const {track, suffix, banners: laneBanners} of lanes) {
-      tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? `[G] ${track}` : track}));
+      tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
         const status = today < start ? "#00ffff" : today > end ? "#ffff00" : "#00ff00";
@@ -39,11 +50,11 @@
         names.append(element("th", {
           title: banner.id,
           className: "gmt-banner position",
-          style: `--minor: ${status}; --major: hsl(${hue} 100% 87.5%)`
+          style: "--minor: " + status + "; --major: hsl(" + hue + " 100% 87.5%)"
         },
           element("div", {className: "gmt-banner-date"},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
-            ` ${banner.date}`),
+            " " + banner.date),
           banner.name));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
@@ -56,10 +67,15 @@
       for (const {track, suffix, banners: laneBanners} of lanes) {
         let previous, previousKey;
         for (const [column, banner] of laneBanners.entries()) {
-          const cell = banner.cells.get(index + track + suffix) ?? element("td");
+          const marker = index + track + suffix;
+          const source = banner.cells.get(marker);
+          const cell = source ? copyCell(source, "td", marker) : element("td");
+          const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");
+          if (banner.cells.has(rerollMarker))
+            cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
           cell.removeAttribute("id");
           if (!column && !suffix)
-            cell.id = `N${index}${track}`;
+            cell.id = "N" + index + track;
           cell.colSpan = 1;
           cell.classList.remove("gmt-banner-end", "gmt-merged");
           const key = cellKey(cell);
@@ -68,7 +84,7 @@
             previous.classList.add("gmt-merged");
             continue;
           }
-          cell.dataset.group = `${track}${suffix}:${column}`;
+          cell.dataset.group = track + suffix + ":" + column;
           row.append(cell);
           [previous, previousKey] = [cell, key];
         }
@@ -87,13 +103,13 @@
       const cell = wrap.closest("td.gmt-merged");
       if (!cell)
         continue;
-      const key = `${cell.dataset.group}:${cell.colSpan}`;
+      const key = cell.dataset.group + ":" + cell.colSpan;
       const width = wrap.getBoundingClientRect().width;
       items.push([wrap, key]);
       widths.set(key, Math.max(widths.get(key) ?? 0, width));
     }
     for (const [wrap, key] of items)
-      wrap.style.width = `${Math.ceil(widths.get(key))}px`;
+      wrap.style.width = Math.ceil(widths.get(key)) + "px";
   }
 
   function markMaxed(table, maxed) {
@@ -102,5 +118,5 @@
   }
 
   globalThis.GMT ??= {};
-  GMT.tracksTable = {create, render, alignAvatars, markMaxed};
+  GMT.tracksTable = {create, compareBanners, render, alignAvatars, markMaxed};
 })();

@@ -9,21 +9,24 @@
       "matches": ["https://bc.godfat.org/tracks*"],
       "css": ["styles/tracks.css"],
       "js": [
-        "scripts/shared/storage.js",
         "scripts/shared/godfat.js",
-        "scripts/shared/owned.js",
-        "scripts/tracks/data.js",
+        "scripts/shared/store.js",
+        "scripts/shared/ownedUrl.js",
+        "scripts/tracks/parser.js",
+        "scripts/tracks/loader.js",
         "scripts/tracks/table.js",
+        "scripts/tracks/scroll.js",
         "scripts/tracks/tracks.js"
       ]
     },
     {
       "matches": ["https://bc.godfat.org/cats*"],
       "js": [
-        "scripts/shared/storage.js",
         "scripts/shared/godfat.js",
-        "scripts/shared/owned.js",
-        "scripts/cats/cats.js"
+        "scripts/shared/store.js",
+        "scripts/shared/ownedUrl.js",
+        "scripts/cats/list.js",
+        "scripts/cats/detail.js"
       ]
     }
   ]

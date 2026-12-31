@@ -1,17 +1,17 @@
 (() => {
-  const {storage, godfat} = GMT;
+  const {store, godfat} = GMT;
 
   async function sync() {
     const url = new URL(location.href);
     const value = url.searchParams.get("o") ?? "";
-    const cats = await storage.loadCats();
+    const cats = await store.loadCats();
     if (!cats.hasOwned) {
       if (value)
-        await storage.saveCats(storage.decode(value), cats.maxed);
+        await store.saveCats({owned: godfat.decode(value), maxed: cats.maxed});
       return false;
     }
 
-    const owned = storage.encode(cats.owned);
+    const owned = godfat.encode(cats.owned);
     if (owned === value)
       return false;
 
@@ -23,5 +23,5 @@
   }
 
   globalThis.GMT ??= {};
-  GMT.owned = {sync};
+  GMT.ownedUrl = {sync};
 })();
