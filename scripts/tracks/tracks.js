@@ -57,11 +57,6 @@
   }
 
   const {store, tracksTable, tracksScroll} = AG;
-  const url = new URL(location.href);
-  if (url.searchParams.has("event")) {
-    url.searchParams.delete("event");
-    history.replaceState(history.state, "", url);
-  }
   const bannerSelect = document.getElementById("event_select");
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
@@ -92,7 +87,6 @@
   window.addEventListener("pagehide", tracksScroll.save);
   bannerSelect.prepend(new Option("+ Add banner…", ""));
   bannerSelect.value = "";
-  bannerSelect.form.addEventListener("formdata", ({formData}) => formData.delete("event"));
   document.addEventListener("change", onBannerChange, true);
   store.onChanged(refresh);
   refresh().then(tracksScroll.restore());
