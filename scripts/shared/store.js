@@ -47,22 +47,30 @@
   function loadCats() {
     return {
       owned: godfat.decode(getOwned()),
-      maxed: godfat.decode(parseHash(location.hash).m)
+      capped: godfat.decode(parseHash(location.hash).m)
     };
   }
 
-  function saveMaxed(owned, maxed) {
-    saveHash({m: godfat.encode([...maxed].filter(id => owned.has(id)))});
+  function saveCapped(owned, capped) {
+    saveHash({m: godfat.encode([...capped].filter(id => owned.has(id)))});
   }
 
-  function saveCats({owned, maxed}) {
+  function saveCats({owned, capped}) {
     const url = new URL(location.href);
     const value = godfat.encode(owned);
     godfat.setParam(url, "o", value);
     history.replaceState(history.state, "", url);
     for (const input of document.querySelectorAll('input[name="o"]'))
       input.value = value;
-    saveMaxed(owned, maxed);
+    saveCapped(owned, capped);
+  }
+
+  function tracksUrl({owned, capped}) {
+    const url = new URL(location.href);
+    url.pathname = "/tracks";
+    godfat.setParam(url, "o", godfat.encode(owned));
+    url.hash = formatHash({...parseHash(url.hash), m: godfat.encode([...capped].filter(id => owned.has(id)))});
+    return url.href;
   }
 
   function gachaId(eventId) {
@@ -119,5 +127,5 @@
     notify();
   });
   globalThis.AGT ??= {};
-  AGT.store = {loadCats, saveCats, saveMaxed, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
+  AGT.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
 })();
