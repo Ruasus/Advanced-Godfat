@@ -58,6 +58,8 @@
 
   const {store, tracksTable, tracksScroll} = AG;
   const bannerSelect = document.getElementById("event_select");
+  if (!bannerSelect)
+    return;
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
