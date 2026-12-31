@@ -1,5 +1,6 @@
 (() => {
   const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let writes = Promise.resolve();
 
   // godfat's "o" format: a base62 bit set of cat ids, at least two digits
   function encode(ids) {
@@ -39,8 +40,9 @@
 
   // every write goes through here: a cat that is not owned cannot stay Maxxed
   function save(owned, maxed) {
-    return chrome.storage.sync.set({owned: encode(owned), maxed: encode([...maxed].filter(id => owned.has(id)))})
-      .catch(report);
+    const data = {owned: encode(owned), maxed: encode([...maxed].filter(id => owned.has(id)))};
+    writes = writes.then(() => chrome.storage.sync.set(data)).catch(report);
+    return writes;
   }
 
   // godfat's canonical redirect drops "pick" unless it is the last parameter

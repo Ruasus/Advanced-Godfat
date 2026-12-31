@@ -47,11 +47,17 @@
     row.append(owned.label, " ", maxxed.label, " ");
     (anchor.closest("label") ?? anchor).before(row);
 
-    let sets;
+    let sets, refreshId = 0;
     async function refresh() {
+      const request = ++refreshId;
       owned.input.disabled = maxxed.input.disabled = true;
       await applyOwned();
-      sets = await load();
+      if (request !== refreshId)
+        return;
+      const next = await load();
+      if (request !== refreshId)
+        return;
+      sets = next;
       owned.input.checked = sets.owned.has(id);
       maxxed.input.checked = sets.maxed.has(id);
       owned.input.disabled = maxxed.input.disabled = false;

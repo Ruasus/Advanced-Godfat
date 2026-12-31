@@ -7,7 +7,7 @@
   const servedSearch = location.search;
   const root = element("table", {className: "gmt-table"});
   const pageCache = new Map();
-  let cacheKey, latestRequest = 0;
+  let cacheKey, latestRequest = 0, eventUpdates = Promise.resolve();
 
   function element(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
@@ -104,7 +104,7 @@
 
   function byRank(a, b, today) {
     return a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
-      || a.id.localeCompare(b.id)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       || eventPriority(a, today) - eventPriority(b, today);
   }
 
@@ -178,13 +178,14 @@
 
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
-      const number = element("th", {className: "gmt-no", id: `N${index}A`, textContent: index});
-      number.append(element("span", {id: `N${index}B`}));
-      row.append(number);
+      row.append(element("th", {className: "gmt-no", textContent: index}));
       for (const {track, suffix, pages: lanePages} of lanes) {
         let previous, previousKey;
         for (const [column, page] of lanePages.entries()) {
           const cell = page.cells.get(index + track + suffix) ?? element("td");
+          cell.removeAttribute("id");
+          if (!column && !suffix)
+            cell.id = `N${index}${track}`;
           cell.colSpan = 1;
           cell.classList.remove("gmt-banner-end", "gmt-merged");
           const key = cellKey(cell);
@@ -244,12 +245,11 @@
   }
 
   // storage.onChanged then renders, in this tab and in every other one
-  async function updateEvents(change) {
-    try {
+  function updateEvents(change) {
+    eventUpdates = eventUpdates.then(async () => {
       await chrome.storage.local.set({[eventsKey]: change(await loadEvents())});
-    } catch (error) {
-      report(error);
-    }
+    }).catch(report);
+    return eventUpdates;
   }
 
   // picking from godfat's Event list adds a column instead of leaving the page
