@@ -25,8 +25,8 @@
       if (!userInput.signal.aborted)
         if (saved)
           scrollTo(saved);
-        else if (location.hash)
-          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        else
+          document.getElementById(AGT.store.getAnchor())?.scrollIntoView();
       style.minWidth = style.minHeight = "";
       userInput.abort();
     };

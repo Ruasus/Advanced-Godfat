@@ -8,23 +8,15 @@
     return {label, input};
   }
 
-  async function setupDetail(id, excludeTalentsInput) {
+  function setupDetail(id, excludeTalentsInput) {
     const row = document.createElement("span");
     const ownedToggle = makeToggle("Owned");
     const maxedToggle = makeToggle("Maxxed");
     row.append(ownedToggle.label, " ", maxedToggle.label, " ");
     (excludeTalentsInput.closest("label") ?? excludeTalentsInput).before(row);
-    let cats, refreshId = 0;
-    async function refresh() {
-      const request = ++refreshId;
-      ownedToggle.input.disabled = maxedToggle.input.disabled = true;
-      await AGT.ownedUrl.sync();
-      if (request !== refreshId)
-        return;
-      const next = await store.loadCats();
-      if (request !== refreshId)
-        return;
-      cats = next;
+    let cats;
+    function refresh() {
+      cats = store.loadCats();
       ownedToggle.input.checked = cats.owned.has(id);
       maxedToggle.input.checked = cats.maxed.has(id);
       ownedToggle.input.disabled = maxedToggle.input.disabled = false;
@@ -39,15 +31,11 @@
           ids.add(id);
         else
           ids.delete(id);
-      store.saveCats({owned: cats.owned, maxed: cats.maxed});
+      store.saveCats(cats);
     });
 
-    store.onCatsChanged(() => refresh().catch(store.report));
-    window.addEventListener("pageshow", ({persisted}) => {
-      if (persisted)
-        refresh().catch(store.report);
-    });
-    await refresh();
+    store.onChanged(refresh);
+    refresh();
   }
 
   const {store} = AGT;
@@ -55,5 +43,5 @@
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
   const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
   if (detail && excludeTalentsInput)
-    setupDetail(Number(detail[1]), excludeTalentsInput).catch(store.report);
+    setupDetail(Number(detail[1]), excludeTalentsInput);
 })();

@@ -1,6 +1,6 @@
 (() => {
   function draw() {
-    tracksTable.render(table, shown.pages.filter(({id}) => !removing.has(id)).sort(tracksTable.compareBanners), {
+    tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
       today: new Date().toISOString().slice(0, 10),
       count: Number(document.getElementById("count_input").defaultValue)
     });
@@ -11,13 +11,8 @@
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      await AGT.ownedUrl.sync();
-      const [{maxed}, banners] = await Promise.all([
-        store.loadCats(),
-        store.loadBanners(lang)
-      ]);
-      for (const option of bannerSelect.options)
-        option.hidden = !removing.has(option.value) && banners.some(({id}) => id === option.value);
+      const {maxed} = store.loadCats();
+      const banners = selectedBanners();
       const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
@@ -36,38 +31,44 @@
     }
   }
 
+  function selectedBanners() {
+    const today = new Date().toISOString().slice(0, 10);
+    const ids = store.loadBannerIds();
+    const banners = new Map();
+    for (const option of bannerSelect.options) {
+      const gachaId = store.gachaId(option.value);
+      option.hidden = ids.has(gachaId);
+      if (!option.hidden)
+        continue;
+      const banner = AGT.tracksParser.parseBannerOption(option);
+      const current = banners.get(gachaId);
+      if (!current || current.date.split(" ~ ")[1] < today)
+        banners.set(gachaId, banner);
+    }
+    return [...banners.values()];
+  }
+
   function onBannerChange(event) {
     if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
       return;
     event.stopPropagation();
-    store.addBanner(lang, AGT.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]));
+    store.addBanner(bannerSelect.value);
     bannerSelect.value = "";
-  }
-
-  function removeBanner(removed) {
-    removing.add(removed);
-    for (const option of bannerSelect.options)
-      if (option.value === removed)
-        option.hidden = false;
-    draw();
-    store.removeBanner(lang, removed).then(() => removing.delete(removed));
   }
 
   const {store, tracksTable, tracksScroll} = AGT;
   const bannerSelect = document.getElementById("event_select");
   const pageBannerId = bannerSelect.value;
-  const lang = document.getElementById("lang_select").value;
   const servedSearch = location.search;
   const table = tracksTable.create();
   const loader = AGT.tracksLoader.createLoader();
-  const removing = new Set();
   let latestRefresh = 0;
   let shown = {pages: [], maxed: new Set()};
   table.addEventListener("click", event => {
     const remove = event.target.closest(".agt-banner a");
     if (remove) {
       event.preventDefault();
-      removeBanner(remove.closest("th").title);
+      store.removeBanner(remove.closest("th").title);
       return;
     }
     const target = event.target.closest("[data-position]");
@@ -93,7 +94,6 @@
       formData.set("event", pageBannerId);
   });
   document.addEventListener("change", onBannerChange, true);
-  store.onBannersChanged(lang, refresh);
-  store.onCatsChanged(refresh);
+  store.onChanged(refresh);
   refresh().then(tracksScroll.restore());
 })();

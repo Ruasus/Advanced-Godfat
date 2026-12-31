@@ -3,65 +3,121 @@
     console.error("Multi-Track:", error);
   }
 
-  async function loadCats() {
-    const values = await chrome.storage.sync.get(["owned", "maxed"]);
+  function parseHash(hash) {
+    const params = new Map();
+    let anchor = "";
+    for (const part of hash.slice(1).split("&")) {
+      const [name, value] = part.split("=");
+      if (value !== undefined)
+        params.set(name, value);
+      else if (name)
+        anchor = name;
+    }
+    return {anchor, m: params.get("m") ?? "", b: params.get("b") ?? ""};
+  }
+
+  function formatHash({anchor, m, b}) {
+    return [anchor, m && "m=" + m, b && "b=" + b].filter(Boolean).join("&");
+  }
+
+  function getAnchor() {
+    return parseHash(location.hash).anchor;
+  }
+
+  function getOwned() {
+    return new URL(location.href).searchParams.get("o") ?? "";
+  }
+
+  function replace(url) {
+    history.replaceState(history.state, "", url);
+    notify();
+  }
+
+  function notify() {
+    for (const callback of listeners)
+      callback();
+  }
+
+  function saveHash(changes) {
+    const url = new URL(location.href);
+    url.hash = formatHash({...parseHash(url.hash), ...changes});
+    replace(url);
+  }
+
+  function loadCats() {
     return {
-      owned: godfat.decode(values.owned ?? ""),
-      maxed: godfat.decode(values.maxed ?? ""),
-      hasOwned: values.owned !== undefined
+      owned: godfat.decode(getOwned()),
+      maxed: godfat.decode(parseHash(location.hash).m)
     };
+  }
+
+  function saveMaxed(owned, maxed) {
+    saveHash({m: godfat.encode([...maxed].filter(id => owned.has(id)))});
   }
 
   function saveCats({owned, maxed}) {
-    const data = {
-      owned: godfat.encode(owned),
-      maxed: godfat.encode([...maxed].filter(id => owned.has(id)))
-    };
-    syncWrites = syncWrites.then(() => chrome.storage.sync.set(data)).catch(report);
-    return syncWrites;
+    const url = new URL(location.href);
+    const value = godfat.encode(owned);
+    godfat.setParam(url, "o", value);
+    history.replaceState(history.state, "", url);
+    for (const input of document.querySelectorAll('input[name="o"]'))
+      input.value = value;
+    saveMaxed(owned, maxed);
   }
 
-  async function loadBanners(lang) {
-    const key = "events:" + lang;
-    return (await chrome.storage.local.get(key))[key] ?? [];
+  function gachaId(eventId) {
+    return Number(eventId.split("_").pop());
   }
 
-  function updateBanners(lang, update) {
-    localWrites = localWrites.then(async () => {
-      await chrome.storage.local.set({["events:" + lang]: update(await loadBanners(lang))});
-    }).catch(report);
-    return localWrites;
+  function loadBannerIds() {
+    return godfat.decode(parseHash(location.hash).b);
   }
 
-  function addBanner(lang, banner) {
-    return updateBanners(lang, banners => banners.some(({id}) => id === banner.id) ? banners : [...banners, banner]);
+  function saveBannerIds(ids) {
+    saveHash({b: godfat.encode(ids)});
   }
 
-  function removeBanner(lang, id) {
-    return updateBanners(lang, banners => banners.filter(banner => banner.id !== id));
+  function addBanner(eventId) {
+    saveBannerIds(loadBannerIds().add(gachaId(eventId)));
   }
 
-  function onCatsChanged(callback) {
-    const listener = (changes, area) => {
-      if (area === "sync" && (changes.owned || changes.maxed))
-        callback(changes);
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+  function removeBanner(eventId) {
+    const ids = loadBannerIds();
+    ids.delete(gachaId(eventId));
+    saveBannerIds(ids);
   }
 
-  function onBannersChanged(lang, callback) {
-    const key = "events:" + lang;
-    const listener = (changes, area) => {
-      if (area === "local" && changes[key])
-        callback(changes[key]);
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+  function onChanged(callback) {
+    listeners.push(callback);
+  }
+
+  function carry(target) {
+    const url = new URL(target, location.href);
+    const {m, b} = parseHash(location.hash);
+    url.hash = formatHash({anchor: parseHash(url.hash).anchor, m, b});
+    if ((url.searchParams.get("o") ?? "") === servedOwned && getOwned() !== servedOwned)
+      godfat.setParam(url, "o", getOwned());
+    return url.href;
+  }
+
+  function carryLink({target}) {
+    const link = target.closest?.("a[href]");
+    if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
+      link.href = carry(link.href);
   }
 
   const {godfat} = AGT;
-  let syncWrites = Promise.resolve(), localWrites = Promise.resolve();
+  const listeners = [];
+  const servedOwned = getOwned();
+  for (const type of ["pointerdown", "click"])
+    document.addEventListener(type, carryLink, true);
+  document.addEventListener("formdata", ({target}) => {
+    target.action = carry(target.getAttribute("action") || location.pathname);
+  });
+  window.addEventListener("hashchange", () => {
+    document.getElementById(getAnchor())?.scrollIntoView();
+    notify();
+  });
   globalThis.AGT ??= {};
-  AGT.store = {loadCats, saveCats, onCatsChanged, loadBanners, addBanner, removeBanner, onBannersChanged, report};
+  AGT.store = {loadCats, saveCats, saveMaxed, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
 })();
