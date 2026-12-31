@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Godfat Multi-Track",
+  "name": "Advanced Godfat Tracker",
   "version": "1.0.0",
-  "description": "Compare multiple Godfat banner tracks and manage owned and maxed cats.",
+  "description": "IDK",
   "permissions": ["storage"],
   "content_scripts": [
     {

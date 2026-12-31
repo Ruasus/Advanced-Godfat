@@ -11,7 +11,7 @@
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      await GMT.ownedUrl.sync();
+      await AGT.ownedUrl.sync();
       const [{maxed}, banners] = await Promise.all([
         store.loadCats(),
         store.loadBanners(lang)
@@ -40,7 +40,7 @@
     if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
       return;
     event.stopPropagation();
-    store.addBanner(lang, GMT.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]));
+    store.addBanner(lang, AGT.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]));
     bannerSelect.value = "";
   }
 
@@ -53,18 +53,18 @@
     store.removeBanner(lang, removed).then(() => removing.delete(removed));
   }
 
-  const {store, tracksTable, tracksScroll} = GMT;
+  const {store, tracksTable, tracksScroll} = AGT;
   const bannerSelect = document.getElementById("event_select");
   const pageBannerId = bannerSelect.value;
   const lang = document.getElementById("lang_select").value;
   const servedSearch = location.search;
   const table = tracksTable.create();
-  const loader = GMT.tracksLoader.createLoader();
+  const loader = AGT.tracksLoader.createLoader();
   const removing = new Set();
   let latestRefresh = 0;
   let shown = {pages: [], maxed: new Set()};
   table.addEventListener("click", event => {
-    const remove = event.target.closest(".gmt-banner a");
+    const remove = event.target.closest(".agt-banner a");
     if (remove) {
       event.preventDefault();
       removeBanner(remove.closest("th").title);
@@ -74,7 +74,7 @@
     if (target && !event.target.closest("a")) {
       const position = target.dataset.position;
       const url = new URL(location.href);
-      GMT.godfat.setParam(url, "pick", position);
+      AGT.godfat.setParam(url, "pick", position);
       url.hash = "N" + position.replace(/[RGX]/g, "");
       history.replaceState(history.state, "", url);
       refresh();

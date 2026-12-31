@@ -1,6 +1,6 @@
 (() => {
   function save() {
-    sessionStorage.setItem("gmt-view:" + location.href,
+    sessionStorage.setItem("agt-view:" + location.href,
       JSON.stringify({
         left: scrollX,
         top: scrollY,
@@ -10,7 +10,7 @@
   }
 
   function restore() {
-    const saved = JSON.parse(performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : sessionStorage.getItem("gmt-view:" + location.href));
+    const saved = JSON.parse(performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : sessionStorage.getItem("agt-view:" + location.href));
     const {style} = document.documentElement;
     const userInput = new AbortController();
     for (const type of ["wheel", "touchstart", "keydown", "mousedown"])
@@ -32,6 +32,6 @@
     };
   }
 
-  globalThis.GMT ??= {};
-  GMT.tracksScroll = {save, restore};
+  globalThis.AGT ??= {};
+  AGT.tracksScroll = {save, restore};
 })();

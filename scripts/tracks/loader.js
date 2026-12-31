@@ -27,7 +27,7 @@
           cache.delete(id);
       return Promise.all(banners.map(banner => {
         if (!cache.has(banner.id)) {
-          const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id)).then(doc => GMT.tracksParser.parsePage(doc));
+          const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id)).then(doc => AGT.tracksParser.parsePage(doc));
           cache.set(banner.id, page);
           page.catch(() => {
             if (cache.get(banner.id) === page)
@@ -40,7 +40,7 @@
     return {loadPages};
   }
 
-  const {godfat} = GMT;
-  globalThis.GMT ??= {};
-  GMT.tracksLoader = {createLoader};
+  const {godfat} = AGT;
+  globalThis.AGT ??= {};
+  AGT.tracksLoader = {createLoader};
 })();

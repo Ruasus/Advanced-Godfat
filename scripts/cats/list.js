@@ -14,7 +14,7 @@
       store.saveCats({owned: nextOwned, maxed});
     });
     async function sync() {
-      if (await GMT.ownedUrl.sync())
+      if (await AGT.ownedUrl.sync())
         location.reload();
     }
     window.addEventListener("pageshow", ({persisted}) => {
@@ -24,7 +24,7 @@
     await sync();
   }
 
-  const {store, godfat} = GMT;
+  const {store, godfat} = AGT;
   const listForm = document.querySelector('input[name="c"]')?.form;
   if (!(/^\/cats\/\d+/.test(location.pathname) && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
     setupList(listForm).catch(store.report);

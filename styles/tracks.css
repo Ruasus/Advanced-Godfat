@@ -1,107 +1,107 @@
-.gmt-table {
+.agt-table {
   width: min-content;
   max-width: none;
   border-collapse: separate;
   border-width: 0;
 }
 
-.gmt-table thead {
+.agt-table thead {
   position: sticky;
   top: 0;
   z-index: 2;
 }
 
-.gmt-table th {
+.agt-table th {
   border-width: 0 3px 3px 0;
   overflow: visible;
 }
 
-.gmt-table th:not(.position) {
+.agt-table th:not(.position) {
   background: #3b4252;
   color: #fff;
 }
 
-.gmt-table th.gmt-top {
+.agt-table th.agt-top {
   border-top-width: 3px;
 }
 
-.gmt-table th.gmt-top,
-.gmt-table th.gmt-no {
+.agt-table th.agt-top,
+.agt-table th.agt-no {
   border-left-width: 3px;
 }
 
-.gmt-table th.gmt-no {
+.agt-table th.agt-no {
   position: sticky;
   left: 0;
   z-index: 1;
 }
 
-.gmt-table th.gmt-banner {
+.agt-table th.agt-banner {
   color: #222;
   padding-inline: 10px;
 }
 
-.gmt-banner-date {
+.agt-banner-date {
   white-space: nowrap;
 }
 
-.gmt-banner-date a {
+.agt-banner-date a {
   color: inherit;
 }
 
-.gmt-backtrack {
+.agt-backtrack {
   position: sticky;
   left: 0;
   width: min(100%, 100vw);
   white-space: nowrap;
 }
 
-.gmt-backtrack a {
+.agt-backtrack a {
   color: #ffe58a;
 }
 
-.gmt-table td {
+.agt-table td {
   text-align: left;
   border-width: 0 1px 1px 0;
   padding: 10px;
 }
 
-.gmt-table td.cat {
+.agt-table td.cat {
   border-style: solid;
   vertical-align: middle;
 }
 
-.gmt-table td.gmt-merged {
+.agt-table td.agt-merged {
   text-align: center;
   padding: 10px 0;
 }
 
-.gmt-table .gmt-banner-end {
+.agt-table .agt-banner-end {
   border-right-width: 3px;
 }
 
-.gmt-table .track_avatar_wrap {
+.agt-table .track_avatar_wrap {
   align-items: center;
 }
 
-.gmt-table td.gmt-merged .track_avatar_wrap {
+.agt-table td.agt-merged .track_avatar_wrap {
   width: fit-content;
   margin-inline: auto;
 }
 
-.gmt-maxed::after {
+.agt-maxed::after {
   content: "\a0✓";
   font-weight: bold;
 }
 
-.gmt-banner.gmt-future {
+.agt-banner.agt-future {
   --minor: #00ffff;
 }
 
-.gmt-banner.gmt-active {
+.agt-banner.agt-active {
   --minor: #00ff00;
 }
 
-.gmt-banner.gmt-past {
+.agt-banner.agt-past {
   --minor: #ffff00;
 }

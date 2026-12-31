@@ -18,7 +18,7 @@
     return true;
   }
 
-  const {store, godfat} = GMT;
-  globalThis.GMT ??= {};
-  GMT.ownedUrl = {sync};
+  const {store, godfat} = AGT;
+  globalThis.AGT ??= {};
+  AGT.ownedUrl = {sync};
 })();

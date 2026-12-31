@@ -60,8 +60,8 @@
     return () => chrome.storage.onChanged.removeListener(listener);
   }
 
-  const {godfat} = GMT;
+  const {godfat} = AGT;
   let syncWrites = Promise.resolve(), localWrites = Promise.resolve();
-  globalThis.GMT ??= {};
-  GMT.store = {loadCats, saveCats, onCatsChanged, loadBanners, addBanner, removeBanner, onBannersChanged, report};
+  globalThis.AGT ??= {};
+  AGT.store = {loadCats, saveCats, onCatsChanged, loadBanners, addBanner, removeBanner, onBannersChanged, report};
 })();

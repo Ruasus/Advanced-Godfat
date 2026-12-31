@@ -18,7 +18,7 @@
     async function refresh() {
       const request = ++refreshId;
       ownedToggle.input.disabled = maxedToggle.input.disabled = true;
-      await GMT.ownedUrl.sync();
+      await AGT.ownedUrl.sync();
       if (request !== refreshId)
         return;
       const next = await store.loadCats();
@@ -50,7 +50,7 @@
     await refresh();
   }
 
-  const {store} = GMT;
+  const {store} = AGT;
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
   const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
