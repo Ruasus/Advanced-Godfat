@@ -34,7 +34,10 @@
   function selectedBanners() {
     const today = new Date().toISOString().slice(0, 10);
     const ids = store.loadBannerIds();
-    const banners = new Map();
+    const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
+    const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
+    const banners = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
+    const end = banner => banner.date.split(" ~ ")[1];
     for (const option of bannerSelect.options) {
       const gachaId = store.gachaId(option.value);
       option.hidden = ids.has(gachaId);
@@ -42,9 +45,10 @@
         continue;
       const banner = AG.tracksParser.parseBannerOption(option);
       const current = banners.get(gachaId);
-      if (!current || current.date.split(" ~ ")[1] < today)
+      if (!current || current.id === banner.id || end(current) < today && end(banner) > end(current))
         banners.set(gachaId, banner);
     }
+    localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(banners)}));
     return [...banners.values()];
   }
 
