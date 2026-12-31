@@ -4,6 +4,7 @@
     let cacheKey;
     async function fetchDocument(id) {
       const url = new URL(location.href);
+      godfat.setParam(url, "o", "");
       godfat.setParam(url, "banner", "");
       godfat.setParam(url, "event", id);
       const pick = url.searchParams.get("pick");
@@ -18,9 +19,11 @@
       return new DOMParser().parseFromString(await response.text(), "text/html");
     }
     function loadPages(banners, reuseId) {
-      if (location.search !== cacheKey) {
+      const url = new URL(location.href);
+      godfat.setParam(url, "o", "");
+      if (url.search !== cacheKey) {
         cache.clear();
-        cacheKey = location.search;
+        cacheKey = url.search;
       }
       for (const id of cache.keys())
         if (!banners.some(banner => banner.id === id))
