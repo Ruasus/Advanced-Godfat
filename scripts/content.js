@@ -72,7 +72,7 @@
       ...event, cells,
       // godfat gives guaranteed cells an onclick only when there is a guaranteed cat
       hasGuaranteed: source.has("1AG"),
-      rank: [counts.reduce((sum, n) => sum + n), ...counts],
+      rank: counts,
       // the first spanning cell of godfat's table holds the backtrack links
       backtrack: [...doc.querySelector(".table td[colspan]")?.childNodes ?? []]
         .map(node => document.importNode(node, true))
@@ -99,13 +99,12 @@
   // more cats first, then more of the higher rarities, then gacha and event id
   function eventPriority({date}, today) {
     const [start, end] = date.split(" ~ ");
-    return today < start ? 1 : today > end ? 2 : 0;
+    return today < start ? 0 : today > end ? 2 : 1;
   }
 
   function byRank(a, b, today) {
     return eventPriority(a, today) - eventPriority(b, today)
       || a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
-      || a.id.split("_")[1] - b.id.split("_")[1]
       || a.id.localeCompare(b.id);
   }
 
