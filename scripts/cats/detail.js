@@ -1,40 +1,43 @@
 (() => {
-  function makeToggle(text) {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.disabled = true;
-    label.append(input, " " + text + " ");
-    return {label, input};
+  function makeButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    return button;
   }
 
   function setupDetail(id, excludeTalentsInput) {
     const row = document.createElement("span");
-    const ownedToggle = makeToggle("Owned");
-    const maxedToggle = makeToggle("Maxxed");
-    row.append(ownedToggle.label, " ", maxedToggle.label, " ");
+    const ownedButton = makeButton();
+    const cappedButton = makeButton();
+    row.append(ownedButton, " ", cappedButton, " ");
     (excludeTalentsInput.closest("label") ?? excludeTalentsInput).before(row);
-    let cats;
-    function refresh() {
-      cats = store.loadCats();
-      ownedToggle.input.checked = cats.owned.has(id);
-      maxedToggle.input.checked = cats.maxed.has(id);
-      ownedToggle.input.disabled = maxedToggle.input.disabled = false;
-    }
-    row.addEventListener("change", ({target}) => {
-      if (target === maxedToggle.input && target.checked)
-        ownedToggle.input.checked = true;
-      if (!ownedToggle.input.checked)
-        maxedToggle.input.checked = false;
-      for (const [ids, input] of [[cats.owned, ownedToggle.input], [cats.maxed, maxedToggle.input]])
-        if (input.checked)
-          ids.add(id);
-        else
-          ids.delete(id);
-      store.saveCats(cats);
-    });
 
-    store.onChanged(refresh);
+    function refresh() {
+      const {owned, capped} = store.loadCats();
+      ownedButton.title = ownedButton.textContent = owned.has(id) ? "Unown and to tracks" : "Own and to tracks";
+      cappedButton.title = cappedButton.textContent = capped.has(id) ? "Uncapped and to tracks" : "Capped and to tracks";
+    }
+
+    function goTracks(action) {
+      const cats = store.loadCats();
+      if (action === "owned") {
+        if (cats.owned.has(id)) {
+          cats.owned.delete(id);
+          cats.capped.delete(id);
+        } else
+          cats.owned.add(id);
+      } else if (cats.capped.has(id))
+        cats.capped.delete(id);
+      else {
+        cats.owned.add(id);
+        cats.capped.add(id);
+      }
+      store.saveCats(cats);
+      location.assign(store.tracksUrl(cats));
+    }
+
+    ownedButton.addEventListener("click", () => goTracks("owned"));
+    cappedButton.addEventListener("click", () => goTracks("capped"));
     refresh();
   }
 
