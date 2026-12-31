@@ -63,15 +63,18 @@
 }
 
 .gmt-table th {
-  background: #3b4252;
-  color: #fff;
   border-width: 0 3px 3px 0;
   /* tacit sets overflow:auto on th, which would trap the sticky label */
   overflow: visible;
 }
 
+/* banner headers take their background from godfat's .position */
+.gmt-table th:not(.position) {
+  background: #3b4252;
+  color: #fff;
+}
+
 .gmt-table th.gmt-banner {
-  background: linear-gradient(to right, var(--status) 10%, hsl(var(--hue) 100% 87.5%) 0);
   color: #222;
   padding-inline: 10px;
 }
@@ -82,7 +85,6 @@
 
 .gmt-banner-date a {
   color: inherit;
-  border-bottom-style: none;
 }
 
 .gmt-backtrack {

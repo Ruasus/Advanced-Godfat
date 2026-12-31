@@ -1,6 +1,6 @@
 (() => {
   const root = element("table", {className: "gmt-table"});
-  let latestRequest = 0, maxed = new Set(), pickedPosition, stale = false;
+  let latestRequest = 0, maxed = new Set(), stale = false;
 
   function element(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
@@ -13,20 +13,17 @@
     return {id: value, date: text.slice(0, 23), name: text.slice(25).split(" - ")[0]};
   }
 
-  async function fetchDocument(id, position) {
+  async function fetchDocument(id) {
     const url = new URL(location.href);
     url.hash = "";
-    if (id === pageEventId && !url.searchParams.has("event"))
-      url.searchParams.delete("event");
-    else
+    if (id !== pageEventId || url.searchParams.has("event"))
       url.searchParams.set("event", id);
-    if (position)
-      url.searchParams.set("pick", position);
 
+    const pick = url.searchParams.get("pick");
     let response = await fetch(url);
-    if (position && response.redirected) {
+    if (pick && response.redirected) {
       const target = new URL(response.url);
-      target.searchParams.set("pick", position);
+      target.searchParams.set("pick", pick);
       response = await fetch(target);
     }
     if (!response.ok)
@@ -38,16 +35,17 @@
     return document.importNode(node, true).childNodes;
   }
 
-  async function loadPage(event, position) {
+  async function loadPage(event) {
     // godfat's own table serves the page's event until it is replaced
-    const doc = !position && !stale && !root.isConnected && event.id === pageEventId
-      ? document : await fetchDocument(event.id, position);
+    const doc = !stale && !root.isConnected && event.id === pageEventId
+      ? document : await fetchDocument(event.id);
     const source = new Map([...doc.querySelectorAll("td.position.cat[onclick]")]
       .map(cell => [cell.getAttribute("onclick").split("'")[1], cell]));
-    const hasGuaranteed = Boolean(/^\[(S|G)\]/.test(event.name) && source.get("1AG")?.querySelector('a[href*="/tracks"]'));
+    // godfat gives guaranteed cells an onclick only when there is a guaranteed cat
+    const hasGuaranteed = source.has("1AG");
     const cells = new Map();
     for (const [marker, td] of source) {
-      if (marker.includes("R") || (!hasGuaranteed && marker.includes("G")))
+      if (marker.includes("R"))
         continue;
       const cell = element("td", {className: td.className}, ...importChildren(td));
       cell.dataset.position = marker;
@@ -89,12 +87,12 @@
       wrap.style.width = `${Math.ceil(widths.get(key))}px`;
   }
 
-
   let alignFrame;
   function scheduleAlign() {
     cancelAnimationFrame(alignFrame);
     alignFrame = requestAnimationFrame(alignAvatars);
   }
+
   function applyMaxed() {
     for (const mark of root.querySelectorAll(".gmt-maxed-mark"))
       mark.remove();
@@ -134,10 +132,12 @@
       for (const page of lanePages) {
         const [start, end] = page.date.split(" ~ ");
         const status = today < start ? "#00ffff" : today > end ? "#ffff00" : "#00ff00";
+        const hue = pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1);
         names.append(element("th", {
           title: page.id,
-          className: "gmt-banner",
-          style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}; --status: ${status}`
+          // godfat's "position" background: a --minor stripe on --major
+          className: "gmt-banner position",
+          style: `--minor: ${status}; --major: hsl(${hue} 100% 87.5%)`
         },
           element("div", {className: "gmt-banner-date"},
             element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
@@ -177,25 +177,24 @@
 
   const pageCache = new Map();
   let cacheKey;
-  function cachedPage(event, position) {
-    const key = `${position}|${location.href}`;
-    if (key !== cacheKey) {
+  function cachedPage(event) {
+    if (location.href !== cacheKey) {
       pageCache.clear();
-      cacheKey = key;
+      cacheKey = location.href;
     }
     if (!pageCache.has(event.id)) {
-      const page = loadPage(event, position);
+      const page = loadPage(event);
       pageCache.set(event.id, page);
       page.catch(() => pageCache.delete(event.id));
     }
     return pageCache.get(event.id);
   }
 
-  async function load(position) {
+  async function load() {
     const request = ++latestRequest;
     root.setAttribute("aria-busy", "true");
     try {
-      const pages = await Promise.all(events.map(event => cachedPage(event, position)));
+      const pages = await Promise.all(events.map(cachedPage));
       if (request !== latestRequest)
         return;
       pages.sort((a, b) => a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
@@ -231,7 +230,7 @@
       if (!events.some(event => event.id === id))
         pageCache.delete(id);
     hideAdded();
-    return load(pickedPosition);
+    return load();
   }
 
   function setEvents(list) {
@@ -264,8 +263,11 @@
     }
     const target = event.target.closest("[data-position]");
     if (target && !event.target.closest("a")) {
-      pickedPosition = target.dataset.position;
-      load(pickedPosition);
+      // godfat's own "pick" parameter keeps the pick across reload and back
+      const url = new URL(location.href);
+      url.searchParams.set("pick", target.dataset.position);
+      history.replaceState(history.state, "", url);
+      load();
     }
   });
 
@@ -273,7 +275,7 @@
     if (!await GMTStorage.applyOwned())
       return;
     stale = true;
-    await load(pickedPosition);
+    await load();
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -306,13 +308,12 @@
 
   window.addEventListener("pagehide", () => {
     sessionStorage.setItem(`gmt-view:${location.href}`,
-      JSON.stringify({x: scrollX, y: scrollY, pick: pickedPosition}));
+      JSON.stringify({x: scrollX, y: scrollY}));
   });
 
-  // Back or reload without the cache: restore scroll and pick once the table exists
+  // Back or reload without the cache: restore scroll once the table exists
   async function start() {
     const view = performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : JSON.parse(sessionStorage.getItem(`gmt-view:${location.href}`));
-    pickedPosition = view?.pick;
     stale = await GMTStorage.applyOwned();
     maxed = await GMTStorage.loadMaxed();
     const list = await loadEvents();
