@@ -18,7 +18,7 @@
         throw new Error("HTTP " + response.status + ": " + url);
       return new DOMParser().parseFromString(await response.text(), "text/html");
     }
-    function loadPages(banners, reuseId) {
+    function loadPages(banners) {
       const url = new URL(location.href);
       godfat.setParam(url, "o", "");
       if (url.search !== cacheKey) {
@@ -30,7 +30,7 @@
           cache.delete(id);
       return Promise.all(banners.map(banner => {
         if (!cache.has(banner.id)) {
-          const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id)).then(doc => AG.tracksParser.parsePage(doc));
+          const page = fetchDocument(banner.id).then(doc => AG.tracksParser.parsePage(doc));
           cache.set(banner.id, page);
           page.catch(() => {
             if (cache.get(banner.id) === page)
