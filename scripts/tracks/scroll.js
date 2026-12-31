@@ -1,6 +1,6 @@
 (() => {
   function save() {
-    sessionStorage.setItem("agt-view:" + location.href,
+    sessionStorage.setItem("ag-view:" + location.href,
       JSON.stringify({
         left: scrollX,
         top: scrollY,
@@ -10,7 +10,7 @@
   }
 
   function restore() {
-    const saved = JSON.parse(performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : sessionStorage.getItem("agt-view:" + location.href));
+    const saved = JSON.parse(performance.getEntriesByType("navigation")[0]?.type === "navigate" ? null : sessionStorage.getItem("ag-view:" + location.href));
     const {style} = document.documentElement;
     const userInput = new AbortController();
     for (const type of ["wheel", "touchstart", "keydown", "mousedown"])
@@ -26,12 +26,12 @@
         if (saved)
           scrollTo(saved);
         else
-          document.getElementById(AGT.store.getAnchor())?.scrollIntoView();
+          document.getElementById(AG.store.getAnchor())?.scrollIntoView();
       style.minWidth = style.minHeight = "";
       userInput.abort();
     };
   }
 
-  globalThis.AGT ??= {};
-  AGT.tracksScroll = {save, restore};
+  globalThis.AG ??= {};
+  AG.tracksScroll = {save, restore};
 })();

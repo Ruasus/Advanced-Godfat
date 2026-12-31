@@ -32,6 +32,6 @@
   }
 
   const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  globalThis.AGT ??= {};
-  AGT.godfat = {setParam, encode, decode};
+  globalThis.AG ??= {};
+  AG.godfat = {setParam, encode, decode};
 })();

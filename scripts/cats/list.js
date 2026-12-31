@@ -10,7 +10,7 @@
     });
   }
 
-  const {store, godfat} = AGT;
+  const {store, godfat} = AG;
   const listForm = document.querySelector('input[name="c"]')?.form;
   if (!(/^\/cats\/\d+/.test(location.pathname) && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
     setupList(listForm);

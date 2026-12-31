@@ -1,107 +1,107 @@
-.agt-table {
+.ag-table {
   width: min-content;
   max-width: none;
   border-collapse: separate;
   border-width: 0;
 }
 
-.agt-table thead {
+.ag-table thead {
   position: sticky;
   top: 0;
   z-index: 2;
 }
 
-.agt-table th {
+.ag-table th {
   border-width: 0 3px 3px 0;
   overflow: visible;
 }
 
-.agt-table th:not(.position) {
+.ag-table th:not(.position) {
   background: #3b4252;
   color: #fff;
 }
 
-.agt-table th.agt-top {
+.ag-table th.ag-top {
   border-top-width: 3px;
 }
 
-.agt-table th.agt-top,
-.agt-table th.agt-no {
+.ag-table th.ag-top,
+.ag-table th.ag-no {
   border-left-width: 3px;
 }
 
-.agt-table th.agt-no {
+.ag-table th.ag-no {
   position: sticky;
   left: 0;
   z-index: 1;
 }
 
-.agt-table th.agt-banner {
+.ag-table th.ag-banner {
   color: #222;
   padding-inline: 10px;
 }
 
-.agt-banner-date {
+.ag-banner-date {
   white-space: nowrap;
 }
 
-.agt-banner-date a {
+.ag-banner-date a {
   color: inherit;
 }
 
-.agt-backtrack {
+.ag-backtrack {
   position: sticky;
   left: 0;
   width: min(100%, 100vw);
   white-space: nowrap;
 }
 
-.agt-backtrack a {
+.ag-backtrack a {
   color: #ffe58a;
 }
 
-.agt-table td {
+.ag-table td {
   text-align: left;
   border-width: 0 1px 1px 0;
   padding: 10px;
 }
 
-.agt-table td.cat {
+.ag-table td.cat {
   border-style: solid;
   vertical-align: middle;
 }
 
-.agt-table td.agt-merged {
+.ag-table td.ag-merged {
   text-align: center;
   padding: 10px 0;
 }
 
-.agt-table .agt-banner-end {
+.ag-table .ag-banner-end {
   border-right-width: 3px;
 }
 
-.agt-table .track_avatar_wrap {
+.ag-table .track_avatar_wrap {
   align-items: center;
 }
 
-.agt-table td.agt-merged .track_avatar_wrap {
+.ag-table td.ag-merged .track_avatar_wrap {
   width: fit-content;
   margin-inline: auto;
 }
 
-.agt-capped::after {
+.ag-capped::after {
   content: "\a0✓";
   font-weight: bold;
 }
 
-.agt-banner.agt-future {
+.ag-banner.ag-future {
   --minor: #00ffff;
 }
 
-.agt-banner.agt-active {
+.ag-banner.ag-active {
   --minor: #00ff00;
 }
 
-.agt-banner.agt-past {
+.ag-banner.ag-past {
   --minor: #ffff00;
 }

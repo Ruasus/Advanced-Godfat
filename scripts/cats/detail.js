@@ -41,7 +41,7 @@
     refresh();
   }
 
-  const {store} = AGT;
+  const {store} = AG;
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
   const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');

@@ -114,7 +114,7 @@
       link.href = carry(link.href);
   }
 
-  const {godfat} = AGT;
+  const {godfat} = AG;
   const listeners = [];
   const servedOwned = getOwned();
   for (const type of ["pointerdown", "click"])
@@ -126,6 +126,6 @@
     document.getElementById(getAnchor())?.scrollIntoView();
     notify();
   });
-  globalThis.AGT ??= {};
-  AGT.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
+  globalThis.AG ??= {};
+  AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
 })();

@@ -40,7 +40,7 @@
       option.hidden = ids.has(gachaId);
       if (!option.hidden)
         continue;
-      const banner = AGT.tracksParser.parseBannerOption(option);
+      const banner = AG.tracksParser.parseBannerOption(option);
       const current = banners.get(gachaId);
       if (!current || current.date.split(" ~ ")[1] < today)
         banners.set(gachaId, banner);
@@ -56,16 +56,16 @@
     bannerSelect.value = "";
   }
 
-  const {store, tracksTable, tracksScroll} = AGT;
+  const {store, tracksTable, tracksScroll} = AG;
   const bannerSelect = document.getElementById("event_select");
   const pageBannerId = bannerSelect.value;
   const servedSearch = location.search;
   const table = tracksTable.create();
-  const loader = AGT.tracksLoader.createLoader();
+  const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
   let shown = {pages: [], capped: new Set()};
   table.addEventListener("click", event => {
-    const remove = event.target.closest(".agt-banner a");
+    const remove = event.target.closest(".ag-banner a");
     if (remove) {
       event.preventDefault();
       store.removeBanner(remove.closest("th").title);
@@ -75,7 +75,7 @@
     if (target && !event.target.closest("a")) {
       const position = target.dataset.position;
       const url = new URL(location.href);
-      AGT.godfat.setParam(url, "pick", position);
+      AG.godfat.setParam(url, "pick", position);
       history.replaceState(history.state, "", url);
       refresh();
     }

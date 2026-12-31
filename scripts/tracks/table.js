@@ -6,7 +6,7 @@
   }
 
   function create() {
-    return element("table", {className: "agt-table"});
+    return element("table", {className: "ag-table"});
   }
 
   function compareBanners(a, b) {
@@ -32,21 +32,21 @@
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
     const head = element("thead");
     const body = element("tbody");
-    head.insertRow().append(element("th", {className: "agt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)}, element("div", {className: "agt-backtrack"}, ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
+    head.insertRow().append(element("th", {className: "ag-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)}, element("div", {className: "ag-backtrack"}, ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
     const [tracks, names] = [head.insertRow(), head.insertRow()];
-    tracks.append(element("th", {className: "agt-no", rowSpan: 2, textContent: "No."}));
+    tracks.append(element("th", {className: "ag-no", rowSpan: 2, textContent: "No."}));
     for (const {track, suffix, banners: laneBanners} of lanes) {
       tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
-        names.append(element("th", {title: banner.id, className: "agt-banner position agt-" + (today < start ? "future" : today > end ? "past" : "active"), style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"}, element("div", {className: "agt-banner-date"}, element("a", {href: "#", title: "Remove banner", textContent: "✕"}), " " + banner.date), banner.name));
+        names.append(element("th", {title: banner.id, className: "ag-banner position ag-" + (today < start ? "future" : today > end ? "past" : "active"), style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"}, element("div", {className: "ag-banner-date"}, element("a", {href: "#", title: "Remove banner", textContent: "✕"}), " " + banner.date), banner.name));
       }
-      tracks.lastChild.classList.add("agt-banner-end");
-      names.lastChild.classList.add("agt-banner-end");
+      tracks.lastChild.classList.add("ag-banner-end");
+      names.lastChild.classList.add("ag-banner-end");
     }
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
-      row.append(element("th", {className: "agt-no", textContent: index}));
+      row.append(element("th", {className: "ag-no", textContent: index}));
       for (const {track, suffix, banners: laneBanners} of lanes) {
         let previous, previousKey;
         for (const [column, banner] of laneBanners.entries()) {
@@ -60,18 +60,18 @@
           if (!column && !suffix)
             cell.id = "N" + index + track;
           cell.colSpan = 1;
-          cell.classList.remove("agt-banner-end", "agt-merged");
+          cell.classList.remove("ag-banner-end", "ag-merged");
           const key = cellKey(cell);
           if (key === previousKey) {
             previous.colSpan++;
-            previous.classList.add("agt-merged");
+            previous.classList.add("ag-merged");
             continue;
           }
           cell.dataset.group = track + suffix + ":" + column;
           row.append(cell);
           [previous, previousKey] = [cell, key];
         }
-        row.lastChild.classList.add("agt-banner-end");
+        row.lastChild.classList.add("ag-banner-end");
       }
     }
     table.replaceChildren(head, body);
@@ -83,7 +83,7 @@
     const widths = new Map();
     for (const wrap of table.querySelectorAll(".track_avatar_wrap")) {
       wrap.style.width = "";
-      const cell = wrap.closest("td.agt-merged");
+      const cell = wrap.closest("td.ag-merged");
       if (!cell)
         continue;
       const key = cell.dataset.group + ":" + cell.colSpan;
@@ -96,9 +96,9 @@
 
   function markCapped(table, capped) {
     for (const link of table.querySelectorAll('a[href*="/cats/"]'))
-      link.classList.toggle("agt-capped", capped.has(Number(link.pathname.split("/").pop())));
+      link.classList.toggle("ag-capped", capped.has(Number(link.pathname.split("/").pop())));
   }
 
-  globalThis.AGT ??= {};
-  AGT.tracksTable = {create, compareBanners, render, alignAvatars, markCapped};
+  globalThis.AG ??= {};
+  AG.tracksTable = {create, compareBanners, render, alignAvatars, markCapped};
 })();

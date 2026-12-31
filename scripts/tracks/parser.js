@@ -14,6 +14,6 @@
     };
   }
 
-  globalThis.AGT ??= {};
-  AGT.tracksParser = {parseBannerOption, parsePage};
+  globalThis.AG ??= {};
+  AG.tracksParser = {parseBannerOption, parsePage};
 })();
