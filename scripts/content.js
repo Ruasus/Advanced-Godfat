@@ -97,8 +97,14 @@
   }
 
   // more cats first, then more of the higher rarities, then gacha and event id
-  function byRank(a, b) {
-    return a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
+  function eventPriority({date}, today) {
+    const [start, end] = date.split(" ~ ");
+    return today < start ? 1 : today > end ? 2 : 0;
+  }
+
+  function byRank(a, b, today) {
+    return eventPriority(a, today) - eventPriority(b, today)
+      || a.rank.reduce((diff, n, i) => diff || b.rank[i] - n, 0)
       || a.id.split("_")[1] - b.id.split("_")[1]
       || a.id.localeCompare(b.id);
   }
@@ -135,14 +141,13 @@
     ].join("|");
   }
 
-  function render(pages) {
+  function render(pages, today) {
     // the count godfat served, not what may since have been typed
     const count = Number(document.getElementById("count_input").defaultValue);
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
       .map(([track, suffix]) => ({track, suffix, pages: pages.filter(page => !suffix || page.hasGuaranteed)}))
       .filter(lane => lane.pages.length);
     // "sv" formats as YYYY-MM-DD, so dates compare as strings
-    const today = new Date().toISOString().slice(0, 10);
     const head = element("thead");
     const body = element("tbody");
     const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
@@ -221,7 +226,8 @@
       const pages = await Promise.all(events.map(cachedPage));
       if (request !== latestRequest)
         return;
-      render(pages.sort(byRank));
+      const today = new Date().toISOString().slice(0, 10);
+      render(pages.sort((a, b) => byRank(a, b, today)), today);
       if (!root.isConnected) {
         const original = document.querySelector(".table table");
         if (original)
