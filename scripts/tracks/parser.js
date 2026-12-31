@@ -14,7 +14,7 @@
         [...doc.querySelectorAll('select[name="find"] optgroup[label="' + label + '"] option')]
           .map(option => option.value)).size),
       hasGuaranteed: cells.has("1AG"),
-      backtrack: [...(doc.querySelector(".table td[colspan]")?.childNodes ?? [])]
+      backtrack: [...doc.querySelector(".table td[colspan]").childNodes]
     };
   }
 
