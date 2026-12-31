@@ -6,7 +6,7 @@
         nextOwned.delete(id);
       for (const id of formData.getAll("t"))
         nextOwned.add(Number(id));
-      store.saveMaxed(nextOwned, store.loadCats().maxed);
+      store.saveCapped(nextOwned, store.loadCats().capped);
     });
   }
 
