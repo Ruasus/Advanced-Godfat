@@ -77,7 +77,7 @@
     // cells are reused between renders, so clear every width set before
     for (const wrap of root.querySelectorAll(".track_avatar_wrap[style]"))
       wrap.removeAttribute("style");
-    const wraps = [...root.querySelectorAll("td[colspan] .track_avatar_wrap")];
+    const wraps = [...root.querySelectorAll("td.gmt-merged .track_avatar_wrap")];
     const items = wraps.map(wrap => {
       const cell = wrap.closest("td");
       return {wrap, key: `${cell.dataset.group}:${cell.colSpan}`, width: wrap.getBoundingClientRect().width};
@@ -124,11 +124,10 @@
     const head = element("thead");
     const body = element("tbody");
     const [top, tracks, names] = [head.insertRow(), head.insertRow(), head.insertRow()];
-    top.append(
-      element("th", {rowSpan: 3, textContent: "No."}),
-      element("th", {colSpan: lanes.reduce((sum, lane) => sum + lane.pages.length, 0)},
-        element("span", {className: "gmt-backtrack"},
-          ...(pages[0]?.backtrack.map(node => node.cloneNode(true)) ?? []))));
+    top.append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.pages.length, 0)},
+      element("div", {className: "gmt-backtrack"},
+        ...(pages[0]?.backtrack.map(node => node.cloneNode(true)) ?? []))));
+    tracks.append(element("th", {className: "gmt-no", rowSpan: 2, textContent: "No."}));
 
     for (const {track, suffix, pages: lanePages} of lanes) {
       tracks.append(element("th", {colSpan: lanePages.length, textContent: suffix ? `[G] ${track}` : track}));
@@ -140,10 +139,13 @@
           className: "gmt-banner",
           style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}; --status: ${status}`
         },
-          element("span", {},
-            element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
-            ` ${page.date}`),
-          page.name));
+          element("div", {className: "gmt-banner-box"},
+            element("div", {className: "gmt-status"}),
+            element("div", {className: "gmt-banner-info"},
+              element("div", {className: "gmt-banner-date"},
+                element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
+                ` ${page.date}`),
+              page.name))));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");
@@ -151,17 +153,18 @@
 
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
-      row.append(element("th", {textContent: index}));
+      row.append(element("th", {className: "gmt-no", textContent: index}));
       for (const {track, suffix, pages: lanePages} of lanes) {
         let previous, previousKey;
         for (const page of lanePages) {
           const cell = page.cells.get(index + track + suffix) ?? element("td");
           cell.colSpan = 1;
-          cell.classList.remove("gmt-banner-end");
+          cell.classList.remove("gmt-banner-end", "gmt-merged");
           const key = cellKey(cell);
           // identical neighbours become one wider cell
           if (key === previousKey) {
             previous.colSpan++;
+            previous.classList.add("gmt-merged");
             continue;
           }
           cell.dataset.group = `${track}${suffix}:${lanePages.indexOf(page)}`;
@@ -172,6 +175,7 @@
       }
     }
     root.replaceChildren(head, body);
+    root.hidden = !lanes.length;
   }
 
   const pageCache = new Map();

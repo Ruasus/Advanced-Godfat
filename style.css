@@ -21,12 +21,12 @@
   z-index: 2;
 }
 
-.gmt-table thead tr:first-child th {
+.gmt-table th.gmt-top {
   border-top-width: 3px;
+  border-left-width: 3px;
 }
 
-.gmt-table thead tr:first-child th:first-child,
-.gmt-table tbody th {
+.gmt-table th.gmt-no {
   position: sticky;
   left: 0;
   z-index: 1;
@@ -42,12 +42,11 @@
   font-weight: bold;
 }
 
-.gmt-table th a {
+.gmt-backtrack a {
   color: #ffe58a;
 }
 
-
-.gmt-table td[colspan] .track_avatar_wrap {
+.gmt-table td.gmt-merged .track_avatar_wrap {
   width: fit-content;
   margin-inline: auto;
 }
@@ -58,7 +57,7 @@
   padding: 10px;
 }
 
-.gmt-table td[colspan] {
+.gmt-table td.gmt-merged {
   text-align: center;
   padding: 10px 0;
 }
@@ -72,33 +71,40 @@
 }
 
 .gmt-table th.gmt-banner {
-  background: linear-gradient(to right, var(--status) 10%, hsl(var(--hue) 100% 87.5%) 0);
+  background: hsl(var(--hue) 100% 87.5%);
   color: #222;
-  padding-inline: 10px;
+  padding: 0;
 }
 
-.gmt-table th.gmt-banner > span {
+.gmt-banner-box {
+  display: grid;
+  /* 10% each; the minimum makes the table reserve room for the strip */
+  grid-template-columns: minmax(27px, 1fr) 9fr;
+  height: 100%;
+}
+
+.gmt-status {
+  background: var(--status);
+}
+
+.gmt-banner-info {
+  align-self: center;
+  padding: 5px 10px;
+}
+
+.gmt-banner-date {
   white-space: nowrap;
 }
 
-.gmt-table th.gmt-banner a {
+.gmt-banner-date a {
   margin-right: 4px;
   color: inherit;
   border-bottom-style: none;
 }
 
 .gmt-backtrack {
-  display: block;
   position: sticky;
-  left: 60px;
-  width: min(100%, 100vw - 135px);
+  left: 0;
+  width: min(100%, 100vw);
   white-space: nowrap;
-}
-
-.gmt-table:not(:has(.gmt-banner)) {
-  display: none;
-}
-
-.gmt-banner > span {
-  display: block;
 }
