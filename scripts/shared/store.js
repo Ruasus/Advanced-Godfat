@@ -34,6 +34,7 @@
   }
 
   function notify() {
+    carryForms();
     for (const callback of listeners)
       callback();
   }
@@ -108,6 +109,12 @@
     return url.href;
   }
 
+  function carryForms() {
+    for (const form of document.forms)
+      if (form.method === "get")
+        form.action = carry(form.getAttribute("action") || location.pathname);
+  }
+
   function carryLink({target}) {
     const link = target.closest?.("a[href]");
     if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
@@ -119,9 +126,9 @@
   const servedOwned = getOwned();
   for (const type of ["pointerdown", "click"])
     document.addEventListener(type, carryLink, true);
-  document.addEventListener("formdata", ({target}) => {
-    target.action = carry(target.getAttribute("action") || location.pathname);
-  });
+  for (const type of ["change", "submit"])
+    document.addEventListener(type, carryForms, true);
+  carryForms();
   window.addEventListener("hashchange", () => {
     document.getElementById(getAnchor())?.scrollIntoView();
     notify();
