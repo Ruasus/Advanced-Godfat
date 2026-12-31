@@ -75,7 +75,6 @@
       const position = target.dataset.position;
       const url = new URL(location.href);
       AGT.godfat.setParam(url, "pick", position);
-      url.hash = "N" + position.replace(/[RGX]/g, "");
       history.replaceState(history.state, "", url);
       refresh();
     }
