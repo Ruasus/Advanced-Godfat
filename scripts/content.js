@@ -64,7 +64,7 @@
     }
 
     // godfat renders one "find" list per found cat plus a blank one, so count unique ids
-    const counts = ["Legendary:", "Uber:", "Super:", "Rare:"].map(label => new Set(
+    const counts = ["Rare:", "Super:", "Uber:", "Legendary:"].map(label => new Set(
       [...doc.querySelectorAll(`select[name="find"] optgroup[label="${label}"] option`)]
         .map(option => option.value)).size);
 
@@ -96,7 +96,7 @@
     return pageCache.get(event.id);
   }
 
-  // higher rarities first, then banner id, then future, active and past
+  // Rare, Super, Uber, Legendary, banner id, then future, active and past
   function eventPriority({date}, today) {
     const [start, end] = date.split(" ~ ");
     return today < start ? 0 : today > end ? 2 : 1;
