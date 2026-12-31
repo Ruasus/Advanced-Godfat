@@ -18,7 +18,7 @@
         table.remove();
         return;
       }
-      const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
+      const pages = await loader.loadPages(banners);
       if (request !== latestRefresh)
         return;
       shown = {pages, capped};
@@ -57,9 +57,12 @@
   }
 
   const {store, tracksTable, tracksScroll} = AG;
+  const url = new URL(location.href);
+  if (url.searchParams.has("event")) {
+    url.searchParams.delete("event");
+    history.replaceState(history.state, "", url);
+  }
   const bannerSelect = document.getElementById("event_select");
-  const pageBannerId = bannerSelect.value;
-  const servedSearch = location.search;
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
@@ -89,10 +92,7 @@
   window.addEventListener("pagehide", tracksScroll.save);
   bannerSelect.prepend(new Option("+ Add banner…", ""));
   bannerSelect.value = "";
-  bannerSelect.form.addEventListener("formdata", ({formData}) => {
-    if (!formData.get("event"))
-      formData.set("event", pageBannerId);
-  });
+  bannerSelect.form.addEventListener("formdata", ({formData}) => formData.delete("event"));
   document.addEventListener("change", onBannerChange, true);
   store.onChanged(refresh);
   refresh().then(tracksScroll.restore());
