@@ -13,6 +13,8 @@
     try {
       const {capped} = store.loadCats();
       const banners = selectedBanners();
+      if (!banners.length && !table.isConnected)
+        return;
       const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
