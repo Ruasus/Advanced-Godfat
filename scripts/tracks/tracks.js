@@ -1,17 +1,16 @@
 (() => {
   function draw() {
-    tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
+    tracksTable.render(table, [...shown].sort(tracksTable.compareBanners), {
       today: new Date().toISOString().slice(0, 10),
       count: Number(document.getElementById("count_input").defaultValue)
     });
-    tracksTable.markStatus(table, shown.cats);
+    tracksTable.markStatus(table, store.loadCats());
     tracksTable.alignAvatars(table);
   }
 
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      const cats = store.loadCats();
       const banners = selectedBanners();
       document.querySelector(".table table")?.remove();
       if (!banners.length) {
@@ -21,7 +20,7 @@
       const pages = await loader.loadPages(banners);
       if (request !== latestRefresh)
         return;
-      shown = {pages, cats};
+      shown = pages;
       if (!table.isConnected)
         bannerSelect.closest(".form").after(table);
       draw();
@@ -61,7 +60,8 @@
       cats.capped.add(id);
     else
       cats.owned.add(id);
-    store.saveCats(cats);
+    store.saveCats(cats, false);
+    tracksTable.markStatus(table, cats);
   }
 
   function onBannerChange(event) {
@@ -79,7 +79,7 @@
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
-  let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
+  let shown = [];
   table.addEventListener("click", event => {
     const remove = event.target.closest(".ag-banner a");
     if (remove) {
