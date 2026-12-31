@@ -84,6 +84,10 @@
   align-items: center;
 }
 
+.ag-table td > div[data-position] .track_avatar_wrap {
+  min-height: calc(3.5rem + 24px);
+}
+
 .ag-table td.ag-merged .track_avatar_wrap {
   width: fit-content;
   margin-inline: auto;
