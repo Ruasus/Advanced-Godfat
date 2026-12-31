@@ -2,17 +2,19 @@
   function createLoader() {
     const cache = new Map();
     let cacheKey;
+    let controller;
     async function fetchDocument(id) {
+      const {signal} = controller;
       const url = new URL(location.href);
       godfat.setParam(url, "o", "");
       godfat.setParam(url, "banner", "");
       godfat.setParam(url, "event", id);
       const pick = url.searchParams.get("pick");
-      let response = await fetch(url);
+      let response = await fetch(url, {signal});
       if (pick && response.redirected && new URL(response.url).searchParams.get("pick") !== pick) {
         const target = new URL(response.url);
         godfat.setParam(target, "pick", pick);
-        response = await fetch(target);
+        response = await fetch(target, {signal});
       }
       if (!response.ok)
         throw new Error("HTTP " + response.status + ": " + url);
@@ -22,6 +24,8 @@
       const url = new URL(location.href);
       godfat.setParam(url, "o", "");
       if (url.search !== cacheKey) {
+        controller?.abort();
+        controller = new AbortController();
         cache.clear();
         cacheKey = url.search;
       }
