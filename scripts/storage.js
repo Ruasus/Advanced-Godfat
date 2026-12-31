@@ -4,14 +4,11 @@
     for (const id of ids)
       bits |= 1n << BigInt(id);
 
-    if (!bits)
-      return "";
-
     let value = "";
-    do {
+    while (bits) {
       value = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"[Number(bits % 62n)] + value;
       bits /= 62n;
-    } while (bits);
+    }
 
     return value.length === 1 ? "0" + value : value;
   }

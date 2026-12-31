@@ -8,6 +8,11 @@
     return node;
   }
 
+  // godfat's own choice; Back can restore a different one into the form
+  function servedValue(select) {
+    return (select.querySelector("option[selected]") ?? select.options[0]).value;
+  }
+
   function toEvent({value, textContent}) {
     const text = textContent.trim();
     return {id: value, date: text.slice(0, 23), name: text.slice(25).split(" - ")[0]};
@@ -15,7 +20,6 @@
 
   async function fetchDocument(id) {
     const url = new URL(location.href);
-    url.hash = "";
     if (id !== pageEventId || url.searchParams.has("event"))
       url.searchParams.set("event", id);
 
@@ -113,7 +117,8 @@
   }
 
   function render(pages) {
-    const count = Number(document.getElementById("count_input").value);
+    // the count godfat served, not what may since have been typed
+    const count = Number(document.getElementById("count_input").defaultValue);
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
       .map(([track, suffix]) => ({track, suffix, pages: pages.filter(page => !suffix || page.hasGuaranteed)}))
       .filter(lane => lane.pages.length);
@@ -324,9 +329,9 @@
   }
 
   const eventSelect = document.getElementById("event_select");
-  const pageEventId = eventSelect.value;
+  const pageEventId = servedValue(eventSelect);
   // event ids differ between regions
-  const eventsKey = `events:${document.getElementById("lang_select").value}`;
+  const eventsKey = `events:${servedValue(document.getElementById("lang_select"))}`;
   let events = [];
 
   // empty placeholder, so every banner (even the page's own) can be picked
