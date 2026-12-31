@@ -1,13 +1,10 @@
 (() => {
-  const {store, godfat} = GMT;
-
   async function setupList(form) {
     let maxed = (await store.loadCats()).maxed;
     store.onCatsChanged(changes => {
       if (changes.maxed)
         maxed = godfat.decode(changes.maxed.newValue ?? "");
     });
-
     form.addEventListener("formdata", ({formData}) => {
       const nextOwned = godfat.decode(formData.get("o") ?? "");
       for (const id of godfat.decode(formData.get("c") ?? ""))
@@ -16,7 +13,6 @@
         nextOwned.add(Number(id));
       store.saveCats({owned: nextOwned, maxed});
     });
-
     async function sync() {
       if (await GMT.ownedUrl.sync())
         location.reload();
@@ -28,8 +24,8 @@
     await sync();
   }
 
+  const {store, godfat} = GMT;
   const listForm = document.querySelector('input[name="c"]')?.form;
-  if (!(/^\/cats\/\d+/.test(location.pathname)
-      && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
+  if (!(/^\/cats\/\d+/.test(location.pathname) && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
     setupList(listForm).catch(store.report);
 })();

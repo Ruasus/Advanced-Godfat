@@ -11,7 +11,7 @@
       "js": [
         "scripts/shared/godfat.js",
         "scripts/shared/store.js",
-        "scripts/shared/ownedUrl.js",
+        "scripts/shared/owned.js",
         "scripts/tracks/parser.js",
         "scripts/tracks/loader.js",
         "scripts/tracks/table.js",
@@ -24,7 +24,7 @@
       "js": [
         "scripts/shared/godfat.js",
         "scripts/shared/store.js",
-        "scripts/shared/ownedUrl.js",
+        "scripts/shared/owned.js",
         "scripts/cats/list.js",
         "scripts/cats/detail.js"
       ]

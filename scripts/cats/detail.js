@@ -1,6 +1,4 @@
 (() => {
-  const {store} = GMT;
-
   function makeToggle(text) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -16,7 +14,6 @@
     const maxedToggle = makeToggle("Maxxed");
     row.append(ownedToggle.label, " ", maxedToggle.label, " ");
     (excludeTalentsInput.closest("label") ?? excludeTalentsInput).before(row);
-
     let cats, refreshId = 0;
     async function refresh() {
       const request = ++refreshId;
@@ -32,19 +29,16 @@
       maxedToggle.input.checked = cats.maxed.has(id);
       ownedToggle.input.disabled = maxedToggle.input.disabled = false;
     }
-
     row.addEventListener("change", ({target}) => {
       if (target === maxedToggle.input && target.checked)
         ownedToggle.input.checked = true;
       if (!ownedToggle.input.checked)
         maxedToggle.input.checked = false;
-
-      for (const [ids, input] of [[cats.owned, ownedToggle.input], [cats.maxed, maxedToggle.input]]) {
+      for (const [ids, input] of [[cats.owned, ownedToggle.input], [cats.maxed, maxedToggle.input]])
         if (input.checked)
           ids.add(id);
         else
           ids.delete(id);
-      }
       store.saveCats({owned: cats.owned, maxed: cats.maxed});
     });
 
@@ -55,6 +49,8 @@
     });
     await refresh();
   }
+
+  const {store} = GMT;
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
   const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');

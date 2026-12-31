@@ -10,8 +10,7 @@
   }
 
   function compareBanners(a, b) {
-    return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0)
-      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   }
 
   function cellKey(cell) {
@@ -30,35 +29,21 @@
   }
 
   function render(table, banners, {today, count}) {
-    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]]
-      .map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)}))
-      .filter(lane => lane.banners.length);
+    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
     const head = element("thead");
     const body = element("tbody");
-    head.insertRow().append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)},
-      element("div", {className: "gmt-backtrack"},
-        ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
+    head.insertRow().append(element("th", {className: "gmt-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)}, element("div", {className: "gmt-backtrack"}, ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
     const [tracks, names] = [head.insertRow(), head.insertRow()];
     tracks.append(element("th", {className: "gmt-no", rowSpan: 2, textContent: "No."}));
-
     for (const {track, suffix, banners: laneBanners} of lanes) {
       tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
-        names.append(element("th", {
-          title: banner.id,
-          className: "gmt-banner position gmt-" + (today < start ? "future" : today > end ? "past" : "active"),
-          style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"
-        },
-          element("div", {className: "gmt-banner-date"},
-            element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
-            " " + banner.date),
-          banner.name));
+        names.append(element("th", {title: banner.id, className: "gmt-banner position gmt-" + (today < start ? "future" : today > end ? "past" : "active"), style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"}, element("div", {className: "gmt-banner-date"}, element("a", {href: "#", title: "Remove banner", textContent: "✕"}), " " + banner.date), banner.name));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");
     }
-
     for (let index = 1; index <= count; index++) {
       const row = body.insertRow();
       row.append(element("th", {className: "gmt-no", textContent: index}));

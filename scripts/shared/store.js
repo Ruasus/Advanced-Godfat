@@ -1,7 +1,4 @@
 (() => {
-  const {godfat} = GMT;
-  let syncWrites = Promise.resolve(), localWrites = Promise.resolve();
-
   function report(error) {
     console.error("Multi-Track:", error);
   }
@@ -63,6 +60,8 @@
     return () => chrome.storage.onChanged.removeListener(listener);
   }
 
+  const {godfat} = GMT;
+  let syncWrites = Promise.resolve(), localWrites = Promise.resolve();
   globalThis.GMT ??= {};
   GMT.store = {loadCats, saveCats, onCatsChanged, loadBanners, addBanner, removeBanner, onBannersChanged, report};
 })();

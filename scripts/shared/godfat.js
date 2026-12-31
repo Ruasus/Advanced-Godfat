@@ -1,6 +1,4 @@
 (() => {
-  const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
   function setParam(url, name, value) {
     const pick = name === "pick" ? null : url.searchParams.get("pick");
     url.searchParams.delete("pick");
@@ -18,7 +16,6 @@
       bits |= 1n << BigInt(id);
     if (!bits)
       return "";
-
     let value = "";
     for (; bits; bits /= 62n)
       value = DIGITS[Number(bits % 62n)] + value;
@@ -34,6 +31,7 @@
     return ids;
   }
 
+  const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
   globalThis.GMT ??= {};
   GMT.godfat = {setParam, encode, decode};
 })();

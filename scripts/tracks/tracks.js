@@ -1,15 +1,4 @@
 (() => {
-  const {store, tracksTable, tracksScroll} = GMT;
-  const bannerSelect = document.getElementById("event_select");
-  const pageBannerId = bannerSelect.value;
-  const lang = document.getElementById("lang_select").value;
-  const servedSearch = location.search;
-  const table = tracksTable.create();
-  const loader = GMT.tracksLoader.createLoader();
-  const removing = new Set();
-  let latestRefresh = 0;
-  let shown = {pages: [], maxed: new Set()};
-
   function draw() {
     tracksTable.render(table, shown.pages.filter(({id}) => !removing.has(id)).sort(tracksTable.compareBanners), {
       today: new Date().toISOString().slice(0, 10),
@@ -29,9 +18,7 @@
       ]);
       for (const option of bannerSelect.options)
         option.hidden = !removing.has(option.value) && banners.some(({id}) => id === option.value);
-
-      const pages = await loader.loadPages(banners,
-        !table.isConnected && location.search === servedSearch ? pageBannerId : null);
+      const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
       shown = {pages, maxed};
@@ -66,6 +53,16 @@
     store.removeBanner(lang, removed).then(() => removing.delete(removed));
   }
 
+  const {store, tracksTable, tracksScroll} = GMT;
+  const bannerSelect = document.getElementById("event_select");
+  const pageBannerId = bannerSelect.value;
+  const lang = document.getElementById("lang_select").value;
+  const servedSearch = location.search;
+  const table = tracksTable.create();
+  const loader = GMT.tracksLoader.createLoader();
+  const removing = new Set();
+  let latestRefresh = 0;
+  let shown = {pages: [], maxed: new Set()};
   table.addEventListener("click", event => {
     const remove = event.target.closest(".gmt-banner a");
     if (remove) {
@@ -83,7 +80,6 @@
       refresh();
     }
   });
-
   window.addEventListener("pageshow", ({persisted}) => {
     if (!persisted)
       return;
@@ -91,7 +87,6 @@
     refresh();
   });
   window.addEventListener("pagehide", tracksScroll.save);
-
   bannerSelect.prepend(new Option("+ Add banner…", ""));
   bannerSelect.value = "";
   bannerSelect.form.addEventListener("formdata", ({formData}) => {
@@ -101,6 +96,5 @@
   document.addEventListener("change", onBannerChange, true);
   store.onBannersChanged(lang, refresh);
   store.onCatsChanged(refresh);
-
   refresh().then(tracksScroll.restore());
 })();

@@ -1,15 +1,11 @@
 (() => {
-  const {godfat} = GMT;
-
   function createLoader() {
     const cache = new Map();
     let cacheKey;
-
     async function fetchDocument(id) {
       const url = new URL(location.href);
       godfat.setParam(url, "banner", "");
       godfat.setParam(url, "event", id);
-
       const pick = url.searchParams.get("pick");
       let response = await fetch(url);
       if (pick && response.redirected && new URL(response.url).searchParams.get("pick") !== pick) {
@@ -21,7 +17,6 @@
         throw new Error("HTTP " + response.status + ": " + url);
       return new DOMParser().parseFromString(await response.text(), "text/html");
     }
-
     function loadPages(banners, reuseId) {
       if (location.search !== cacheKey) {
         cache.clear();
@@ -30,11 +25,9 @@
       for (const id of cache.keys())
         if (!banners.some(banner => banner.id === id))
           cache.delete(id);
-
       return Promise.all(banners.map(banner => {
         if (!cache.has(banner.id)) {
-          const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id))
-            .then(doc => GMT.tracksParser.parsePage(doc));
+          const page = (banner.id === reuseId ? Promise.resolve(document) : fetchDocument(banner.id)).then(doc => GMT.tracksParser.parsePage(doc));
           cache.set(banner.id, page);
           page.catch(() => {
             if (cache.get(banner.id) === page)
@@ -44,10 +37,10 @@
         return cache.get(banner.id).then(page => ({...banner, ...page}));
       }));
     }
-
     return {loadPages};
   }
 
+  const {godfat} = GMT;
   globalThis.GMT ??= {};
   GMT.tracksLoader = {createLoader};
 })();
