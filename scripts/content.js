@@ -139,13 +139,10 @@
           className: "gmt-banner",
           style: `--hue: ${pages.indexOf(page) * 300 / Math.max(pages.length - 1, 1)}; --status: ${status}`
         },
-          element("div", {className: "gmt-banner-box"},
-            element("div", {className: "gmt-status"}),
-            element("div", {className: "gmt-banner-info"},
-              element("div", {className: "gmt-banner-date"},
-                element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
-                ` ${page.date}`),
-              page.name))));
+          element("div", {className: "gmt-banner-date"},
+            element("a", {href: "#", title: "Remove banner", textContent: "✕"}),
+            ` ${page.date}`),
+          page.name));
       }
       tracks.lastChild.classList.add("gmt-banner-end");
       names.lastChild.classList.add("gmt-banner-end");

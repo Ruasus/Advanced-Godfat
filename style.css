@@ -71,25 +71,9 @@
 }
 
 .gmt-table th.gmt-banner {
-  background: hsl(var(--hue) 100% 87.5%);
+  background: linear-gradient(to right, var(--status) 10%, hsl(var(--hue) 100% 87.5%) 0);
   color: #222;
-  padding: 0;
-}
-
-.gmt-banner-box {
-  display: grid;
-  /* 10% each; the minimum makes the table reserve room for the strip */
-  grid-template-columns: minmax(27px, 1fr) 9fr;
-  height: 100%;
-}
-
-.gmt-status {
-  background: var(--status);
-}
-
-.gmt-banner-info {
-  align-self: center;
-  padding: 5px 10px;
+  padding-inline: 10px;
 }
 
 .gmt-banner-date {
@@ -97,7 +81,6 @@
 }
 
 .gmt-banner-date a {
-  margin-right: 4px;
   color: inherit;
   border-bottom-style: none;
 }
