@@ -28,10 +28,8 @@
     return node;
   }
 
-  function render(table, banners, {today, count}) {
-    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
+  function renderHead(banners, lanes, today) {
     const head = element("thead");
-    const body = element("tbody");
     head.insertRow().append(element("th", {className: "ag-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)}, element("div", {className: "ag-backtrack"}, ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
     const [tracks, names] = [head.insertRow(), head.insertRow()];
     tracks.append(element("th", {className: "ag-no", rowSpan: 2, textContent: "No."}));
@@ -44,37 +42,44 @@
       tracks.lastChild.classList.add("ag-banner-end");
       names.lastChild.classList.add("ag-banner-end");
     }
-    for (let index = 1; index <= count; index++) {
-      const row = body.insertRow();
-      row.append(element("th", {className: "ag-no", textContent: index}));
-      for (const {track, suffix, banners: laneBanners} of lanes) {
-        let previous, previousKey;
-        for (const [column, banner] of laneBanners.entries()) {
-          const marker = index + track + suffix;
-          const source = banner.cells.get(marker);
-          const cell = source ? copyCell(source, "td", marker) : element("td");
-          const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");
-          if (banner.cells.has(rerollMarker))
-            cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
-          cell.removeAttribute("id");
-          if (!column && !suffix)
-            cell.id = "N" + index + track;
-          cell.colSpan = 1;
-          cell.classList.remove("ag-banner-end", "ag-merged");
-          const key = cellKey(cell);
-          if (key === previousKey) {
-            previous.colSpan++;
-            previous.classList.add("ag-merged");
-            continue;
-          }
-          cell.dataset.group = track + suffix + ":" + column;
-          row.append(cell);
-          [previous, previousKey] = [cell, key];
+    return head;
+  }
+
+  function renderRow(index, lanes) {
+    const row = element("tr");
+    row.append(element("th", {className: "ag-no", textContent: index}));
+    for (const {track, suffix, banners: laneBanners} of lanes) {
+      let previous, previousKey;
+      for (const [column, banner] of laneBanners.entries()) {
+        const marker = index + track + suffix;
+        const source = banner.cells.get(marker);
+        const cell = source ? copyCell(source, "td", marker) : element("td");
+        const rerollMarker = marker.replace(/^\\d+[AB]/, "$&R");
+        if (banner.cells.has(rerollMarker))
+          cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
+        cell.removeAttribute("id");
+        if (!column && !suffix)
+          cell.id = "N" + index + track;
+        cell.colSpan = 1;
+        cell.classList.remove("ag-banner-end", "ag-merged");
+        const key = cellKey(cell);
+        if (key === previousKey) {
+          previous.colSpan++;
+          previous.classList.add("ag-merged");
+          continue;
         }
-        row.lastChild.classList.add("ag-banner-end");
+        cell.dataset.group = track + suffix + ":" + column;
+        row.append(cell);
+        [previous, previousKey] = [cell, key];
       }
+      row.lastChild.classList.add("ag-banner-end");
     }
-    table.replaceChildren(head, body);
+    return row;
+  }
+
+  function render(table, banners, {today, count}) {
+    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
+    table.replaceChildren(renderHead(banners, lanes, today), element("tbody", {}, ...Array.from({length: count}, (_, index) => renderRow(index + 1, lanes))));
     table.hidden = !lanes.length;
   }
 
