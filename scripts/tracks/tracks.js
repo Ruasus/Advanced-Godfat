@@ -4,19 +4,19 @@
       today: new Date().toISOString().slice(0, 10),
       count: Number(document.getElementById("count_input").defaultValue)
     });
-    tracksTable.markMaxed(table, shown.maxed);
+    tracksTable.markCapped(table, shown.capped);
     tracksTable.alignAvatars(table);
   }
 
   async function refresh() {
     const request = ++latestRefresh;
     try {
-      const {maxed} = store.loadCats();
+      const {capped} = store.loadCats();
       const banners = selectedBanners();
       const pages = await loader.loadPages(banners, !table.isConnected && location.search === servedSearch ? pageBannerId : null);
       if (request !== latestRefresh)
         return;
-      shown = {pages, maxed};
+      shown = {pages, capped};
       if (!table.isConnected) {
         const original = document.querySelector(".table table");
         if (original)
@@ -63,7 +63,7 @@
   const table = tracksTable.create();
   const loader = AGT.tracksLoader.createLoader();
   let latestRefresh = 0;
-  let shown = {pages: [], maxed: new Set()};
+  let shown = {pages: [], capped: new Set()};
   table.addEventListener("click", event => {
     const remove = event.target.closest(".agt-banner a");
     if (remove) {
