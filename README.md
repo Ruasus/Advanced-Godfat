@@ -20,7 +20,3 @@ A browser extension that enhances Godfat with additional tools for managing and 
 ## Usage
 
 Open Godfat and use the extension's additional controls to manage your cat collection and tracks.
-
-## License
-
-See [LICENSE](LICENSE) for details.
