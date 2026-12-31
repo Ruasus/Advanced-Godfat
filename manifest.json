@@ -13,7 +13,6 @@
         "scripts/tracks/parser.js",
         "scripts/tracks/loader.js",
         "scripts/tracks/table.js",
-        "scripts/tracks/scroll.js",
         "scripts/tracks/tracks.js"
       ]
     },
