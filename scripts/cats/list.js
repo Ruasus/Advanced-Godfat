@@ -8,6 +8,8 @@
         nextOwned.add(Number(id));
       store.saveCapped(nextOwned, store.loadCats().capped);
     });
+    for (const type of ["change", "submit"])
+      form.addEventListener(type, () => new FormData(form), true);
   }
 
   const {store, godfat} = AG;
