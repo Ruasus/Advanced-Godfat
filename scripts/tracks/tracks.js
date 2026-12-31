@@ -37,18 +37,14 @@
     const banners = new Map();
     for (const option of bannerSelect.options) {
       const gachaId = store.gachaId(option.value);
-      const selected = ids.has(gachaId);
-      const end = option.textContent.match(/~ (\d{4}-\d\d-\d\d)/)?.[1];
-      option.hidden = selected || end < today;
-      if (!selected)
+      option.hidden = ids.has(gachaId);
+      if (!option.hidden)
         continue;
       const banner = AG.tracksParser.parseBannerOption(option);
       const current = banners.get(gachaId);
       if (!current || current.date.split(" ~ ")[1] < today)
         banners.set(gachaId, banner);
     }
-    for (const group of bannerSelect.querySelectorAll("optgroup"))
-      group.hidden = [...group.children].every(option => option.hidden);
     return [...banners.values()];
   }
 
@@ -65,7 +61,7 @@
   }
 
   function onBannerChange(event) {
-    if (event.target !== bannerSelect || ["", "custom"].includes(bannerSelect.value))
+    if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
       return;
     event.stopPropagation();
     store.addBanner(bannerSelect.value);
@@ -76,14 +72,6 @@
   const bannerSelect = document.getElementById("event_select");
   if (!bannerSelect)
     return;
-  const pageUrl = new URL(location.href);
-  if (Number(pageUrl.searchParams.get("event_page")) > 1) {
-    AG.godfat.setParam(pageUrl, "event_page", "");
-    location.replace(pageUrl);
-    return;
-  }
-  for (const option of bannerSelect.querySelectorAll('option[value$="_page"]'))
-    option.remove();
   const table = tracksTable.create();
   const loader = AG.tracksLoader.createLoader();
   let latestRefresh = 0;
