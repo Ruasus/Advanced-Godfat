@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Advanced Godfat Tracker",
   "version": "1.0.0",
-  "description": "IDK",
+  "description": "Multi-banner tracks and cat collection status for bc.godfat.org",
   "content_scripts": [
     {
       "matches": [
