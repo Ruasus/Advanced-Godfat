@@ -20,10 +20,6 @@
     return [anchor, c && "c=" + c, b && "b=" + b].filter(Boolean).join("&");
   }
 
-  function getAnchor() {
-    return parseHash(location.hash).anchor;
-  }
-
   function getOwned() {
     return new URL(location.href).searchParams.get("o") ?? "";
   }
@@ -130,9 +126,8 @@
     document.addEventListener(type, carryForms, true);
   carryForms();
   window.addEventListener("hashchange", () => {
-    document.getElementById(getAnchor())?.scrollIntoView();
     notify();
   });
   globalThis.AG ??= {};
-  AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, getAnchor, report};
+  AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, report};
 })();
