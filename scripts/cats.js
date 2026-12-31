@@ -1,4 +1,33 @@
 (() => {
+  const {decode, load, save, applyOwned, report} = GMT;
+
+  // godfat's Cats list: its buttons and selects all submit the ticks with this form
+  async function setupList(form) {
+    let {maxed} = await load();
+    chrome.storage.sync.onChanged.addListener(async () => ({maxed} = await load()));
+
+    // "formdata" also fires for godfat's form.submit(); same formula as godfat: o - c + t
+    form.addEventListener("formdata", ({formData}) => {
+      const owned = decode(formData.get("o") ?? "");
+      for (const id of decode(formData.get("c") ?? ""))
+        owned.delete(id);
+      for (const id of formData.getAll("t"))
+        owned.add(Number(id));
+      save(owned, maxed);
+    });
+
+    // the ticks on screen come from "o", so a new "o" needs godfat to render again
+    async function sync() {
+      if (await applyOwned())
+        location.reload();
+    }
+    window.addEventListener("pageshow", ({persisted}) => {
+      if (persisted)
+        sync().catch(report);
+    });
+    await sync();
+  }
+
   function makeToggle(text) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -8,67 +37,52 @@
     return {label, input};
   }
 
-  async function setupDetail(id) {
-    const anchor = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
-    if (!anchor)
-      return;
-
+  async function setupDetail(id, anchor) {
     const row = document.createElement("span");
     const owned = makeToggle("Owned");
     const maxxed = makeToggle("Maxxed");
     row.append(owned.label, " ", maxxed.label, " ");
-    (anchor.closest("label") || anchor).before(row);
+    (anchor.closest("label") ?? anchor).before(row);
 
-    // "o" is a base62 bit set of cat ids, so it can be built here without any request
-    let ownedIds, maxedIds;
-    function show() {
-      owned.input.checked = ownedIds.has(id);
-      maxxed.input.checked = owned.input.checked && maxedIds.has(id);
-    }
+    let sets;
     async function refresh() {
-      ownedIds = GMTStorage.decode(await GMTStorage.loadOwned() ?? new URLSearchParams(location.search).get("o") ?? "");
-      maxedIds = await GMTStorage.loadMaxed();
-      show();
+      await applyOwned();
+      sets = await load();
+      owned.input.checked = sets.owned.has(id);
+      maxxed.input.checked = sets.maxed.has(id);
+      owned.input.disabled = maxxed.input.disabled = false;
     }
-    await refresh();
-    owned.input.disabled = maxxed.input.disabled = false;
 
-    // each write stores the whole set, so it must include ticks made elsewhere
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== "sync")
-        return;
-      if (changes.owned)
-        ownedIds = GMTStorage.decode(changes.owned.newValue ?? "");
-      if (changes.maxed)
-        maxedIds = GMTStorage.decode(changes.maxed.newValue ?? "");
-      show();
-    });
-    window.addEventListener("pageshow", event => {
-      if (event.persisted)
-        refresh();
-    });
-
-    // keep these checkboxes away from godfat's own form handlers
-    row.addEventListener("change", event => {
-      event.stopPropagation();
-      if (event.target === maxxed.input && maxxed.input.checked)
+    row.addEventListener("change", ({target}) => {
+      if (target === maxxed.input && target.checked)
         owned.input.checked = true;
       if (!owned.input.checked)
         maxxed.input.checked = false;
 
-      for (const [ids, input] of [[ownedIds, owned.input], [maxedIds, maxxed.input]]) {
+      for (const [ids, {input}] of [[sets.owned, owned], [sets.maxed, maxxed]]) {
         if (input.checked)
           ids.add(id);
         else
           ids.delete(id);
       }
       // written at once, so leaving the page right after the click loses nothing
-      chrome.storage.sync.set({owned: GMTStorage.encode(ownedIds), maxed: GMTStorage.encode(maxedIds)})
-        .catch(error => console.error("Multi-Track:", error));
+      save(sets.owned, sets.maxed);
     });
+
+    chrome.storage.sync.onChanged.addListener(() => refresh().catch(report));
+    window.addEventListener("pageshow", ({persisted}) => {
+      if (persisted)
+        refresh().catch(report);
+    });
+    await refresh();
   }
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
-  if (detail)
-    setupDetail(Number(detail[1])).catch(error => console.error("Multi-Track:", error));
+  const anchor = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
+  // only the Cats list has "c", the ids it shows
+  const listForm = document.querySelector('input[name="c"]')?.form;
+  if (detail && anchor)
+    setupDetail(Number(detail[1]), anchor).catch(report);
+  else if (listForm)
+    setupList(listForm).catch(report);
 })();

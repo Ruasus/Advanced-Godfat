@@ -1,107 +1,80 @@
 (() => {
+  const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  // godfat's "o" format: a base62 bit set of cat ids, at least two digits
   function encode(ids) {
     let bits = 0n;
     for (const id of ids)
       bits |= 1n << BigInt(id);
+    if (!bits)
+      return "";
 
     let value = "";
-    while (bits) {
-      value = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"[Number(bits % 62n)] + value;
-      bits /= 62n;
-    }
-
-    return value.length === 1 ? "0" + value : value;
+    for (; bits; bits /= 62n)
+      value = DIGITS[Number(bits % 62n)] + value;
+    return value.padStart(2, "0");
   }
 
+  // like godfat, anything that is not base62 is an empty set
   function decode(value) {
-    let bits = 0n;
-    for (const char of value) {
-      const digit = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(char);
-      if (digit < 0)
-        throw new RangeError("Invalid Maxxed data");
-      bits = bits * 62n + BigInt(digit);
-    }
-
     const ids = new Set();
+    if (!/^[0-9A-Za-z]+$/.test(value))
+      return ids;
+
+    let bits = [...value].reduce((sum, char) => sum * 62n + BigInt(DIGITS.indexOf(char)), 0n);
     for (let id = 0; bits; id++, bits >>= 1n)
       if (bits & 1n)
         ids.add(id);
     return ids;
   }
 
-  async function loadMaxed() {
-    return decode((await chrome.storage.sync.get("maxed")).maxed ?? "");
+  function report(error) {
+    console.error("Multi-Track:", error);
   }
 
-  async function loadOwned() {
-    return (await chrome.storage.sync.get("owned")).owned;
+  async function load() {
+    const {owned = "", maxed = ""} = await chrome.storage.sync.get(["owned", "maxed"]);
+    return {owned: decode(owned), maxed: decode(maxed)};
   }
 
-  function setO(url, o) {
-    if (o)
-      url.searchParams.set("o", o);
+  // every write goes through here: a cat that is not owned cannot stay Maxxed
+  function save(owned, maxed) {
+    return chrome.storage.sync.set({owned: encode(owned), maxed: encode([...maxed].filter(id => owned.has(id)))})
+      .catch(report);
+  }
+
+  // godfat's canonical redirect drops "pick" unless it is the last parameter
+  function setParam(url, name, value) {
+    const pick = url.searchParams.get("pick");
+    url.searchParams.delete("pick");
+    if (value)
+      url.searchParams.set(name, value);
     else
-      url.searchParams.delete("o");
+      url.searchParams.delete(name);
+    if (pick)
+      url.searchParams.set("pick", pick);
   }
 
-  // put the stored "o" into the URL and godfat's form without reloading
+  // The stored list wins over the URL's "o"; the first "o" ever seen is adopted.
+  // Returns whether the URL and godfat's form were changed.
   async function applyOwned() {
-    const owned = await loadOwned();
     const url = new URL(location.href);
-    if (owned === undefined || owned === (url.searchParams.get("o") ?? ""))
+    const o = url.searchParams.get("o") ?? "";
+    const {owned} = await chrome.storage.sync.get("owned");
+    if (owned === undefined) {
+      if (o)
+        await save(decode(o), (await load()).maxed);
+      return false;
+    }
+    if (owned === o)
       return false;
 
-    setO(url, owned);
+    setParam(url, "o", owned);
     history.replaceState(history.state, "", url);
     for (const input of document.querySelectorAll('input[name="o"]'))
       input.value = owned;
     return true;
   }
 
-  async function syncOwned() {
-    const url = new URL(location.href);
-    const o = url.searchParams.get("o") ?? "";
-    const owned = await loadOwned();
-    const changedHere = /^\/cats\/?$/.test(location.pathname) && sessionStorage.getItem("gmt-owned-changed");
-    if (changedHere || owned === undefined) {
-      sessionStorage.removeItem("gmt-owned-changed");
-      if (changedHere || o) {
-        // a cat that is no longer owned cannot stay Maxxed
-        const ownedIds = decode(o);
-        const maxed = [...await loadMaxed()].filter(id => ownedIds.has(id));
-        await chrome.storage.sync.set({owned: o, maxed: encode(maxed)});
-      }
-      return;
-    }
-    // only the Cats list needs a reload; tracks updates in place, detail reads storage
-    if (owned === o || !/^\/cats\/?$/.test(location.pathname))
-      return;
-
-    setO(url, owned);
-
-    // never reload the same target twice in a row, in case godfat rewrites "o"
-    const sync = (sessionStorage.getItem("gmt-owned-sync") ?? "").split(" ");
-    if (sync[0] === url.href && Date.now() - sync[1] < 5000)
-      return;
-    sessionStorage.setItem("gmt-owned-sync", `${url.href} ${Date.now()}`);
-    location.replace(url);
-  }
-
-  if (/^\/cats\/?$/.test(location.pathname)) {
-    // ticks made with godfat's own controls on the Cats list are the new truth
-    const mark = () => sessionStorage.setItem("gmt-owned-changed", "1");
-    document.addEventListener("change", event => {
-      if (event.target.name === "t")
-        mark();
-    }, true);
-    document.addEventListener("submit", mark, true);
-  }
-
-  window.addEventListener("pageshow", event => {
-    if (event.persisted)
-      syncOwned();
-  });
-  syncOwned();
-
-  globalThis.GMTStorage = {encode, decode, loadMaxed, loadOwned, applyOwned};
+  globalThis.GMT = {decode, load, save, setParam, applyOwned, report};
 })();

@@ -15,8 +15,7 @@
       "js": [
         "scripts/storage.js",
         "scripts/content.js"
-      ],
-      "run_at": "document_idle"
+      ]
     },
     {
       "matches": [
@@ -25,8 +24,7 @@
       "js": [
         "scripts/storage.js",
         "scripts/cats.js"
-      ],
-      "run_at": "document_idle"
+      ]
     }
   ]
 }
