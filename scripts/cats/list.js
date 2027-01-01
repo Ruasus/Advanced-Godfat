@@ -3,9 +3,7 @@
 
   /**
    * Persist category selections submitted by the category list form.
-
    * @param {*} form
-
    * @returns {*}
    */
   function setupList(form) {
