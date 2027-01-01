@@ -1,4 +1,8 @@
 (() => {
+  const {godfat} = AG;
+  const HASH_KEY = "ag-hash";
+  const listeners = [];
+
   function report(error) {
     console.error("Advanced Godfat:", error);
   }
@@ -48,8 +52,12 @@
     };
   }
 
+  function encodeCapped(owned, capped) {
+    return godfat.encode([...capped].filter(id => owned.has(id)));
+  }
+
   function saveCapped(owned, capped) {
-    saveHash({c: godfat.encode([...capped].filter(id => owned.has(id)))});
+    saveHash({c: encodeCapped(owned, capped)});
   }
 
   function saveCats({owned, capped}) {
@@ -66,7 +74,7 @@
     const url = new URL(location.href);
     url.pathname = "/tracks";
     godfat.setParam(url, "o", godfat.encode(owned));
-    url.hash = formatHash({...parseHash(url.hash), c: godfat.encode([...capped].filter(id => owned.has(id)))});
+    url.hash = formatHash({...parseHash(url.hash), c: encodeCapped(owned, capped)});
     return url.href;
   }
 
@@ -134,10 +142,7 @@
     history.replaceState(history.state, "", url);
   }
 
-  const {godfat} = AG;
-  const HASH_KEY = "ag-hash";
   restoreHash();
-  const listeners = [];
   const servedOwned = getOwned();
   for (const type of ["pointerdown", "click"])
     document.addEventListener(type, carryLink, true);
@@ -145,9 +150,6 @@
   for (const type of ["change", "submit"])
     document.addEventListener(type, carryForms, true);
   carryForms();
-  window.addEventListener("hashchange", () => {
-    notify();
-  });
-  globalThis.AG ??= {};
+  window.addEventListener("hashchange", notify);
   AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, report};
 })();
