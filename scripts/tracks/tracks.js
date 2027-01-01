@@ -10,9 +10,16 @@
   let frame;
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
 
+  // A banner day starts at 11:00 local time.
+  function gameDay() {
+    const now = new Date();
+    now.setHours(now.getHours() - 11);
+    return now.toLocaleDateString("sv");
+  }
+
   function draw() {
     tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
-      today: new Date().toLocaleDateString("sv"),
+      today: gameDay(),
       count: Number(document.getElementById("count_input").defaultValue)
     });
     tracksTable.markStatus(table, shown.cats);
@@ -50,7 +57,7 @@
   }
 
   function syncBanners() {
-    const today = new Date().toLocaleDateString("sv");
+    const today = gameDay();
     const ids = store.loadBannerIds();
     const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
