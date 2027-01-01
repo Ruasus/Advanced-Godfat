@@ -19,9 +19,9 @@
       godfat.setParam(target, "pick", pick);
       response = await fetch(target, {signal});
     }
-    if (!response.ok)
-      throw new Error("HTTP " + response.status + ": " + url);
-    return new DOMParser().parseFromString(await response.text(), "text/html");
+    if (response.ok)
+      return new DOMParser().parseFromString(await response.text(), "text/html");
+    throw new Error("HTTP " + response.status + ": " + url);
   }
 
   /**
