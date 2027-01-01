@@ -2,7 +2,7 @@
   const {store, godfat} = AG;
 
   const listForm = document.querySelector('input[name="c"]')?.form;
-  if (listForm && !document.querySelector(".ag-detail"))
+  if (listForm && !document.querySelector(".ag-detail")) {
     listForm.addEventListener("formdata", ({formData}) => {
       const nextOwned = godfat.decode(formData.get("o") ?? "");
       for (const id of godfat.decode(formData.get("c") ?? ""))
@@ -13,4 +13,5 @@
     });
     for (const type of ["change", "submit"])
       listForm.addEventListener(type, () => new FormData(listForm), true);
+  }
 })();
