@@ -81,6 +81,7 @@
 }
 
 .ag-table td > div[data-position] .track_avatar_wrap {
+  /* avatar height + 24px gap */
   min-height: calc(3.5rem + 24px);
 }
 
