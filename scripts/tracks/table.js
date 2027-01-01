@@ -57,11 +57,8 @@
         const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");
         if (banner.cells.has(rerollMarker))
           cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
-        cell.removeAttribute("id");
         if (!column && !suffix)
           cell.id = "N" + index + track;
-        cell.colSpan = 1;
-        cell.classList.remove("ag-banner-end", "ag-merged");
         const key = cellKey(cell);
         if (key === previousKey) {
           previous.colSpan++;
@@ -117,6 +114,5 @@
       }
   }
 
-  globalThis.AG ??= {};
   AG.tracksTable = {create, compareBanners, render, alignAvatars, markStatus};
 })();
