@@ -21,24 +21,6 @@
   }
 
   /**
-   * Create and display a toast notification element.
-   * @param {*} id
-   * @returns {*}
-   */
-  function create(id) {
-    const node = Object.assign(document.createElement("div"), {className: "ag-toast"});
-    node.append(document.createElement("span"), Object.assign(document.createElement("button"), {type: "button", title: "Close", textContent: "✕"}));
-    node.onmouseenter = () => node.timer?.pause();
-    node.onmouseleave = () => node.timer?.play();
-    toasts.set(id, node);
-    if (!container.isConnected)
-      document.body.append(container);
-    shift(() => container.append(node), "ease-out");
-    node.animate({transform: [OFFSCREEN, "none"], opacity: [0, 1]}, {duration: DURATION, delay: container.childElementCount > 1 ? DURATION : 0, easing: "ease-out", fill: "backwards"});
-    return node;
-  }
-
-  /**
    * Display a toast message and optionally attach a cancellation action.
    * @param {*} id
    * @param {*} text
@@ -46,7 +28,18 @@
    * @returns {*}
    */
   function show(id, text, cancel) {
-    const node = toasts.get(id) ?? create(id);
+    let node = toasts.get(id);
+    if (!node) {
+      node = Object.assign(document.createElement("div"), {className: "ag-toast"});
+      node.append(document.createElement("span"), Object.assign(document.createElement("button"), {type: "button", title: "Close", textContent: "✕"}));
+      node.onmouseenter = () => node.timer?.pause();
+      node.onmouseleave = () => node.timer?.play();
+      toasts.set(id, node);
+      if (!container.isConnected)
+        document.body.append(container);
+      shift(() => container.append(node), "ease-out");
+      node.animate({transform: [OFFSCREEN, "none"], opacity: [0, 1]}, {duration: DURATION, delay: container.childElementCount > 1 ? DURATION : 0, easing: "ease-out", fill: "backwards"});
+    }
     node.firstChild.textContent = text;
     node.lastChild.onclick = () => {
       close(id);
