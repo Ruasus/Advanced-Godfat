@@ -19,7 +19,13 @@
     tracksTable.alignAvatars(table);
   }
 
-  async function refresh() {
+  function show() {
+    if (!table.isConnected)
+      bannerSelect.closest(".form").after(table);
+    draw();
+  }
+
+  function refresh() {
     const request = ++latestRefresh;
     try {
       const cats = store.loadCats();
@@ -29,17 +35,17 @@
       if (!banners.length)
         table.remove();
       const pages = [];
-      await Promise.allSettled(loader.loadPages(banners).map(async page => {
-        pages.push(await page);
-        if (request !== latestRefresh)
-          return;
-        shown = {pages, cats};
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(show);
-      }));
+      for (const page of loader.loadPages(banners))
+        page.then(loaded => {
+          pages.push(loaded);
+          if (request !== latestRefresh)
+            return;
+          shown = {pages, cats};
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(show);
+        }, () => {}); // load errors are reported by the loader
     } catch (error) {
-      if (request === latestRefresh)
-        store.report(error);
+      store.report(error);
     }
   }
 
