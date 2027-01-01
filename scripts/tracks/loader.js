@@ -27,13 +27,17 @@
         godfat.setParam(url, "banner", "");
         godfat.setParam(url, "event", id);
         const pick = url.searchParams.get("pick");
-        let response = await fetch(url, {signal: controller.signal});
-        if (pick && response.redirected && new URL(response.url).searchParams.get("pick") !== pick) {
-          const target = new URL(response.url);
-          godfat.setParam(target, "pick", pick);
-          response = await fetch(target, {signal: controller.signal});
-        }
-        const page = (response.ok ? new DOMParser().parseFromString(await response.text(), "text/html") : Promise.reject(new Error("HTTP " + response.status + ": " + url))).then(AG.tracksParser.parsePage);
+        const page = (async () => {
+          let response = await fetch(url, {signal: controller.signal});
+          if (pick && response.redirected && new URL(response.url).searchParams.get("pick") !== pick) {
+            const target = new URL(response.url);
+            godfat.setParam(target, "pick", pick);
+            response = await fetch(target, {signal: controller.signal});
+          }
+          if (response.ok)
+            return new DOMParser().parseFromString(await response.text(), "text/html");
+          throw new Error("HTTP " + response.status + ": " + url);
+        })().then(AG.tracksParser.parsePage);
         AG.toasts.show(id, "Loading banner: " + name, () => {
           controller.abort();
           state.cache.delete(id);
