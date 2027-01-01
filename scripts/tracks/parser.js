@@ -11,9 +11,7 @@
 
   /**
    * Extract track cells and metadata from a fetched banner document.
-
    * @param {*} doc
-
    * @returns {*}
    */
   function parsePage(doc) {
