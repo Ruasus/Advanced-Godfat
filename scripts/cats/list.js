@@ -1,4 +1,6 @@
 (() => {
+  const {store, godfat} = AG;
+
   function setupList(form) {
     form.addEventListener("formdata", ({formData}) => {
       const nextOwned = godfat.decode(formData.get("o") ?? "");
@@ -12,8 +14,7 @@
       form.addEventListener(type, () => new FormData(form), true);
   }
 
-  const {store, godfat} = AG;
   const listForm = document.querySelector('input[name="c"]')?.form;
-  if (!(/^\/cats\/\d+/.test(location.pathname) && document.querySelector('input[name="exclude_talents"]:not([type="hidden"])')) && listForm)
+  if (listForm && !document.querySelector(".ag-detail"))
     setupList(listForm);
 })();
