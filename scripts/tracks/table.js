@@ -14,7 +14,6 @@
 
   /**
    * Create the extension tracks table.
-
    * @returns {*}
    */
   function create() {
@@ -23,11 +22,8 @@
 
   /**
    * Sort banners by rarity counts, then by ID.
-
    * @param {*} a
-
    * @param {*} b
-
    * @returns {*}
    */
   function compareBanners(a, b) {
@@ -36,9 +32,7 @@
 
   /**
    * Build a comparison key for determining whether adjacent cells can merge.
-
    * @param {*} cell
-
    * @returns {*}
    */
   function cellKey(cell) {
@@ -51,13 +45,9 @@
 
   /**
    * Clone a source cell into a new element and mark its track position.
-
    * @param {*} source
-
    * @param {*} tag
-
    * @param {*} marker
-
    * @returns {*}
    */
   function copyCell(source, tag, marker) {
@@ -69,13 +59,9 @@
 
   /**
    * Render the tracks table header and banner headings.
-
    * @param {*} banners
-
    * @param {*} lanes
-
    * @param {*} today
-
    * @returns {*}
    */
   function renderHead(banners, lanes, today) {
@@ -97,11 +83,8 @@
 
   /**
    * Render one numbered row across all track lanes.
-
    * @param {*} index
-
    * @param {*} lanes
-
    * @returns {*}
    */
   function renderRow(index, lanes) {
@@ -135,15 +118,10 @@
 
   /**
    * Render all banner lanes and rows into the tracks table.
-
    * @param {*} table
-
    * @param {*} banners
-
    * @param {*} options
-
    * @param {*} count
-
    * @returns {*}
    */
   function render(table, banners, {today, count}) {
@@ -154,9 +132,7 @@
 
   /**
    * Align avatar wrappers to the widest matching merged cell.
-
    * @param {*} table
-
    * @returns {*}
    */
   function alignAvatars(table) {
@@ -177,13 +153,9 @@
 
   /**
    * Add category ownership controls and update category links.
-
    * @param {*} table
-
    * @param {*} options
-
    * @param {*} capped
-
    * @returns {*}
    */
   function markStatus(table, {owned, capped}) {
