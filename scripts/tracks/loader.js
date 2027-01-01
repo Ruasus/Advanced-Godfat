@@ -2,13 +2,10 @@
   const {godfat} = AG;
 
   /**
-
    * Create a banner-page loader with a per-query cache.
 
    * @returns {*}
-
    */
-
   function createLoader() {
     const cache = new Map();
     let cacheKey;
