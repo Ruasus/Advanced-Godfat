@@ -75,7 +75,7 @@
           shown = {pages, cats};
           cancelAnimationFrame(frame);
           frame = requestAnimationFrame(show);
-        }, () => {}); // load errors are reported by the loader
+        }, () => {});
     } catch (error) {
       store.report(error);
     }
