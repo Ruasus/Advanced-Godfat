@@ -1,6 +1,20 @@
 (() => {
   const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+  /**
+
+   * Set or remove a URL parameter while preserving the existing pick parameter.
+
+   * @param {*} url
+
+   * @param {*} name
+
+   * @param {*} value
+
+   * @returns {*}
+
+   */
+
   function setParam(url, name, value) {
     const pick = name === "pick" ? null : url.searchParams.get("pick");
     url.searchParams.delete("pick");
@@ -11,6 +25,16 @@
     if (pick)
       url.searchParams.set("pick", pick);
   }
+
+  /**
+
+   * Encode category IDs as a compact base-62 bitset.
+
+   * @param {*} ids
+
+   * @returns {*}
+
+   */
 
   function encode(ids) {
     let bits = 0n;
@@ -23,6 +47,16 @@
       value = DIGITS[Number(bits % 62n)] + value;
     return value.padStart(2, "0");
   }
+
+  /**
+
+   * Decode a compact base-62 bitset into category IDs.
+
+   * @param {*} value
+
+   * @returns {*}
+
+   */
 
   function decode(value) {
     const ids = new Set();
