@@ -50,7 +50,6 @@
           }, error => {
             if (state.cache.get(id) !== page)
               return;
-            state.cache.delete(id);
             AG.store.report(error);
             AG.toasts.show(id, "Failed to load banner: " + name);
           });
