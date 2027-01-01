@@ -126,16 +126,21 @@
 }
 
 .ag-toast {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
   width: 300px;
   padding: 16px;
   border-radius: 8px;
   background: #2e3440;
   color: #fff;
-  animation: ag-slide-in 0.2s ease-out;
 }
 
-@keyframes ag-slide-in {
-  from {
-    transform: translateX(calc(100% + 16px));
-  }
+.ag-toast button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
