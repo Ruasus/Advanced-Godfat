@@ -6,7 +6,7 @@
   const table = tracksTable.create();
   const addOption = new Option("+ Add banner…", "");
   const loader = AG.tracksLoader.createLoader();
-  const pendingBanners = new Set();
+  const pendingBanners = new Map();
   let latestRefresh = 0;
   let frame;
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
@@ -43,12 +43,12 @@
       const ids = store.loadBannerIds();
       const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
       const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
-      const bannerMap = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
+      const bannerMap = new Map([...Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)), ...pendingBanners]);
       for (const option of bannerSelect.options) {
         if (option === addOption)
           continue;
         const gachaId = store.gachaId(option.value);
-        option.hidden = ids.has(gachaId);
+        option.hidden = ids.has(gachaId) || pendingBanners.has(gachaId);
         if (!option.hidden)
           continue;
         const banner = AG.tracksParser.parseBannerOption(option);
@@ -66,10 +66,11 @@
       for (const [index, page] of loader.loadPages(banners).entries()) {
         const banner = banners[index];
         page.then(loaded => {
+          if (pendingBanners.delete(store.gachaId(banner.id)))
+            store.addBanner(banner.id);
           pages.push(loaded);
           if (request !== latestRefresh)
             return;
-          pendingBanners.delete(banner.id);
           shown = {pages, cats};
           cancelAnimationFrame(frame);
           frame = requestAnimationFrame(() => {
@@ -82,15 +83,12 @@
             tracksTable.markStatus(table, shown.cats);
             tracksTable.alignAvatars(table);
           });
-        }, () => {
-          if (!store.loadBannerIds().has(store.gachaId(banner.id))) {
-            pendingBanners.delete(banner.id);
+        }, error => {
+          if (!pendingBanners.delete(store.gachaId(banner.id)))
             return;
-          }
-          if (request !== latestRefresh || !pendingBanners.delete(banner.id))
-            return;
-          store.removeBanner(banner.id);
-          AG.toasts.show(banner.id, "Failed to load banner: " + banner.name);
+          refresh();
+          if (error.name !== "AbortError")
+            AG.toasts.show(banner.id, "Failed to load banner: " + banner.name);
         });
       }
     } catch (error) {
@@ -145,9 +143,10 @@
       if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
         return;
       event.stopPropagation();
-      pendingBanners.add(bannerSelect.value);
-      store.addBanner(bannerSelect.value);
+      const banner = AG.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]);
+      pendingBanners.set(store.gachaId(banner.id), banner);
       bannerSelect.value = "";
+      refresh();
     }, true);
   }
 
