@@ -1,4 +1,5 @@
 (() => {
+  const {store} = AG;
   function makeButton() {
     const button = document.createElement("button");
     button.type = "button";
@@ -7,6 +8,7 @@
 
   function setupDetail(id, excludeTalentsInput) {
     const row = document.createElement("div");
+    row.className = "ag-detail";
     const ownedButton = makeButton();
     const cappedButton = makeButton();
     row.append(ownedButton, " ", cappedButton, " ");
@@ -40,8 +42,6 @@
     cappedButton.addEventListener("click", () => goTracks("capped"));
     refresh();
   }
-
-  const {store} = AG;
 
   const detail = location.pathname.match(/^\/cats\/(\d+)/);
   const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
