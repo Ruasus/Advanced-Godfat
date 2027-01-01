@@ -1,6 +1,10 @@
 (() => {
+  const {godfat} = AG;
+
   function createLoader() {
     const cache = new Map();
+    const toasts = new Map();
+    const container = Object.assign(document.createElement("div"), {className: "ag-toasts"});
     let cacheKey;
     async function fetchDocument(id) {
       const url = new URL(location.href);
@@ -18,6 +22,31 @@
         throw new Error("HTTP " + response.status + ": " + url);
       return new DOMParser().parseFromString(await response.text(), "text/html");
     }
+    function showToast(id, text) {
+      if (!toasts.has(id))
+        toasts.set(id, document.createElement("div"));
+      const toast = Object.assign(toasts.get(id), {className: "ag-toast", textContent: text, onclick: null});
+      if (!container.isConnected)
+        document.body.append(container);
+      if (!toast.isConnected)
+        container.append(toast);
+      return toast;
+    }
+    function loadPage({id, name}) {
+      const toast = showToast(id, "Loading banner: " + name);
+      const page = fetchDocument(id).then(AG.tracksParser.parsePage);
+      page.then(() => {
+        if (cache.get(id) === page)
+          toast.remove();
+      }, error => {
+        AG.store.report(error);
+        if (cache.get(id) !== page)
+          return;
+        cache.delete(id);
+        showToast(id, "Failed to load banner: " + name + " ✕").onclick = () => toast.remove();
+      });
+      return page;
+    }
     function loadPages(banners) {
       const url = new URL(location.href);
       godfat.setParam(url, "o", "");
@@ -28,22 +57,19 @@
       for (const id of cache.keys())
         if (!banners.some(banner => banner.id === id))
           cache.delete(id);
-      return Promise.all(banners.map(banner => {
-        if (!cache.has(banner.id)) {
-          const page = fetchDocument(banner.id).then(doc => AG.tracksParser.parsePage(doc));
-          cache.set(banner.id, page);
-          page.catch(() => {
-            if (cache.get(banner.id) === page)
-              cache.delete(banner.id);
-          });
+      for (const [id, toast] of toasts)
+        if (!banners.some(banner => banner.id === id)) {
+          toast.remove();
+          toasts.delete(id);
         }
+      return banners.map(banner => {
+        if (!cache.has(banner.id))
+          cache.set(banner.id, loadPage(banner));
         return cache.get(banner.id).then(page => ({...banner, ...page}));
-      }));
+      });
     }
     return {loadPages};
   }
 
-  const {godfat} = AG;
-  globalThis.AG ??= {};
   AG.tracksLoader = {createLoader};
 })();
