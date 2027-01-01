@@ -10,7 +10,7 @@
   }
 
   function compareBanners(a, b) {
-    return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0) || a.id.localeCompare(b.id);
   }
 
   function cellKey(cell) {
