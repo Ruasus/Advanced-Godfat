@@ -76,7 +76,7 @@
           const marker = (index + 1) + track + suffix;
           const source = banner.cells.get(marker);
           const cell = source ? copyCell(source, "td", marker) : element("td");
-          const rerollMarker = marker.replace(/^\d+[AB]/, "const rerollMarker = marker.replace(/^\d+[AB]/, "    table.replaceChildren(renderHead(banners, lanes, today), element("tbody", {}, ...Array.from({length: count}, (_, index) => renderRow(index + 1, lanes))));R");R");
+          const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");R");R");
           if (banner.cells.has(rerollMarker))
             cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
           if (!column && !suffix)
