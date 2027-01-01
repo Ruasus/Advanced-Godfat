@@ -1,7 +1,18 @@
 (() => {
   const {store} = AG;
 
-      /**
+    /**
+   * Creates a button element for category actions.
+   *
+   * @return the button element
+   */
+  function makeButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    return button;
+  }
+
+    /**
    * Updates category ownership and cap status, then navigates to the tracks page.
    *
    * @param id the category ID
