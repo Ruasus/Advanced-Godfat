@@ -10,15 +10,12 @@
   }
 
   /**
-
    * Extract track cells and metadata from a fetched banner document.
 
    * @param {*} doc
 
    * @returns {*}
-
    */
-
   function parsePage(doc) {
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").match(/pick\('([^']+)'/)[1], cell]));
     return {
