@@ -1,6 +1,12 @@
 (() => {
   const {godfat} = AG;
 
+  /**
+   * Fetch and parse a banner page document.
+   * @param {*} id
+   * @param {*} signal
+   * @returns {*}
+   */
   async function fetchDocument(id, signal) {
     const url = new URL(location.href);
     godfat.setParam(url, "o", "");
@@ -18,6 +24,12 @@
     throw new Error("HTTP " + response.status + ": " + url);
   }
 
+  /**
+   * Load one banner page and report its loading state.
+   * @param {*} banner
+   * @param {*} cache
+   * @returns {*}
+   */
   function loadPage({id, name}, cache) {
     const controller = new AbortController();
     const page = fetchDocument(id, controller.signal).then(AG.tracksParser.parsePage);
@@ -39,6 +51,12 @@
     return page;
   }
 
+  /**
+   * Load selected banner pages, reusing cached requests where possible.
+   * @param {*} banners
+   * @param {*} state
+   * @returns {*}
+   */
   function loadPages(banners, state) {
     const url = new URL(location.href);
     godfat.setParam(url, "o", "");
@@ -57,6 +75,10 @@
     });
   }
 
+  /**
+   * Create a banner-page loader with a per-query cache.
+   * @returns {*}
+   */
   function createLoader() {
     const state = {cache: new Map(), key: null};
     return {loadPages: banners => loadPages(banners, state)};
