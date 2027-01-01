@@ -37,7 +37,7 @@
       tracks.append(element("th", {colSpan: laneBanners.length, textContent: suffix ? "[G] " + track : track}));
       for (const banner of laneBanners) {
         const [start, end] = banner.date.split(" ~ ");
-        names.append(element("th", {title: banner.id, className: "ag-banner position ag-" + (today < start ? "future" : today > end ? "past" : "active"), style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"}, element("div", {className: "ag-banner-date"}, element("a", {href: "#", title: "Remove banner", textContent: "✕"}), " " + banner.date), banner.name));
+        names.append(element("th", {title: banner.id, className: "ag-banner position ag-" + (today < start ? "future" : today >= end ? "past" : "active"), style: "--major: hsl(" + banners.indexOf(banner) * 300 / Math.max(banners.length - 1, 1) + " 100% 87.5%)"}, element("div", {className: "ag-banner-date"}, element("a", {href: "#", title: "Remove banner", textContent: "✕"}), " " + banner.date), banner.name));
       }
       tracks.lastChild.classList.add("ag-banner-end");
       names.lastChild.classList.add("ag-banner-end");
