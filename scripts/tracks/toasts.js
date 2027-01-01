@@ -4,7 +4,7 @@
   const toasts = new Map();
   const container = Object.assign(document.createElement("div"), {className: "ag-toasts"});
 
-    /**
+  /**
    * Animates the vertical movement of existing toast notifications.
    *
    * @param change the DOM update to perform
@@ -20,7 +20,7 @@
     }
   }
 
-    /**
+  /**
    * Displays a toast message and optionally attaches a cancellation action.
    *
    * @param id the toast identifier
@@ -54,7 +54,7 @@
     }
   }
 
-    /**
+  /**
    * Cancels and clears a toast's auto-close timer.
    *
    * @param node the toast element
@@ -64,7 +64,7 @@
     node.timer = null;
   }
 
-    /**
+  /**
    * Closes and removes a toast notification.
    *
    * @param id the toast identifier
@@ -78,7 +78,7 @@
     node.animate({transform: ["none", OFFSCREEN], opacity: [1, 0]}, {duration: DURATION, easing: "ease-in", fill: "forwards"}).onfinish = () => shift(() => node.remove(), "ease-in");
   }
 
-    /**
+  /**
    * Closes toast notifications whose IDs are not in the supplied list.
    *
    * @param ids the toast identifiers to keep
