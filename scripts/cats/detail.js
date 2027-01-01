@@ -35,13 +35,10 @@
     location.assign(store.tracksUrl(cats));
   }
 
-  /**
-   * Attach ownership and cap actions to a category detail page.
-   * @param {*} id
-   * @param {*} excludeTalentsInput
-   * @returns {*}
-   */
-  function setupDetail(id, excludeTalentsInput) {
+  const detail = location.pathname.match(/^\/cats\/(\d+)/);
+  const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
+  if (detail && excludeTalentsInput) {
+    const id = Number(detail[1]);
     const row = document.createElement("div");
     row.className = "ag-detail";
     const ownedButton = makeButton();
@@ -54,9 +51,4 @@
     ownedButton.textContent = owned.has(id) ? "Unown and to tracks" : "Own and to tracks";
     cappedButton.textContent = capped.has(id) ? "Uncap and to tracks" : "Cap and to tracks";
   }
-
-  const detail = location.pathname.match(/^\/cats\/(\d+)/);
-  const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
-  if (detail && excludeTalentsInput)
-    setupDetail(Number(detail[1]), excludeTalentsInput);
 })();
