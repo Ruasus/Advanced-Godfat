@@ -3,7 +3,7 @@
   const HASH_KEY = "ag-hash";
   const listeners = [];
 
-    /**
+  /**
    * Reports an extension error in the console.
    *
    * @param error the error to report
@@ -12,7 +12,7 @@
     console.error("Advanced Godfat:", error);
   }
 
-    /**
+  /**
    * Parses the extension state from a URL hash.
    *
    * @param hash the URL hash to parse
@@ -31,7 +31,7 @@
     return {anchor, c: params.get("c") ?? "", b: params.get("b") ?? ""};
   }
 
-    /**
+  /**
    * Serializes extension state into a URL hash.
    *
    * @param options the anchor, category IDs, and banner IDs to serialize
@@ -41,7 +41,7 @@
     return [anchor, c && "c=" + c, b && "b=" + b].filter(Boolean).join("&");
   }
 
-    /**
+  /**
    * Reads the owned-category bitset from the current URL.
    *
    * @return the encoded owned-category IDs
@@ -50,7 +50,7 @@
     return new URL(location.href).searchParams.get("o") ?? "";
   }
 
-    /**
+  /**
    * Synchronizes carried forms and notifies registered listeners.
    */
   function notify() {
@@ -59,7 +59,7 @@
       callback();
   }
 
-    /**
+  /**
    * Merges changes into the current extension hash and saves it.
    *
    * @param changes the hash properties to update
@@ -71,7 +71,7 @@
     notify();
   }
 
-    /**
+  /**
    * Loads owned and capped category IDs from the current URL.
    *
    * @return the owned and capped category ID sets
@@ -83,7 +83,7 @@
     };
   }
 
-    /**
+  /**
    * Encodes capped category IDs that are also owned.
    *
    * @param owned the owned category IDs
@@ -94,7 +94,7 @@
     return godfat.encode([...capped].filter(id => owned.has(id)));
   }
 
-    /**
+  /**
    * Saves capped categories in the URL hash.
    *
    * @param owned the owned category IDs
@@ -104,7 +104,7 @@
     saveHash({c: encodeCapped(owned, capped)});
   }
 
-    /**
+  /**
    * Saves owned and capped category state to the current URL.
    *
    * @param options the owned and capped category ID sets
@@ -119,7 +119,7 @@
     saveCapped(owned, capped);
   }
 
-    /**
+  /**
    * Builds the tracks-page URL with the supplied category state.
    *
    * @param options the owned and capped category ID sets
@@ -133,7 +133,7 @@
     return url.href;
   }
 
-    /**
+  /**
    * Extracts the numeric gacha ID from an event ID.
    *
    * @param eventId the event ID
@@ -143,7 +143,7 @@
     return Number(eventId.split("_").pop());
   }
 
-    /**
+  /**
    * Loads selected banner IDs from the URL hash.
    *
    * @return the selected banner IDs
@@ -152,7 +152,7 @@
     return godfat.decode(parseHash(location.hash).b);
   }
 
-    /**
+  /**
    * Saves selected banner IDs in the URL hash.
    *
    * @param ids the banner IDs to save
@@ -161,7 +161,7 @@
     saveHash({b: godfat.encode(ids)});
   }
 
-    /**
+  /**
    * Adds a banner to the selected banner IDs.
    *
    * @param eventId the event ID of the banner to add
@@ -170,7 +170,7 @@
     saveBannerIds(loadBannerIds().add(gachaId(eventId)));
   }
 
-    /**
+  /**
    * Removes a banner from the selected banner IDs.
    *
    * @param eventId the event ID of the banner to remove
@@ -181,7 +181,7 @@
     saveBannerIds(ids);
   }
 
-    /**
+  /**
    * Registers a callback for extension state changes.
    *
    * @param callback the callback to invoke when the state changes
@@ -190,7 +190,7 @@
     listeners.push(callback);
   }
 
-    /**
+  /**
    * Adds the current extension state to a navigation URL.
    *
    * @param target the navigation URL to update
@@ -205,7 +205,7 @@
     return url.href;
   }
 
-    /**
+  /**
    * Updates GET forms so navigation preserves extension state.
    */
   function carryForms() {
@@ -214,29 +214,37 @@
         form.action = carry(form.getAttribute("action") || location.pathname);
   }
 
-  const saved = sessionStorage.getItem(HASH_KEY);
-  if (saved !== null) {
-    sessionStorage.removeItem(HASH_KEY);
-    const url = new URL(location.href);
-    const now = parseHash(url.hash);
-    const old = parseHash(saved);
-    url.hash = formatHash({anchor: now.anchor, c: now.c || old.c, b: now.b || old.b});
-    history.replaceState(history.state, "", url);
-  }
   const servedOwned = getOwned();
-  for (const type of ["pointerdown", "click"])
-    document.addEventListener(type, ({target}) => {
-      const link = target.closest?.("a[href]");
-      if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
-        link.href = carry(link.href);
+
+  /**
+   * Restores extension state and registers navigation listeners.
+   */
+  function setupNavigation() {
+    const saved = sessionStorage.getItem(HASH_KEY);
+    if (saved !== null) {
+      sessionStorage.removeItem(HASH_KEY);
+      const url = new URL(location.href);
+      const now = parseHash(url.hash);
+      const old = parseHash(saved);
+      url.hash = formatHash({anchor: now.anchor, c: now.c || old.c, b: now.b || old.b});
+      history.replaceState(history.state, "", url);
+    }
+    for (const type of ["pointerdown", "click"])
+      document.addEventListener(type, ({target}) => {
+        const link = target.closest?.("a[href]");
+        if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
+          link.href = carry(link.href);
+      }, true);
+    document.addEventListener("change", ({target}) => {
+      if (target.id === "event_select" && ["next_page", "prev_page"].includes(target.value))
+        sessionStorage.setItem(HASH_KEY, location.hash);
     }, true);
-  document.addEventListener("change", ({target}) => {
-    if (target.id === "event_select" && ["next_page", "prev_page"].includes(target.value))
-      sessionStorage.setItem(HASH_KEY, location.hash);
-  }, true);
-  for (const type of ["change", "submit"])
-    document.addEventListener(type, carryForms, true);
-  carryForms();
-  window.addEventListener("hashchange", notify);
+    for (const type of ["change", "submit"])
+      document.addEventListener(type, carryForms, true);
+    carryForms();
+    window.addEventListener("hashchange", notify);
+  }
+
+  setupNavigation();
   AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, report};
 })();
