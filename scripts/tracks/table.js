@@ -31,19 +31,6 @@
   }
 
   /**
-   * Build a comparison key for determining whether adjacent cells can merge.
-   * @param {*} cell
-   * @returns {*}
-   */
-  function cellKey(cell) {
-    return [
-      ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
-      ...[...cell.querySelectorAll('a[href*="/cats/"]')].map(link => link.pathname),
-      cell.textContent.replace(/\s+/g, " ").trim()
-    ].join("|");
-  }
-
-  /**
    * Clone a source cell into a new element and mark its track position.
    * @param {*} source
    * @param {*} tag
@@ -101,7 +88,11 @@
           cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
         if (!column && !suffix)
           cell.id = "N" + index + track;
-        const key = cellKey(cell);
+        const key = [
+          ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
+          ...[...cell.querySelectorAll('a[href*="/cats/"]')].map(link => link.pathname),
+          cell.textContent.replace(/\s+/g, " ").trim()
+        ].join("|");
         if (key === previousKey) {
           previous.colSpan++;
           previous.classList.add("ag-merged");
