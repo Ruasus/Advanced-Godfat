@@ -11,11 +11,23 @@
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
 
   // A banner day starts at 11:00 local time.
+  /**
+   * Return the current game day, which rolls over at 11:00 local time.
+   * @returns {*}
+   */
   function gameDay() {
     const now = new Date();
     now.setHours(now.getHours() - 11);
     return now.toLocaleDateString("sv");
   }
+
+  /**
+
+   * Render the current banner pages and category status into the table.
+
+   * @returns {*}
+
+   */
 
   function draw() {
     tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
@@ -26,11 +38,27 @@
     tracksTable.alignAvatars(table);
   }
 
+  /**
+
+   * Attach the tracks table to the page and render it.
+
+   * @returns {*}
+
+   */
+
   function show() {
     if (!table.isConnected)
       bannerSelect.closest(".form").after(table);
     draw();
   }
+
+  /**
+
+   * Reload selected banners and schedule a table refresh.
+
+   * @returns {*}
+
+   */
 
   function refresh() {
     const request = ++latestRefresh;
@@ -56,6 +84,14 @@
     }
   }
 
+  /**
+
+   * Synchronize selected banners with the current page's available events.
+
+   * @returns {*}
+
+   */
+
   function syncBanners() {
     const today = gameDay();
     const ids = store.loadBannerIds();
@@ -79,6 +115,16 @@
     return [...banners.values()];
   }
 
+  /**
+
+   * Cycle a category between unowned, owned, and capped states.
+
+   * @param {*} id
+
+   * @returns {*}
+
+   */
+
   function cycleStatus(id) {
     const cats = store.loadCats();
     if (cats.capped.has(id)) {
@@ -90,6 +136,16 @@
       cats.owned.add(id);
     store.saveCats(cats);
   }
+
+  /**
+
+   * Handle selection of a banner from the event selector.
+
+   * @param {*} event
+
+   * @returns {*}
+
+   */
 
   function onBannerChange(event) {
     if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
