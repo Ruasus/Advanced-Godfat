@@ -52,35 +52,36 @@
   }
 
   /**
+   * Load selected banner pages, reusing cached requests where possible.
+   * @param {*} banners
+   * @param {*} state
+   * @returns {*}
+   */
+  function loadPages(banners, state) {
+    const url = new URL(location.href);
+    godfat.setParam(url, "o", "");
+    if (url.search !== state.key) {
+      state.cache.clear();
+      state.key = url.search;
+    }
+    for (const id of state.cache.keys())
+      if (!banners.some(banner => banner.id === id))
+        state.cache.delete(id);
+    AG.toasts.keep(banners.map(banner => banner.id));
+    return banners.map(banner => {
+      if (!state.cache.has(banner.id))
+        state.cache.set(banner.id, loadPage(banner, state.cache));
+      return state.cache.get(banner.id).then(page => ({...banner, ...page}));
+    });
+  }
+
+  /**
    * Create a banner-page loader with a per-query cache.
    * @returns {*}
    */
   function createLoader() {
-    const cache = new Map();
-    let cacheKey;
-    /**
-     * Load selected banner pages, reusing cached requests where possible.
-     * @param {*} banners
-     * @returns {*}
-     */
-    function loadPages(banners) {
-      const url = new URL(location.href);
-      godfat.setParam(url, "o", "");
-      if (url.search !== cacheKey) {
-        cache.clear();
-        cacheKey = url.search;
-      }
-      for (const id of cache.keys())
-        if (!banners.some(banner => banner.id === id))
-          cache.delete(id);
-      AG.toasts.keep(banners.map(banner => banner.id));
-      return banners.map(banner => {
-        if (!cache.has(banner.id))
-          cache.set(banner.id, loadPage(banner, cache));
-        return cache.get(banner.id).then(page => ({...banner, ...page}));
-      });
-    }
-    return {loadPages};
+    const state = {cache: new Map(), key: null};
+    return {loadPages: banners => loadPages(banners, state)};
   }
 
   AG.tracksLoader = {createLoader};
