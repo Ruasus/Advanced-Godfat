@@ -42,7 +42,8 @@
           AG.toasts.show(id, "Loading banner: " + name, () => {
             controller.abort();
             state.cache.delete(id);
-            AG.store.removeBanner(id);
+            if (AG.store.loadBannerIds().has(AG.store.gachaId(id)))
+              AG.store.removeBanner(id);
           });
           page.then(() => {
             if (state.cache.get(id) === page)
