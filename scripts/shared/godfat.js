@@ -45,7 +45,7 @@
    */
   function decode(value) {
     const ids = new Set();
-    let bits = [...value].reduce((sum, char) => sum * 62n + BigInt(DIGITS.indexOf(char)), 0n);
+    let bits = [...value.replace(/[^0-9a-zA-Z]/g, "")].reduce((sum, char) => sum * 62n + BigInt(DIGITS.indexOf(char)), 0n);
     for (let id = 0; bits; id++, bits >>= 1n)
       if (bits & 1n)
         ids.add(id);
