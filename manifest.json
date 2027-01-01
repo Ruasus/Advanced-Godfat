@@ -15,6 +15,7 @@
         "scripts/shared/godfat.js",
         "scripts/shared/store.js",
         "scripts/tracks/parser.js",
+        "scripts/tracks/toasts.js",
         "scripts/tracks/loader.js",
         "scripts/tracks/table.js",
         "scripts/tracks/tracks.js"
