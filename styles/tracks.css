@@ -22,11 +22,15 @@
 }
 
 .ag-table th.ag-top {
-  border-width: 3px;
+  border-top-width: 3px;
+}
+
+.ag-table th.ag-top,
+.ag-table th.ag-no {
+  border-left-width: 3px;
 }
 
 .ag-table th.ag-no {
-  border-left-width: 3px;
   position: sticky;
   left: 0;
   z-index: 1;
