@@ -1,21 +1,11 @@
 (() => {
   const {store} = AG;
 
-  /**
-   * Create a button for the category detail actions.
-   * @returns {*}
-   */
-  function makeButton() {
-    const button = document.createElement("button");
-    button.type = "button";
-    return button;
-  }
-
-  /**
-   * Update category state and navigate to the tracks page.
-   * @param {*} id
-   * @param {*} action
-   * @returns {*}
+      /**
+   * Updates category ownership and cap status, then navigates to the tracks page.
+   *
+   * @param id the category ID
+   * @param action the category action to apply, either {@code "owned"} or {@code "capped"}
    */
   function goTracks(id, action) {
     const cats = store.loadCats();
