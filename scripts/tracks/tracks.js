@@ -84,11 +84,14 @@
             tracksTable.alignAvatars(table);
           });
         }, error => {
-          if (!pendingBanners.delete(store.gachaId(banner.id)))
+          if (request !== latestRefresh)
             return;
-          refresh();
-          if (error.name !== "AbortError")
-            AG.toasts.show(banner.id, "Failed to load banner: " + banner.name);
+          const id = store.gachaId(banner.id);
+          if (pendingBanners.get(id) === banner) {
+            pendingBanners.delete(id);
+            refresh();
+          } else if (store.loadBannerIds().has(id))
+            store.removeBanner(banner.id);
         });
       }
     } catch (error) {
