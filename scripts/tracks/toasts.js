@@ -23,9 +23,7 @@
 
   /**
    * Create and display a toast notification element.
-
    * @param {*} id
-
    * @returns {*}
    */
   function create(id) {
@@ -68,9 +66,7 @@
 
   /**
    * Cancel and clear a toast's auto-close timer.
-
    * @param {*} node
-
    * @returns {*}
    */
   function stopTimer(node) {
@@ -80,9 +76,7 @@
 
   /**
    * Close and remove a toast notification.
-
    * @param {*} id
-
    * @returns {*}
    */
   function close(id) {
@@ -96,9 +90,7 @@
 
   /**
    * Close toast notifications whose IDs are not in the supplied list.
-
    * @param {*} ids
-
    * @returns {*}
    */
   function keep(ids) {
