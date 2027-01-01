@@ -1,7 +1,7 @@
 (() => {
   const {godfat} = AG;
 
-    /**
+  /**
    * Creates a banner-page loader with a per-query request cache.
    *
    * @return the loader that loads selected banner pages
