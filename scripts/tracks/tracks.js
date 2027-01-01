@@ -1,4 +1,15 @@
 (() => {
+  const {store, tracksTable} = AG;
+  const bannerSelect = document.getElementById("event_select");
+  if (!bannerSelect)
+    return;
+  const table = tracksTable.create();
+  const addOption = new Option("+ Add banner…", "");
+  const loader = AG.tracksLoader.createLoader();
+  let latestRefresh = 0;
+  let frame;
+  let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
+
   function draw() {
     tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
       today: new Date().toISOString().slice(0, 10),
@@ -12,26 +23,27 @@
     const request = ++latestRefresh;
     try {
       const cats = store.loadCats();
-      const banners = selectedBanners();
+      const banners = syncBanners();
       document.querySelector(".table table")?.remove();
-      if (!banners.length) {
+      cancelAnimationFrame(frame);
+      if (!banners.length)
         table.remove();
-        return;
-      }
-      const pages = await loader.loadPages(banners);
-      if (request !== latestRefresh)
-        return;
-      shown = {pages, cats};
-      if (!table.isConnected)
-        bannerSelect.closest(".form").after(table);
-      draw();
+      const pages = [];
+      await Promise.allSettled(loader.loadPages(banners).map(async page => {
+        pages.push(await page);
+        if (request !== latestRefresh)
+          return;
+        shown = {pages, cats};
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(show);
+      }));
     } catch (error) {
       if (request === latestRefresh)
         store.report(error);
     }
   }
 
-  function selectedBanners() {
+  function syncBanners() {
     const today = new Date().toISOString().slice(0, 10);
     const ids = store.loadBannerIds();
     const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
@@ -74,15 +86,6 @@
     bannerSelect.value = "";
   }
 
-  const {store, tracksTable} = AG;
-  const bannerSelect = document.getElementById("event_select");
-  if (!bannerSelect)
-    return;
-  const table = tracksTable.create();
-  const addOption = new Option("+ Add banner…", "");
-  const loader = AG.tracksLoader.createLoader();
-  let latestRefresh = 0;
-  let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
   table.addEventListener("click", event => {
     const remove = event.target.closest(".ag-banner a");
     if (remove) {
@@ -98,9 +101,8 @@
     }
     const target = event.target.closest("[data-position]");
     if (target && !event.target.closest("a")) {
-      const position = target.dataset.position;
       const url = new URL(location.href);
-      AG.godfat.setParam(url, "pick", position);
+      AG.godfat.setParam(url, "pick", target.dataset.position);
       history.replaceState(history.state, "", url);
       refresh();
     }
