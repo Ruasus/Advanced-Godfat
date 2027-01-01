@@ -1,4 +1,6 @@
 (() => {
+  const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
   function setParam(url, name, value) {
     const pick = name === "pick" ? null : url.searchParams.get("pick");
     url.searchParams.delete("pick");
@@ -31,7 +33,6 @@
     return ids;
   }
 
-  const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
   globalThis.AG ??= {};
   AG.godfat = {setParam, encode, decode};
 })();
