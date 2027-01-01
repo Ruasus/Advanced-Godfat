@@ -50,16 +50,6 @@
   }
 
   /**
-   * Replace the current history entry and notify state listeners.
-   * @param {*} url
-   * @returns {*}
-   */
-  function replace(url) {
-    history.replaceState(history.state, "", url);
-    notify();
-  }
-
-  /**
    * Synchronize carried form state and notify registered listeners.
    * @returns {*}
    */
@@ -77,7 +67,8 @@
   function saveHash(changes) {
     const url = new URL(location.href);
     url.hash = formatHash({...parseHash(url.hash), ...changes});
-    replace(url);
+    history.replaceState(history.state, "", url);
+    notify();
   }
 
   /**
