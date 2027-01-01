@@ -22,8 +22,16 @@
   }
 
   /**
-   * Render the current banner pages and category status into the table.
+   * Get the end date from a banner date range.
+   * @param {*} banner
+   * @returns {*}
+   */
+  function endDate(banner) {
+    return banner.date.split(" ~ ")[1];
+  }
 
+  /**
+   * Render the current banner pages and category status into the table.
    * @returns {*}
    */
   function draw() {
@@ -37,7 +45,6 @@
 
   /**
    * Attach the tracks table to the page and render it.
-
    * @returns {*}
    */
   function show() {
@@ -48,7 +55,6 @@
 
   /**
    * Reload selected banners and schedule a table refresh.
-
    * @returns {*}
    */
   function refresh() {
@@ -77,7 +83,6 @@
 
   /**
    * Synchronize selected banners with the current page's available events.
-
    * @returns {*}
    */
   function syncBanners() {
@@ -86,12 +91,6 @@
     const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
     const banners = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
-    /**
-     * Get the end date from a banner date range.
-     * @param {*} banner
-     * @returns {*}
-     */
-    const end = banner => banner.date.split(" ~ ")[1];
     for (const option of bannerSelect.options) {
       if (option === addOption)
         continue;
@@ -101,7 +100,7 @@
         continue;
       const banner = AG.tracksParser.parseBannerOption(option);
       const current = banners.get(gachaId);
-      if (!current || current.id === banner.id || end(current) <= today && end(banner) > end(current))
+      if (!current || current.id === banner.id || endDate(current) <= today && endDate(banner) > endDate(current))
         banners.set(gachaId, banner);
     }
     localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(banners)}));
@@ -110,9 +109,7 @@
 
   /**
    * Cycle a category between unowned, owned, and capped states.
-
    * @param {*} id
-
    * @returns {*}
    */
   function cycleStatus(id) {
@@ -129,9 +126,7 @@
 
   /**
    * Handle selection of a banner from the event selector.
-
    * @param {*} event
-
    * @returns {*}
    */
   function onBannerChange(event) {
