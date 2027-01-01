@@ -49,7 +49,6 @@
    * @param {*} table
    * @param {*} banners
    * @param {*} options
-   * @param {*} count
    * @returns {*}
    */
   function render(table, banners, {today, count}) {
