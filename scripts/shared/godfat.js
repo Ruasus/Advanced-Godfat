@@ -1,7 +1,7 @@
 (() => {
   const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-    /**
+  /**
    * Sets or removes a URL parameter while preserving the existing pick parameter.
    *
    * @param url the URL to update
@@ -19,7 +19,7 @@
       url.searchParams.set("pick", pick);
   }
 
-    /**
+  /**
    * Encodes category IDs as a compact base-62 bitset.
    *
    * @param ids the category IDs to encode
@@ -37,7 +37,7 @@
     return value.padStart(2, "0");
   }
 
-    /**
+  /**
    * Decodes a compact base-62 bitset into category IDs.
    *
    * @param value the encoded bitset
