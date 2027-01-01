@@ -40,7 +40,7 @@
    * Sets up the category detail actions.
    */
   function setupDetail() {
-    const detail = location.pathname.match(/^\\/cats\\/(\\d+)/);
+    const detail = location.pathname.match(/^\/cats\/(\d+)/);
     const excludeTalentsInput = document.querySelector('input[name="exclude_talents"]:not([type="hidden"])');
     if (detail && excludeTalentsInput) {
       const id = Number(detail[1]);
