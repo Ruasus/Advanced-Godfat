@@ -12,7 +12,7 @@
 
   function draw() {
     tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
-      today: new Date().toISOString().slice(0, 10),
+      today: new Date().toLocaleDateString("sv"),
       count: Number(document.getElementById("count_input").defaultValue)
     });
     tracksTable.markStatus(table, shown.cats);
@@ -50,7 +50,7 @@
   }
 
   function syncBanners() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("sv");
     const ids = store.loadBannerIds();
     const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
@@ -65,7 +65,7 @@
         continue;
       const banner = AG.tracksParser.parseBannerOption(option);
       const current = banners.get(gachaId);
-      if (!current || current.id === banner.id || end(current) < today && end(banner) > end(current))
+      if (!current || current.id === banner.id || end(current) <= today && end(banner) > end(current))
         banners.set(gachaId, banner);
     }
     localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(banners)}));
