@@ -18,15 +18,17 @@
   function create(id) {
     const node = Object.assign(document.createElement("div"), {className: "ag-toast"});
     node.append(document.createElement("span"), Object.assign(document.createElement("button"), {type: "button", title: "Close", textContent: "✕"}));
+    node.onmouseenter = () => node.timer?.pause();
+    node.onmouseleave = () => node.timer?.play();
     toasts.set(id, node);
     if (!container.isConnected)
       document.body.append(container);
     shift(() => container.append(node), "ease-out");
-    node.animate({transform: [OFFSCREEN, "none"]}, {duration: DURATION, delay: container.childElementCount > 1 ? DURATION : 0, easing: "ease-out", fill: "backwards"});
+    node.animate({transform: [OFFSCREEN, "none"], opacity: [0, 1]}, {duration: DURATION, delay: container.childElementCount > 1 ? DURATION : 0, easing: "ease-out", fill: "backwards"});
     return node;
   }
 
-  // With `cancel` the toast stays until the work ends; without it, it closes after 3s.
+  // With `cancel` the toast stays until the work ends; without it, it closes after 5s, paused on hover.
   function show(id, text, cancel) {
     const node = toasts.get(id) ?? create(id);
     node.firstChild.textContent = text;
@@ -34,9 +36,19 @@
       close(id);
       cancel?.();
     };
-    clearTimeout(node.timer);
-    if (!cancel)
-      node.timer = setTimeout(close, 3000, id);
+    stopTimer(node);
+    if (!cancel) {
+      // An empty animation is a countdown that can pause and resume.
+      node.timer = node.animate([], {duration: 5000});
+      node.timer.onfinish = () => close(id);
+      if (node.matches(":hover"))
+        node.timer.pause();
+    }
+  }
+
+  function stopTimer(node) {
+    node.timer?.cancel();
+    node.timer = null;
   }
 
   function close(id) {
@@ -44,8 +56,8 @@
     if (!node)
       return;
     toasts.delete(id);
-    clearTimeout(node.timer);
-    node.animate({transform: ["none", OFFSCREEN]}, {duration: DURATION, easing: "ease-in", fill: "forwards"}).onfinish = () => shift(() => node.remove(), "ease-in");
+    stopTimer(node);
+    node.animate({transform: ["none", OFFSCREEN], opacity: [1, 0]}, {duration: DURATION, easing: "ease-in", fill: "forwards"}).onfinish = () => shift(() => node.remove(), "ease-in");
   }
 
   function keep(ids) {
