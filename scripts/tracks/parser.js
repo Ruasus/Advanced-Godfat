@@ -1,5 +1,5 @@
 (() => {
-    /**
+  /**
    * Extracts the banner ID, date range, and name from a select option.
    *
    * @param option the banner select option
@@ -10,7 +10,7 @@
     return {id: option.value, date, name: details.split(" - ", 1)[0]};
   }
 
-    /**
+  /**
    * Extracts track cells and metadata from a fetched banner document.
    *
    * @param doc the fetched banner document
