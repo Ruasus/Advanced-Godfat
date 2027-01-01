@@ -3,13 +3,9 @@
 
   /**
    * Set or remove a URL parameter while preserving the existing pick parameter.
-
    * @param {*} url
-
    * @param {*} name
-
    * @param {*} value
-
    * @returns {*}
    */
   function setParam(url, name, value) {
@@ -25,9 +21,7 @@
 
   /**
    * Encode category IDs as a compact base-62 bitset.
-
    * @param {*} ids
-
    * @returns {*}
    */
   function encode(ids) {
@@ -44,9 +38,7 @@
 
   /**
    * Decode a compact base-62 bitset into category IDs.
-
    * @param {*} value
-
    * @returns {*}
    */
   function decode(value) {
