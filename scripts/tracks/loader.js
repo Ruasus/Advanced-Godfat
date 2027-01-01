@@ -1,9 +1,10 @@
 (() => {
   const {godfat} = AG;
 
-  /**
-   * Create a banner-page loader with a per-query cache.
-   * @returns {*}
+    /**
+   * Creates a banner-page loader with a per-query request cache.
+   *
+   * @return the loader that loads selected banner pages
    */
   function createLoader() {
     const state = {cache: new Map(), key: null};
