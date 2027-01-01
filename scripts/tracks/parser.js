@@ -1,6 +1,6 @@
 (() => {
   function parseBannerOption(option) {
-    const [date, details] = option.textContent.trim().split(": ", 2);
+    const [date, details] = option.textContent.trim().split(/: (.*)/s, 2);
     return {id: option.value, date, name: details.split(" - ", 1)[0]};
   }
 
