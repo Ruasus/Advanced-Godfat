@@ -41,7 +41,7 @@
       const ids = store.loadBannerIds();
       const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
       const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
-      const banners = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
+      const bannerMap = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
       for (const option of bannerSelect.options) {
         if (option === addOption)
           continue;
@@ -50,11 +50,12 @@
         if (!option.hidden)
           continue;
         const banner = AG.tracksParser.parseBannerOption(option);
-        const current = banners.get(gachaId);
+        const current = bannerMap.get(gachaId);
         if (!current || current.id === banner.id || endDate(current) <= today && endDate(banner) > endDate(current))
-          banners.set(gachaId, banner);
+          bannerMap.set(gachaId, banner);
       }
-      localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(banners)}));
+      localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(bannerMap)}));
+      const banners = [...bannerMap.values()];
       document.querySelector(".table table")?.remove();
       cancelAnimationFrame(frame);
       if (!banners.length)
