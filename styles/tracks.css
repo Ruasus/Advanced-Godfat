@@ -32,6 +32,17 @@
   z-index: 1;
 }
 
+.ag-backtrack {
+  position: sticky;
+  left: 0;
+  width: min(100%, 100vw);
+  white-space: nowrap;
+}
+
+.ag-backtrack a {
+  color: #ffe58a;
+}
+
 .ag-table th.ag-banner {
   color: #222;
   padding-inline: 10px;
@@ -45,15 +56,20 @@
   color: inherit;
 }
 
-.ag-backtrack {
-  position: sticky;
-  left: 0;
-  width: min(100%, 100vw);
-  white-space: nowrap;
+.ag-banner.ag-future {
+  --minor: #00ffff;
 }
 
-.ag-backtrack a {
-  color: #ffe58a;
+.ag-banner.ag-active {
+  --minor: #00ff00;
+}
+
+.ag-banner.ag-past {
+  --minor: #ffff00;
+}
+
+.ag-table .ag-banner-end {
+  border-right-width: 3px;
 }
 
 .ag-table td {
@@ -72,10 +88,6 @@
   padding: 10px 0;
 }
 
-.ag-table .ag-banner-end {
-  border-right-width: 3px;
-}
-
 .ag-table .track_avatar_wrap {
   align-items: center;
 }
@@ -90,11 +102,6 @@
   margin-inline: auto;
 }
 
-.ag-status {
-  margin-left: 4px;
-  text-decoration: none;
-}
-
 .ag-table .ag-owned {
   --major: var(--owned);
 }
@@ -103,16 +110,9 @@
   --minor: var(--owned);
 }
 
-.ag-banner.ag-future {
-  --minor: #00ffff;
-}
-
-.ag-banner.ag-active {
-  --minor: #00ff00;
-}
-
-.ag-banner.ag-past {
-  --minor: #ffff00;
+.ag-status {
+  margin-left: 4px;
+  text-decoration: none;
 }
 
 .ag-toasts {
