@@ -11,7 +11,6 @@
   }
 
   /**
-
    * Attach ownership and cap actions to a category detail page.
 
    * @param {*} id
@@ -19,9 +18,7 @@
    * @param {*} excludeTalentsInput
 
    * @returns {*}
-
    */
-
   function setupDetail(id, excludeTalentsInput) {
     const row = document.createElement("div");
     row.className = "ag-detail";
@@ -31,13 +28,10 @@
     (excludeTalentsInput.closest("label") ?? excludeTalentsInput).before(row);
 
     /**
-
      * Refresh the category action labels from saved state.
 
      * @returns {*}
-
      */
-
     function refresh() {
       const {owned, capped} = store.loadCats();
       ownedButton.textContent = owned.has(id) ? "Unown and to tracks" : "Own and to tracks";
@@ -45,15 +39,12 @@
     }
 
     /**
-
      * Update category state and navigate to the tracks page.
 
      * @param {*} action
 
      * @returns {*}
-
      */
-
     function goTracks(action) {
       const cats = store.loadCats();
       if (action === "owned") {
