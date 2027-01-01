@@ -30,21 +30,6 @@
   }
 
   /**
-   * Attach the tracks table to the page and render it.
-   * @returns {*}
-   */
-  function show() {
-    if (!table.isConnected)
-      bannerSelect.closest(".form").after(table);
-    tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
-      today: gameDay(),
-      count: Number(document.getElementById("count_input").defaultValue)
-    });
-    tracksTable.markStatus(table, shown.cats);
-    tracksTable.alignAvatars(table);
-  }
-
-  /**
    * Reload selected banners and schedule a table refresh.
    * @returns {*}
    */
@@ -82,7 +67,16 @@
             return;
           shown = {pages, cats};
           cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(show);
+          frame = requestAnimationFrame(() => {
+            if (!table.isConnected)
+              bannerSelect.closest(".form").after(table);
+            tracksTable.render(table, [...shown.pages].sort(tracksTable.compareBanners), {
+              today: gameDay(),
+              count: Number(document.getElementById("count_input").defaultValue)
+            });
+            tracksTable.markStatus(table, shown.cats);
+            tracksTable.alignAvatars(table);
+          });
         }, () => {});
     } catch (error) {
       store.report(error);
