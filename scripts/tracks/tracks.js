@@ -10,28 +10,8 @@
   let frame;
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
 
-  /**
-   * Return the current game day, which rolls over at 11:00 local time.
-   * @returns {*}
-   */
-  function gameDay() {
-    const now = new Date();
-    now.setHours(now.getHours() - 11);
-    return now.toLocaleDateString("sv");
-  }
-
-  /**
-   * Get the end date from a banner date range.
-   * @param {*} banner
-   * @returns {*}
-   */
-  function endDate(banner) {
-    return banner.date.split(" ~ ")[1];
-  }
-
-  /**
-   * Reload selected banners and schedule a table refresh.
-   * @returns {*}
+        /**
+   * Reloads selected banners and schedules a tracks-table refresh.
    */
   function refresh() {
     const request = ++latestRefresh;
