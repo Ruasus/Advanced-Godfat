@@ -98,6 +98,11 @@
     const key = "ag-banners:" + (new URL(location.href).searchParams.get("lang") ?? "en");
     const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
     const banners = new Map(Object.entries(saved).map(([id, banner]) => [Number(id), banner]).filter(([id]) => ids.has(id)));
+    /**
+     * Get the end date from a banner date range.
+     * @param {*} banner
+     * @returns {*} 
+     */
     const end = banner => banner.date.split(" ~ ")[1];
     for (const option of bannerSelect.options) {
       if (option === addOption)
