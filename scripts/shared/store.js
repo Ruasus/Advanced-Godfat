@@ -5,9 +5,7 @@
 
   /**
    * Report an extension error in the console.
-
    * @param {*} error
-
    * @returns {*}
    */
   function report(error) {
@@ -16,9 +14,7 @@
 
   /**
    * Parse the extension's URL hash state.
-
    * @param {*} hash
-
    * @returns {*}
    */
   function parseHash(hash) {
@@ -36,13 +32,9 @@
 
   /**
    * Serialize extension hash state into a URL hash string.
-
    * @param {*} options
-
    * @param {*} c
-
    * @param {*} b
-
    * @returns {*}
    */
   function formatHash({anchor, c, b}) {
@@ -51,7 +43,6 @@
 
   /**
    * Read the owned-category bitset from the current URL.
-
    * @returns {*}
    */
   function getOwned() {
@@ -60,9 +51,7 @@
 
   /**
    * Replace the current history entry and notify state listeners.
-
    * @param {*} url
-
    * @returns {*}
    */
   function replace(url) {
@@ -72,7 +61,6 @@
 
   /**
    * Synchronize carried form state and notify registered listeners.
-
    * @returns {*}
    */
   function notify() {
@@ -83,9 +71,7 @@
 
   /**
    * Merge changes into the current extension hash and save it.
-
    * @param {*} changes
-
    * @returns {*}
    */
   function saveHash(changes) {
@@ -96,7 +82,6 @@
 
   /**
    * Load owned and capped category IDs from the current URL.
-
    * @returns {*}
    */
   function loadCats() {
@@ -108,11 +93,8 @@
 
   /**
    * Encode only capped IDs that are also owned.
-
    * @param {*} owned
-
    * @param {*} capped
-
    * @returns {*}
    */
   function encodeCapped(owned, capped) {
@@ -121,11 +103,8 @@
 
   /**
    * Save capped categories in the URL hash.
-
    * @param {*} owned
-
    * @param {*} capped
-
    * @returns {*}
    */
   function saveCapped(owned, capped) {
@@ -134,11 +113,8 @@
 
   /**
    * Save owned and capped category state to the current URL.
-
    * @param {*} options
-
    * @param {*} capped
-
    * @returns {*}
    */
   function saveCats({owned, capped}) {
@@ -153,11 +129,8 @@
 
   /**
    * Build the tracks-page URL with the supplied category state.
-
    * @param {*} options
-
    * @param {*} capped
-
    * @returns {*}
    */
   function tracksUrl({owned, capped}) {
@@ -170,9 +143,7 @@
 
   /**
    * Extract the numeric gacha ID from an event ID.
-
    * @param {*} eventId
-
    * @returns {*}
    */
   function gachaId(eventId) {
@@ -181,7 +152,6 @@
 
   /**
    * Load selected banner IDs from the URL hash.
-
    * @returns {*}
    */
   function loadBannerIds() {
@@ -190,9 +160,7 @@
 
   /**
    * Save selected banner IDs in the URL hash.
-
    * @param {*} ids
-
    * @returns {*}
    */
   function saveBannerIds(ids) {
@@ -201,9 +169,7 @@
 
   /**
    * Add a banner to the selected banner IDs.
-
    * @param {*} eventId
-
    * @returns {*}
    */
   function addBanner(eventId) {
@@ -212,9 +178,7 @@
 
   /**
    * Remove a banner from the selected banner IDs.
-
    * @param {*} eventId
-
    * @returns {*}
    */
   function removeBanner(eventId) {
@@ -225,9 +189,7 @@
 
   /**
    * Register a callback for extension state changes.
-
    * @param {*} callback
-
    * @returns {*}
    */
   function onChanged(callback) {
@@ -236,9 +198,7 @@
 
   /**
    * Add the current extension state to a navigation URL.
-
    * @param {*} target
-
    * @returns {*}
    */
   function carry(target) {
@@ -252,7 +212,6 @@
 
   /**
    * Update GET forms so navigation preserves extension state.
-
    * @returns {*}
    */
   function carryForms() {
@@ -263,9 +222,7 @@
 
   /**
    * Preserve extension state when an internal link is activated.
-
    * @param {*} options
-
    * @returns {*}
    */
   function carryLink({target}) {
@@ -276,9 +233,7 @@
 
   /**
    * Save the current hash before moving between event pages.
-
    * @param {*} options
-
    * @returns {*}
    */
   function keepHash({target}) {
@@ -288,7 +243,6 @@
 
   /**
    * Restore extension hash state saved before event-page navigation.
-
    * @returns {*}
    */
   function restoreHash() {
