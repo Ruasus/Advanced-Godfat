@@ -1,18 +1,9 @@
 (() => {
-  /**
-   * Extract the banner ID, date range, and name from a select option.
-   * @param {*} option
-   * @returns {*}
-   */
-  function parseBannerOption(option) {
-    const [date, details] = option.textContent.trim().split(/: (.*)/s, 2);
-    return {id: option.value, date, name: details.split(" - ", 1)[0]};
-  }
-
-  /**
-   * Extract track cells and metadata from a fetched banner document.
-   * @param {*} doc
-   * @returns {*}
+      /**
+   * Extracts track cells and metadata from a fetched banner document.
+   *
+   * @param doc the fetched banner document
+   * @return the parsed banner page data
    */
   function parsePage(doc) {
     const cells = new Map([...doc.querySelectorAll("td.position.cat[onclick]")].map(cell => [cell.getAttribute("onclick").match(/pick\('([^']+)'/)[1], cell]));
