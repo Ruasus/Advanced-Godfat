@@ -1,5 +1,5 @@
 (() => {
-    /**
+  /**
    * Creates a DOM element, assigns its properties, and appends its children.
    *
    * @param tag the element tag name
@@ -13,7 +13,7 @@
     return node;
   }
 
-    /**
+  /**
    * Creates the extension tracks table.
    *
    * @return the tracks table element
@@ -22,7 +22,7 @@
     return element("table", {className: "ag-table"});
   }
 
-    /**
+  /**
    * Compares banners by rarity counts, then by ID.
    *
    * @param a the first banner
@@ -33,7 +33,7 @@
     return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0) || a.id.localeCompare(b.id);
   }
 
-    /**
+  /**
    * Clones a source cell into a new element and marks its track position.
    *
    * @param source the source cell
@@ -48,7 +48,7 @@
     return node;
   }
 
-    /**
+  /**
    * Renders all banner lanes and rows into the tracks table.
    *
    * @param table the table to render into
@@ -105,7 +105,7 @@
     table.hidden = !lanes.length;
   }
 
-    /**
+  /**
    * Aligns avatar wrappers to the widest matching merged cell.
    *
    * @param table the tracks table
@@ -126,7 +126,7 @@
       wrap.style.width = Math.ceil(widths.get(key)) + "px";
   }
 
-    /**
+  /**
    * Adds category ownership controls and updates category links.
    *
    * @param table the tracks table
