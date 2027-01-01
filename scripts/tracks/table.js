@@ -45,13 +45,15 @@
   }
 
   /**
-   * Render the tracks table header and banner headings.
+   * Render all banner lanes and rows into the tracks table.
+   * @param {*} table
    * @param {*} banners
-   * @param {*} lanes
-   * @param {*} today
+   * @param {*} options
+   * @param {*} count
    * @returns {*}
    */
-  function renderHead(banners, lanes, today) {
+  function render(table, banners, {today, count}) {
+    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
     const head = element("thead");
     head.insertRow().append(element("th", {className: "ag-top", colSpan: 1 + lanes.reduce((sum, lane) => sum + lane.banners.length, 0)}, element("div", {className: "ag-backtrack"}, ...(banners[0]?.backtrack ?? []).map(node => node.cloneNode(true)))));
     const [tracks, names] = [head.insertRow(), head.insertRow()];
@@ -65,59 +67,38 @@
       tracks.lastChild.classList.add("ag-banner-end");
       names.lastChild.classList.add("ag-banner-end");
     }
-    return head;
-  }
-
-  /**
-   * Render one numbered row across all track lanes.
-   * @param {*} index
-   * @param {*} lanes
-   * @returns {*}
-   */
-  function renderRow(index, lanes) {
-    const row = element("tr");
-    row.append(element("th", {className: "ag-no", textContent: index}));
-    for (const {track, suffix, banners: laneBanners} of lanes) {
-      let previous, previousKey;
-      for (const [column, banner] of laneBanners.entries()) {
-        const marker = index + track + suffix;
-        const source = banner.cells.get(marker);
-        const cell = source ? copyCell(source, "td", marker) : element("td");
-        const rerollMarker = marker.replace(/^\d+[AB]/, "$&R");
-        if (banner.cells.has(rerollMarker))
-          cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
-        if (!column && !suffix)
-          cell.id = "N" + index + track;
-        const key = [
-          ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
-          ...[...cell.querySelectorAll('a[href*="/cats/"]')].map(link => link.pathname),
-          cell.textContent.replace(/\s+/g, " ").trim()
-        ].join("|");
-        if (key === previousKey) {
-          previous.colSpan++;
-          previous.classList.add("ag-merged");
-          continue;
+    table.replaceChildren(head, element("tbody", {}, ...Array.from({length: count}, (_, index) => {
+      const row = element("tr");
+      row.append(element("th", {className: "ag-no", textContent: index + 1}));
+      for (const {track, suffix, banners: laneBanners} of lanes) {
+        let previous, previousKey;
+        for (const [column, banner] of laneBanners.entries()) {
+          const marker = (index + 1) + track + suffix;
+          const source = banner.cells.get(marker);
+          const cell = source ? copyCell(source, "td", marker) : element("td");
+          const rerollMarker = marker.replace(/^\d+[AB]/, "    table.replaceChildren(renderHead(banners, lanes, today), element("tbody", {}, ...Array.from({length: count}, (_, index) => renderRow(index + 1, lanes))));R");
+          if (banner.cells.has(rerollMarker))
+            cell.append(copyCell(banner.cells.get(rerollMarker), "div", rerollMarker));
+          if (!column && !suffix)
+            cell.id = "N" + (index + 1) + track;
+          const key = [
+            ...[cell, ...cell.querySelectorAll("div[data-position]")].map(part => part.className),
+            ...[...cell.querySelectorAll('a[href*="/cats/"]')].map(link => link.pathname),
+            cell.textContent.replace(/\s+/g, " ").trim()
+          ].join("|");
+          if (key === previousKey) {
+            previous.colSpan++;
+            previous.classList.add("ag-merged");
+            continue;
+          }
+          cell.dataset.group = track + suffix + ":" + column;
+          row.append(cell);
+          [previous, previousKey] = [cell, key];
         }
-        cell.dataset.group = track + suffix + ":" + column;
-        row.append(cell);
-        [previous, previousKey] = [cell, key];
+        row.lastChild.classList.add("ag-banner-end");
       }
-      row.lastChild.classList.add("ag-banner-end");
-    }
-    return row;
-  }
-
-  /**
-   * Render all banner lanes and rows into the tracks table.
-   * @param {*} table
-   * @param {*} banners
-   * @param {*} options
-   * @param {*} count
-   * @returns {*}
-   */
-  function render(table, banners, {today, count}) {
-    const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
-    table.replaceChildren(renderHead(banners, lanes, today), element("tbody", {}, ...Array.from({length: count}, (_, index) => renderRow(index + 1, lanes))));
+      return row;
+    })));
     table.hidden = !lanes.length;
   }
 
