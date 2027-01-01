@@ -211,35 +211,8 @@
         form.action = carry(form.getAttribute("action") || location.pathname);
   }
 
-  /**
-   * Preserve extension state when an internal link is activated.
-   * @param {*} options
-   * @returns {*}
-   */
-  function carryLink({target}) {
-    const link = target.closest?.("a[href]");
-    if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
-      link.href = carry(link.href);
-  }
-
-  /**
-   * Save the current hash before moving between event pages.
-   * @param {*} options
-   * @returns {*}
-   */
-  function keepHash({target}) {
-    if (target.id === "event_select" && ["next_page", "prev_page"].includes(target.value))
-      sessionStorage.setItem(HASH_KEY, location.hash);
-  }
-
-  /**
-   * Restore extension hash state saved before event-page navigation.
-   * @returns {*}
-   */
-  function restoreHash() {
-    const saved = sessionStorage.getItem(HASH_KEY);
-    if (saved === null)
-      return;
+  const saved = sessionStorage.getItem(HASH_KEY);
+  if (saved !== null) {
     sessionStorage.removeItem(HASH_KEY);
     const url = new URL(location.href);
     const now = parseHash(url.hash);
@@ -247,12 +220,17 @@
     url.hash = formatHash({anchor: now.anchor, c: now.c || old.c, b: now.b || old.b});
     history.replaceState(history.state, "", url);
   }
-
-  restoreHash();
   const servedOwned = getOwned();
   for (const type of ["pointerdown", "click"])
-    document.addEventListener(type, carryLink, true);
-  document.addEventListener("change", keepHash, true);
+    document.addEventListener(type, ({target}) => {
+      const link = target.closest?.("a[href]");
+      if (link && link.origin === location.origin && link.getAttribute("href") !== "#")
+        link.href = carry(link.href);
+    }, true);
+  document.addEventListener("change", ({target}) => {
+    if (target.id === "event_select" && ["next_page", "prev_page"].includes(target.value))
+      sessionStorage.setItem(HASH_KEY, location.hash);
+  }, true);
   for (const type of ["change", "submit"])
     document.addEventListener(type, carryForms, true);
   carryForms();
