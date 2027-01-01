@@ -32,18 +32,24 @@
         container.append(toast);
       return toast;
     }
+    function closeToast(id) {
+      const toast = toasts.get(id);
+      toasts.delete(id);
+      toast.animate({transform: "translateX(calc(100% + 16px))"}, {duration: 200, easing: "ease-in", fill: "forwards"}).onfinish = () => toast.remove();
+    }
     function loadPage({id, name}) {
-      const toast = showToast(id, "Loading banner: " + name);
+      showToast(id, "Loading banner: " + name);
       const page = fetchDocument(id).then(AG.tracksParser.parsePage);
       page.then(() => {
         if (cache.get(id) === page)
-          toast.remove();
+          closeToast(id);
       }, error => {
         AG.store.report(error);
         if (cache.get(id) !== page)
           return;
         cache.delete(id);
-        showToast(id, "Failed to load banner: " + name + " ✕").onclick = () => toast.remove();
+        const toast = showToast(id, "Failed to load banner: " + name + " ✕");
+        toast.onclick = () => toast.remove();
       });
       return page;
     }
