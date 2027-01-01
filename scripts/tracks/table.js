@@ -1,17 +1,54 @@
 (() => {
+  /**
+   * Create a DOM element, assign properties, and append children.
+   * @param {*} tag
+   * @param {*} props
+   * @param {*} children
+   * @returns {*}
+   */
   function element(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
     node.append(...children);
     return node;
   }
 
+  /**
+
+   * Create the extension tracks table.
+
+   * @returns {*}
+
+   */
+
   function create() {
     return element("table", {className: "ag-table"});
   }
 
+  /**
+
+   * Sort banners by rarity counts, then by ID.
+
+   * @param {*} a
+
+   * @param {*} b
+
+   * @returns {*}
+
+   */
+
   function compareBanners(a, b) {
     return a.rarityCounts.reduce((diff, count, index) => diff || b.rarityCounts[index] - count, 0) || a.id.localeCompare(b.id);
   }
+
+  /**
+
+   * Build a comparison key for determining whether adjacent cells can merge.
+
+   * @param {*} cell
+
+   * @returns {*}
+
+   */
 
   function cellKey(cell) {
     return [
@@ -21,12 +58,40 @@
     ].join("|");
   }
 
+  /**
+
+   * Clone a source cell into a new element and mark its track position.
+
+   * @param {*} source
+
+   * @param {*} tag
+
+   * @param {*} marker
+
+   * @returns {*}
+
+   */
+
   function copyCell(source, tag, marker) {
     const node = element(tag, {className: source.className});
     node.append(...source.cloneNode(true).childNodes);
     node.dataset.position = marker;
     return node;
   }
+
+  /**
+
+   * Render the tracks table header and banner headings.
+
+   * @param {*} banners
+
+   * @param {*} lanes
+
+   * @param {*} today
+
+   * @returns {*}
+
+   */
 
   function renderHead(banners, lanes, today) {
     const head = element("thead");
@@ -44,6 +109,18 @@
     }
     return head;
   }
+
+  /**
+
+   * Render one numbered row across all track lanes.
+
+   * @param {*} index
+
+   * @param {*} lanes
+
+   * @returns {*}
+
+   */
 
   function renderRow(index, lanes) {
     const row = element("tr");
@@ -74,11 +151,37 @@
     return row;
   }
 
+  /**
+
+   * Render all banner lanes and rows into the tracks table.
+
+   * @param {*} table
+
+   * @param {*} banners
+
+   * @param {*} options
+
+   * @param {*} count
+
+   * @returns {*}
+
+   */
+
   function render(table, banners, {today, count}) {
     const lanes = [["A", ""], ["A", "G"], ["B", ""], ["B", "G"]].map(([track, suffix]) => ({track, suffix, banners: banners.filter(banner => !suffix || banner.hasGuaranteed)})).filter(lane => lane.banners.length);
     table.replaceChildren(renderHead(banners, lanes, today), element("tbody", {}, ...Array.from({length: count}, (_, index) => renderRow(index + 1, lanes))));
     table.hidden = !lanes.length;
   }
+
+  /**
+
+   * Align avatar wrappers to the widest matching merged cell.
+
+   * @param {*} table
+
+   * @returns {*}
+
+   */
 
   function alignAvatars(table) {
     const items = [];
@@ -95,6 +198,20 @@
     for (const [wrap, key] of items)
       wrap.style.width = Math.ceil(widths.get(key)) + "px";
   }
+
+  /**
+
+   * Add category ownership controls and update category links.
+
+   * @param {*} table
+
+   * @param {*} options
+
+   * @param {*} capped
+
+   * @returns {*}
+
+   */
 
   function markStatus(table, {owned, capped}) {
     for (const link of table.querySelectorAll('a[href*="/cats/"]')) {
