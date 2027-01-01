@@ -14,6 +14,5 @@
     };
   }
 
-  globalThis.AG ??= {};
   AG.tracksParser = {parseBannerOption, parsePage};
 })();
