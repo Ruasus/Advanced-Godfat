@@ -89,5 +89,5 @@
         close(id);
   }
 
-  AG.toasts = {show, close, keep};
+  AG.toasts = {show, keep};
 })();
