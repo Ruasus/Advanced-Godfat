@@ -10,7 +10,7 @@
   let frame;
   let shown = {pages: [], cats: {owned: new Set(), capped: new Set()}};
 
-    /**
+  /**
    * Returns the current game day, which rolls over at 11:00 local time.
    *
    * @return the current game date in {@code yyyy-MM-dd} format
@@ -21,7 +21,7 @@
     return now.toLocaleDateString("sv");
   }
 
-    /**
+  /**
    * Gets the end date from a banner date range.
    *
    * @param banner the banner data
@@ -31,7 +31,7 @@
     return banner.date.split(" ~ ")[1];
   }
 
-    /**
+  /**
    * Reloads selected banners and schedules a tracks-table refresh.
    */
   function refresh() {
@@ -85,52 +85,59 @@
     }
   }
 
-  table.addEventListener("click", event => {
-    const remove = event.target.closest(".ag-banner a");
-    if (remove) {
-      event.preventDefault();
-      store.removeBanner(remove.closest("th").title);
-      return;
-    }
-    const status = event.target.closest(".ag-status");
-    if (status) {
-      event.preventDefault();
-      const id = Number(status.dataset.id);
-      const cats = store.loadCats();
-      if (cats.capped.has(id)) {
-        cats.capped.delete(id);
-        cats.owned.delete(id);
-      } else if (cats.owned.has(id))
-        cats.capped.add(id);
-      else
-        cats.owned.add(id);
-      store.saveCats(cats);
-      return;
-    }
-    const target = event.target.closest("[data-position]");
-    if (target && !event.target.closest("a")) {
-      const url = new URL(location.href);
-      AG.godfat.setParam(url, "pick", target.dataset.position);
-      history.replaceState(history.state, "", url);
+  /**
+   * Registers tracks-table and banner-selector event handlers.
+   */
+  function setupEvents() {
+    table.addEventListener("click", event => {
+      const remove = event.target.closest(".ag-banner a");
+      if (remove) {
+        event.preventDefault();
+        store.removeBanner(remove.closest("th").title);
+        return;
+      }
+      const status = event.target.closest(".ag-status");
+      if (status) {
+        event.preventDefault();
+        const id = Number(status.dataset.id);
+        const cats = store.loadCats();
+        if (cats.capped.has(id)) {
+          cats.capped.delete(id);
+          cats.owned.delete(id);
+        } else if (cats.owned.has(id))
+          cats.capped.add(id);
+        else
+          cats.owned.add(id);
+        store.saveCats(cats);
+        return;
+      }
+      const target = event.target.closest("[data-position]");
+      if (target && !event.target.closest("a")) {
+        const url = new URL(location.href);
+        AG.godfat.setParam(url, "pick", target.dataset.position);
+        history.replaceState(history.state, "", url);
+        refresh();
+      }
+    });
+    window.addEventListener("pageshow", ({persisted}) => {
+      if (!persisted)
+        return;
+      bannerSelect.value = "";
       refresh();
-    }
-  });
-  window.addEventListener("pageshow", ({persisted}) => {
-    if (!persisted)
-      return;
+    });
+    addOption.hidden = true;
+    bannerSelect.prepend(addOption);
     bannerSelect.value = "";
-    refresh();
-  });
-  addOption.hidden = true;
-  bannerSelect.prepend(addOption);
-  bannerSelect.value = "";
-  document.addEventListener("change", event => {
-    if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
-      return;
-    event.stopPropagation();
-    store.addBanner(bannerSelect.value);
-    bannerSelect.value = "";
-  }, true);
+    document.addEventListener("change", event => {
+      if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
+        return;
+      event.stopPropagation();
+      store.addBanner(bannerSelect.value);
+      bannerSelect.value = "";
+    }, true);
+  }
+
+  setupEvents();
   store.onChanged(refresh);
   refresh();
 })();
