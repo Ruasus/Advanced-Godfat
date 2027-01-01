@@ -3,8 +3,6 @@
 
   function createLoader() {
     const cache = new Map();
-    const toasts = new Map();
-    const container = Object.assign(document.createElement("div"), {className: "ag-toasts"});
     let cacheKey;
     async function fetchDocument(id, signal) {
       const url = new URL(location.href);
