@@ -28,7 +28,6 @@
       "js": [
         "scripts/shared/godfat.js",
         "scripts/shared/store.js",
-        "scripts/cats/detail.js",
         "scripts/cats/list.js"
       ]
     }
