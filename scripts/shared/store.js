@@ -42,28 +42,6 @@
   }
 
   /**
-   * Encodes hash IDs as a bitset or a "-" prefixed list, whichever is shorter.
-   *
-   * @param ids the IDs to encode
-   * @return the encoded IDs
-   */
-  function packIds(ids) {
-    const bitset = godfat.encode(ids);
-    const list = "-" + [...ids].join(".");
-    return list.length < bitset.length ? list : bitset;
-  }
-
-  /**
-   * Decodes hash IDs from either format.
-   *
-   * @param value the encoded IDs
-   * @return the decoded IDs
-   */
-  function unpackIds(value) {
-    return value.startsWith("-") ? new Set((value.match(/\d+/g) ?? []).map(Number)) : godfat.decode(value);
-  }
-
-  /**
    * Reads the owned-category bitset from the current URL.
    *
    * @return the encoded owned-category IDs
@@ -101,7 +79,7 @@
   function loadCats() {
     return {
       owned: godfat.decode(getOwned()),
-      capped: unpackIds(parseHash(location.hash).c)
+      capped: godfat.decode(parseHash(location.hash).c)
     };
   }
 
@@ -113,7 +91,7 @@
    * @return the encoded capped-category IDs
    */
   function encodeCapped(owned, capped) {
-    return packIds([...capped].filter(id => owned.has(id)));
+    return godfat.encode([...capped].filter(id => owned.has(id)));
   }
 
   /**
@@ -171,7 +149,7 @@
    * @return the selected banner IDs
    */
   function loadBannerIds() {
-    return unpackIds(parseHash(location.hash).b);
+    return godfat.decode(parseHash(location.hash).b);
   }
 
   /**
@@ -180,7 +158,7 @@
    * @param ids the banner IDs to save
    */
   function saveBannerIds(ids) {
-    saveHash({b: packIds(ids)});
+    saveHash({b: godfat.encode(ids)});
   }
 
   /**
