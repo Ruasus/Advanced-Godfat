@@ -120,20 +120,6 @@
   }
 
   /**
-   * Builds the tracks-page URL with the supplied category state.
-   *
-   * @param options the owned and capped category ID sets
-   * @return the tracks-page URL
-   */
-  function tracksUrl({owned, capped}) {
-    const url = new URL(location.href);
-    url.pathname = "/tracks";
-    godfat.setParam(url, "o", godfat.encode(owned));
-    url.hash = formatHash({...parseHash(url.hash), c: encodeCapped(owned, capped)});
-    return url.href;
-  }
-
-  /**
    * Extracts the numeric gacha ID from an event ID.
    *
    * @param eventId the event ID
