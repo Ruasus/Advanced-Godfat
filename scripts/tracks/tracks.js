@@ -155,6 +155,9 @@
     }, true);
   }
 
+  const pageUrl = new URL(location.href);
+  AG.godfat.setParam(pageUrl, "event", "");
+  history.replaceState(history.state, "", pageUrl);
   setupEvents();
   store.onChanged(refresh);
   refresh();
