@@ -232,5 +232,5 @@
   }
 
   setupNavigation();
-  AG.store = {loadCats, saveCats, saveCapped, tracksUrl, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, report};
+  AG.store = {loadCats, saveCats, saveCapped, gachaId, loadBannerIds, addBanner, removeBanner, onChanged, report};
 })();
