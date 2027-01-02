@@ -5,8 +5,8 @@
    * Sets up category state tracking on the category list form.
    */
   function setupList() {
-    const listForm = document.querySelector('input[name="c"]')?.form;
-    if (listForm && !document.querySelector(".ag-detail")) {
+    const listForm = document.querySelector('input[name="t"]')?.form;
+    if (listForm) {
       listForm.addEventListener("formdata", ({formData}) => {
         const nextOwned = godfat.decode(formData.get("o") ?? "");
         for (const id of godfat.decode(formData.get("c") ?? ""))
