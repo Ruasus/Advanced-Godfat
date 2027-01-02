@@ -59,6 +59,7 @@
       localStorage.setItem(key, JSON.stringify({...saved, ...Object.fromEntries(bannerMap)}));
       const banners = [...bannerMap.values()];
       document.querySelector(".table table")?.remove();
+      document.querySelector(".found_cats")?.remove();
       cancelAnimationFrame(frame);
       if (!banners.length)
         table.remove();
