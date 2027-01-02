@@ -140,11 +140,12 @@
       bannerSelect.value = "";
       refresh();
     });
+    bannerSelect.querySelector('[value="custom"]')?.parentNode.remove();
     addOption.hidden = true;
     bannerSelect.prepend(addOption);
     bannerSelect.value = "";
     document.addEventListener("change", event => {
-      if (event.target !== bannerSelect || ["", "custom", "next_page", "prev_page"].includes(bannerSelect.value))
+      if (event.target !== bannerSelect || ["", "next_page", "prev_page"].includes(bannerSelect.value))
         return;
       event.stopPropagation();
       const banner = AG.tracksParser.parseBannerOption(bannerSelect.selectedOptions[0]);
