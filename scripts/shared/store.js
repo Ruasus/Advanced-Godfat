@@ -149,7 +149,7 @@
    * @return the selected banner IDs
    */
   function loadBannerIds() {
-    return godfat.decode(parseHash(location.hash).b);
+    return new Set((parseHash(location.hash).b.match(/\d+/g) ?? []).map(Number));
   }
 
   /**
@@ -158,7 +158,7 @@
    * @param ids the banner IDs to save
    */
   function saveBannerIds(ids) {
-    saveHash({b: godfat.encode(ids)});
+    saveHash({b: [...ids].join(".")});
   }
 
   /**
